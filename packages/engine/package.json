@@ -1,0 +1,27 @@
+{
+  "name": "@orch/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.json": "./src/*.json",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --no-error-on-unmatched-pattern"
+  },
+  "dependencies": {
+    "@orch/adapters": "workspace:*",
+    "@orch/contract": "workspace:*",
+    "@orch/core": "workspace:*",
+    "@orch/exit": "workspace:*",
+    "@orch/git": "workspace:*",
+    "@orch/memory": "workspace:*",
+    "@orch/policy": "workspace:*",
+    "@orch/store": "workspace:*",
+    "@orch/usage": "workspace:*"
+  },
+  "devDependencies": {}
+}
