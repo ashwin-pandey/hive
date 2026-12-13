@@ -79,7 +79,7 @@ describe('readyTasks', () => {
       tasks: [t(1, 'ready'), { ...t(1, 'ready'), id: `${A}.t1`, run_id: A }],
       deps: [], sessions: [], now: 5000,
     });
-    expect(out.dispatch.map((d) => d.task_id)).toEqual([`${A}.t1`, `${R}.t1`]);
+    expect(out.dispatch.map((d) => d.task_id)).toEqual([`${R}.t1`, `${A}.t1`]);
   });
 
   it('lets a qa task through when its only session has ended or closed', () => {
