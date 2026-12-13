@@ -37,7 +37,7 @@ export function applySessionIn(a: ApplyInArgs, sessionId: SessionId, event: stri
   if (tr === null) return { applied: false, reason: 'no_transition' };
 
   const now = a.ctx.deps.clock.now();
-  const patch: Record<string, unknown> = { state: tr.to, updated_at: now };
+  const patch: Record<string, unknown> = { state: tr.to };
   const ec = {
     t, ctx: a.ctx, machine: 'session', event, suffix: null, task, run, session,
     patch, params, now, post: [], apply: a.nested,
