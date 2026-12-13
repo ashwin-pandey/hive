@@ -20,7 +20,9 @@ export function buildAllowList(contract: ExitContract | null, role: Role, runId:
       checkGlob(g);
       for (const e of expandBraces(g)) {
         const re = globToRegExp(e);
-        if (STRICT_PRESET.reserved_probe_paths.some((p) => re.test(p))) {
+        // A reserved path hit by an allow glob is tolerated only when scope.deny covers it (deny wins in the deny list).
+        const denyRes = contract.scope.deny.flatMap((d) => expandBraces(d)).map((d) => globToRegExp(d));
+        if (STRICT_PRESET.reserved_probe_paths.some((p) => re.test(p) && !denyRes.some((d) => d.test(p)))) {
           throw new PolicyError('reserved_glob', g);
         }
         allow.push(`Edit(${e})`);

@@ -31,7 +31,7 @@ describe('promoteReadyTasks', () => {
 });
 describe('buildFixContract', () => {
   it('returns the fix contract of the run fast_test', () => {
-    expect(buildFixContract(['pnpm', 'test'])).toEqual({ scope: { allow: ['**'], deny: ['.github/**', '.orch/**', '.claude/**'] }, protected: [], creates: [], allow_empty: false, checks: [{ id: 'fast_test', label: 'Repository tests', argv: ['pnpm', 'test'], expect: { exit: 0 }, timeout_s: 900 }] });
+    expect(buildFixContract(['pnpm', 'test'])).toEqual({ scope: { allow: ['**'], deny: ['.github/**', '.orch/**', '.claude/**', '.git/**'] }, protected: [], creates: [], allow_empty: false, checks: [{ id: 'fast_test', label: 'Repository tests', argv: ['pnpm', 'test'], expect: { exit: 0 }, timeout_s: 900 }] });
   });
 });
 describe('createFixTask (scenario 14)', () => {

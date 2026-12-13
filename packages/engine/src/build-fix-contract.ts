@@ -3,7 +3,7 @@ import type { Argv, ExitContract } from '@orch/core/types';
 /** Exit contract of the fix task added after a failed final check (engine-spec.md section 15.3). */
 export function buildFixContract(fastTest: Argv): ExitContract {
   return {
-    scope: { allow: ['**'], deny: ['.github/**', '.orch/**', '.claude/**'] },
+    scope: { allow: ['**'], deny: ['.github/**', '.orch/**', '.claude/**', '.git/**'] },
     protected: [],
     creates: [],
     allow_empty: false,

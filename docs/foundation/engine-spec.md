@@ -431,7 +431,9 @@ Tick step 9: a `running` run whose tasks are all `merged`, `skipped` or `cancell
 4. Fail (`fail`, `error` or `timeout`): `applyRunEvent('final_check_fail', params:{fix_failure_text})` with `fix_failure_text` = last 60 lines of the output. Guard `fix_rounds_left` (`fix_rounds < 2`): back to `running` with a new fix task (`fix_rounds + 1`); otherwise `paused` with `pause_reason final_check_failed` (user retries by resuming, which reruns the check).
 
 ### 15.3 Fix rounds: the fix task contract
-`{scope: {allow: ['**'], deny: ['.github/**', '.orch/**', '.claude/**']}, protected: [], creates: [], allow_empty: false, checks: [{id: 'fast_test', label: 'Repository tests', argv: run.fast_test, expect: {exit: 0}, timeout_s: 900}]}`; title `Fix failing final check (round N)`; description = the failing output tail (cut to 2000 chars) preceded by `The full test suite failed on the integrated run branch. Make it pass without weakening tests.`; no dependencies; it merges through the normal pipeline.
+The fix contract allows `**` and denies the reserved paths (`.git/**`, `.orch/**`, `.claude/**`, plus `.github/**`); the policy accepts an allow glob that hits a reserved probe path only when `scope.deny` covers that path.
+
+`{scope: {allow: ['**'], deny: ['.github/**', '.orch/**', '.claude/**', '.git/**']}, protected: [], creates: [], allow_empty: false, checks: [{id: 'fast_test', label: 'Repository tests', argv: run.fast_test, expect: {exit: 0}, timeout_s: 900}]}`; title `Fix failing final check (round N)`; description = the failing output tail (cut to 2000 chars) preceded by `The full test suite failed on the integrated run branch. Make it pass without weakening tests.`; no dependencies; it merges through the normal pipeline.
 
 ## 16. Startup reconcile
 
