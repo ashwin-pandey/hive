@@ -1,0 +1,32 @@
+import type { Policy, PolicyOps } from '@orch/core/ports';
+import { validatePolicyInputs } from './validate-policy-inputs';
+import { buildAllowList } from './build-allow-list';
+import { buildDenyList } from './build-deny-list';
+import { buildCheckPattern } from './build-check-pattern';
+
+export function createPolicyOps(deps: { home: string }): PolicyOps {
+  const home = deps.home.replace(/\/+$/, '');
+
+  return {
+    generatePolicy(contract, preset, runId, taskId, role): Policy {
+      const stem = validatePolicyInputs(contract, preset, runId, taskId, role);
+      const allow = buildAllowList(contract, role, runId);
+      const deny = [...new Set(buildDenyList(contract, role))];
+
+      if ((role === 'builder' || role === 'qa') && contract !== null) {
+        for (const check of contract.checks) {
+          const pattern = buildCheckPattern(check.argv, deny);
+          if (pattern !== null) allow.push(pattern);
+        }
+      }
+
+      const allowedTools = [...new Set(allow)];
+      return {
+        allowedTools,
+        disallowedTools: deny,
+        settingsPath: home + '/runs/' + runId + '/policy/' + stem + '.settings.json',
+        settingsJson: { permissions: { allow: [...allowedTools], deny: [...deny] } },
+      };
+    },
+  };
+}
