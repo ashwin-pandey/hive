@@ -1,0 +1,21 @@
+:root {
+  --ink: #0E0D0B;
+  --paper: #FBFAF7;
+  --surface: #FFFFFF;
+  --border: #ECEAE2;
+  --blue: #2A66F2;
+  --sun: #FFC11F;
+  --rust: #D9522B;
+  --leaf: #2BA84A;
+  --muted: #6B6A64;
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --font-sans: 'Noto Sans', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
