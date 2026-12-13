@@ -51,5 +51,8 @@ export function registerStreamRoute(app: FastifyInstance, deps: Pick<ApiDeps, 'd
     request.raw.on('close', done);
     raw.on('error', done);
   });
-  return { shutdown: () => { for (const s of [...open]) s.shutdown(); open.clear(); } };
+  const shutdown = (): void => { for (const s of [...open]) s.shutdown(); open.clear(); };
+  // The HTTP server waits for open connections before onClose hooks run, so streams must end in preClose.
+  app.addHook('preClose', async () => { shutdown(); });
+  return { shutdown };
 }
