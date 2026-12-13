@@ -118,11 +118,11 @@ export async function createWorld(opts: WorldOptions = {}): Promise<World> {
   const taskRows: Task[] = [];
   for (let n = 1; n <= tasks; n++) {
     planTasks.push({
-      n, title: `task ${n}`, phase: '', description: '', deps: depPairs.filter(([a]) => a === n).map(([, b]) => b),
+      n, title: `task ${n}`, phase: '', description: `do task ${n}`, deps: depPairs.filter(([a]) => a === n).map(([, b]) => b),
       owns_shared: [], contract: JSON.parse(contract) as PlanTask['contract'],
     });
     taskRows.push({
-      id: taskId(n), run_id: RUN_ID, n, title: `task ${n}`, phase: '', description: '', contract_json: contract,
+      id: taskId(n), run_id: RUN_ID, n, title: `task ${n}`, phase: '', description: `do task ${n}`, contract_json: contract,
       state: waiting.has(n) ? 'blocked' : 'ready', wait_reason: null, wait_until: null, needs_reason: null,
       attempt: 0, infra_attempt: 0, conflict_rounds: 0, format_retries: 0, last_failure: null, guidance: null,
       branch: null, base_sha: null, merged_sha: null, created_at: T0, updated_at: T0,
