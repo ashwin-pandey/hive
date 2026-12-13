@@ -94,6 +94,6 @@ export default [
   {
     // tests may read fixtures and use any built-in.
     files: ['**/test/**/*.ts', '**/test/**/*.tsx'],
-    rules: { '@typescript-eslint/no-restricted-imports': 'off', 'no-restricted-properties': 'off' },
+    rules: { '@typescript-eslint/no-restricted-imports': 'off', 'no-restricted-properties': 'off', '@typescript-eslint/no-explicit-any': 'off' },
   },
 ];
