@@ -1,0 +1,1513 @@
+{
+ "version": 1,
+ "description": "Canonical state machines. Evaluate transitions for (from,event) in file order; the first whose guard is true (or null) fires. A null guard is the fallback and is always last in its group. Increments, effects and the state change commit in one SQLite transaction together with one event row.",
+ "counters": [
+  "attempt",
+  "infra_attempt",
+  "conflict_rounds",
+  "format_retries",
+  "fix_rounds"
+ ],
+ "caps": {
+  "quality_attempts": 3,
+  "infra_attempts": 3,
+  "conflict_rounds": 2,
+  "format_retries": 1,
+  "fix_rounds": 2,
+  "planner_attempts": 3,
+  "reap_free": 5
+ },
+ "budget": {
+  "formula": "session_budget = run_budget_base + run_budget_per_task * task_count",
+  "defaults": {
+   "run_budget_base": 10,
+   "run_budget_per_task": 3
+  },
+  "counted_sessions": "rows of session with run_id = run.id and role in (builder, qa), regardless of outcome (planner sessions excluded; rows with exit_reason spawn_failed excluded)",
+  "check": "budget_remaining is true when counted_sessions < run.session_budget; it is checked before every dispatch_build and every QA dispatch",
+  "on_exhausted": "the tick emits run event budget_exhausted: running -> paused with pause_reason budget; running sessions finish; nothing new starts",
+  "on_resume": "bump_budget_if_budget_pause adds config budget.resume_extension (default 10) to run.session_budget"
+ },
+ "machines": {
+  "task": {
+   "states": [
+    "blocked",
+    "ready",
+    "building",
+    "checking",
+    "qa",
+    "merging",
+    "merged",
+    "needs_you",
+    "skipped",
+    "cancelled"
+   ],
+   "initial": [
+    "blocked",
+    "ready"
+   ],
+   "terminal": [
+    "merged",
+    "skipped",
+    "cancelled"
+   ],
+   "events": [
+    "deps_met",
+    "dispatch_build",
+    "build_done",
+    "build_incomplete",
+    "build_failed",
+    "build_crashed",
+    "build_reaped",
+    "build_limit",
+    "build_permission_blocked",
+    "result_blocked",
+    "result_needs_input",
+    "checks_pass",
+    "checks_fail",
+    "qa_pass",
+    "qa_fail",
+    "qa_incomplete",
+    "qa_failed",
+    "qa_crashed",
+    "qa_reaped",
+    "qa_limit",
+    "qa_permission_blocked",
+    "merge_ok",
+    "merge_red",
+    "merge_conflict",
+    "merge_error",
+    "retry",
+    "skip",
+    "cancel",
+    "run_cancel"
+   ],
+   "transitions": [
+    {
+     "from": "blocked",
+     "event": "deps_met",
+     "to": "ready",
+     "guard": "deps_satisfied",
+     "effects": [
+      "clear_wait_reason"
+     ],
+     "increments": []
+    },
+    {
+     "from": "ready",
+     "event": "dispatch_build",
+     "to": "building",
+     "guard": "can_dispatch",
+     "effects": [
+      "clear_wait_reason",
+      "create_worktree",
+      "insert_session_builder"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "build_done",
+     "to": "checking",
+     "guard": null,
+     "effects": [
+      "orchestrator_commit",
+      "append_memory_notes",
+      "run_exit_check"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "build_incomplete",
+     "to": "ready",
+     "guard": "format_retry_available",
+     "effects": [
+      "close_session",
+      "append_format_reminder"
+     ],
+     "increments": [
+      "format_retries"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_incomplete",
+     "to": "ready",
+     "guard": "quality_attempts_left",
+     "effects": [
+      "close_session",
+      "attach_failure_output"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_incomplete",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:attempts_exhausted"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_failed",
+     "to": "ready",
+     "guard": "infra_attempts_left",
+     "effects": [
+      "close_session",
+      "attach_failure_output"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_failed",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_crashed",
+     "to": "ready",
+     "guard": "infra_attempts_left",
+     "effects": [
+      "close_session",
+      "attach_failure_output"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_crashed",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_reaped",
+     "to": "ready",
+     "guard": "reaps_free_left",
+     "effects": [
+      "close_session",
+      "attach_failure_output"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "build_reaped",
+     "to": "ready",
+     "guard": "infra_attempts_left",
+     "effects": [
+      "close_session",
+      "attach_failure_output"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_reaped",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "building",
+     "event": "build_limit",
+     "to": "ready",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "checkpoint_commit",
+      "record_limit_reset",
+      "set_wait_reason:limit",
+      "pause_run_if_setting"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "build_permission_blocked",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_denials",
+      "set_needs_reason:permission_blocked"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "result_blocked",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_question",
+      "set_needs_reason:blocked"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "result_needs_input",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_question",
+      "set_needs_reason:needs_input"
+     ],
+     "increments": []
+    },
+    {
+     "from": "checking",
+     "event": "checks_pass",
+     "to": "qa",
+     "guard": null,
+     "effects": [
+      "record_check_results"
+     ],
+     "increments": []
+    },
+    {
+     "from": "checking",
+     "event": "checks_fail",
+     "to": "ready",
+     "guard": "quality_attempts_left",
+     "effects": [
+      "record_check_results",
+      "attach_failure_output"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "checking",
+     "event": "checks_fail",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "record_check_results",
+      "set_needs_reason:attempts_exhausted"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_pass",
+     "to": "merging",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_findings",
+      "append_memory_notes"
+     ],
+     "increments": []
+    },
+    {
+     "from": "qa",
+     "event": "qa_fail",
+     "to": "ready",
+     "guard": "quality_attempts_left",
+     "effects": [
+      "close_session",
+      "record_findings",
+      "attach_findings"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_fail",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_findings",
+      "set_needs_reason:attempts_exhausted"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_incomplete",
+     "to": "qa",
+     "guard": "format_retry_available",
+     "effects": [
+      "close_session",
+      "append_format_reminder"
+     ],
+     "increments": [
+      "format_retries"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_incomplete",
+     "to": "qa",
+     "guard": "quality_attempts_left",
+     "effects": [
+      "close_session"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_incomplete",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:attempts_exhausted"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_failed",
+     "to": "qa",
+     "guard": "infra_attempts_left",
+     "effects": [
+      "close_session"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_failed",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_crashed",
+     "to": "qa",
+     "guard": "infra_attempts_left",
+     "effects": [
+      "close_session"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_crashed",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_reaped",
+     "to": "qa",
+     "guard": "reaps_free_left",
+     "effects": [
+      "close_session"
+     ],
+     "increments": []
+    },
+    {
+     "from": "qa",
+     "event": "qa_reaped",
+     "to": "qa",
+     "guard": "infra_attempts_left",
+     "effects": [
+      "close_session"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_reaped",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "qa",
+     "event": "qa_limit",
+     "to": "qa",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_limit_reset",
+      "set_wait_reason:limit",
+      "pause_run_if_setting"
+     ],
+     "increments": []
+    },
+    {
+     "from": "qa",
+     "event": "qa_permission_blocked",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "close_session",
+      "record_denials",
+      "set_needs_reason:permission_blocked"
+     ],
+     "increments": []
+    },
+    {
+     "from": "merging",
+     "event": "merge_ok",
+     "to": "merged",
+     "guard": null,
+     "effects": [
+      "verify_ancestor",
+      "remove_worktree",
+      "delete_task_branch"
+     ],
+     "increments": []
+    },
+    {
+     "from": "merging",
+     "event": "merge_red",
+     "to": "ready",
+     "guard": "quality_attempts_left",
+     "effects": [
+      "reset_to_pre",
+      "attach_failure_output"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "merging",
+     "event": "merge_red",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "reset_to_pre",
+      "set_needs_reason:attempts_exhausted"
+     ],
+     "increments": [
+      "attempt"
+     ]
+    },
+    {
+     "from": "merging",
+     "event": "merge_conflict",
+     "to": "ready",
+     "guard": "conflict_rounds_left",
+     "effects": [
+      "abort_merge",
+      "set_wait_reason:merge_conflict"
+     ],
+     "increments": [
+      "conflict_rounds"
+     ]
+    },
+    {
+     "from": "merging",
+     "event": "merge_conflict",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "abort_merge",
+      "set_needs_reason:conflicts_exhausted"
+     ],
+     "increments": [
+      "conflict_rounds"
+     ]
+    },
+    {
+     "from": "merging",
+     "event": "merge_error",
+     "to": "merging",
+     "guard": "infra_attempts_left",
+     "effects": [],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "merging",
+     "event": "merge_error",
+     "to": "needs_you",
+     "guard": null,
+     "effects": [
+      "set_needs_reason:infra_exhausted"
+     ],
+     "increments": [
+      "infra_attempt"
+     ]
+    },
+    {
+     "from": "needs_you",
+     "event": "retry",
+     "to": "ready",
+     "guard": null,
+     "effects": [
+      "reset_counters",
+      "clear_wait_reason",
+      "clear_needs_reason"
+     ],
+     "increments": []
+    },
+    {
+     "from": "blocked",
+     "event": "skip",
+     "to": "skipped",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "blocked",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "ready",
+     "event": "skip",
+     "to": "skipped",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "ready",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "skip",
+     "to": "skipped",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "checking",
+     "event": "skip",
+     "to": "skipped",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "checking",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "qa",
+     "event": "skip",
+     "to": "skipped",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "qa",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "needs_you",
+     "event": "skip",
+     "to": "skipped",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "needs_you",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "blocked",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "ready",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "building",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "checking",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "qa",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "merging",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "abort_merge",
+      "remove_worktree"
+     ],
+     "increments": []
+    },
+    {
+     "from": "needs_you",
+     "event": "run_cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "kill_session",
+      "remove_worktree"
+     ],
+     "increments": []
+    }
+   ]
+  },
+  "session": {
+   "states": [
+    "starting",
+    "running",
+    "ended",
+    "closed"
+   ],
+   "initial": [
+    "starting"
+   ],
+   "terminal": [
+    "closed"
+   ],
+   "events": [
+    "spawn_ok",
+    "spawn_fail",
+    "reaped",
+    "process_exit",
+    "timeout",
+    "kill_cancel",
+    "kill_skip",
+    "kill_run_cancel",
+    "settle"
+   ],
+   "transitions": [
+    {
+     "from": "starting",
+     "event": "spawn_ok",
+     "to": "running",
+     "guard": null,
+     "effects": [
+      "record_pid"
+     ],
+     "increments": []
+    },
+    {
+     "from": "starting",
+     "event": "spawn_fail",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "set_outcome:crashed",
+      "set_exit_reason:spawn_failed"
+     ],
+     "increments": []
+    },
+    {
+     "from": "starting",
+     "event": "reaped",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "set_outcome:crashed",
+      "set_exit_reason:reaped"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "process_exit",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "classify_outcome"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "timeout",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:timeout"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "reaped",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:reaped"
+     ],
+     "increments": []
+    },
+    {
+     "from": "starting",
+     "event": "kill_cancel",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:killed_cancel"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "kill_cancel",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:killed_cancel"
+     ],
+     "increments": []
+    },
+    {
+     "from": "starting",
+     "event": "kill_skip",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:killed_skip"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "kill_skip",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:killed_skip"
+     ],
+     "increments": []
+    },
+    {
+     "from": "starting",
+     "event": "kill_run_cancel",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:killed_run_cancel"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "kill_run_cancel",
+     "to": "ended",
+     "guard": null,
+     "effects": [
+      "kill_process_group",
+      "set_outcome:crashed",
+      "set_exit_reason:killed_run_cancel"
+     ],
+     "increments": []
+    },
+    {
+     "from": "ended",
+     "event": "settle",
+     "to": "closed",
+     "guard": null,
+     "effects": [],
+     "increments": []
+    }
+   ]
+  },
+  "run": {
+   "states": [
+    "planning",
+    "awaiting_approval",
+    "running",
+    "paused",
+    "finishing",
+    "done",
+    "failed",
+    "cancelled"
+   ],
+   "initial": [
+    "planning"
+   ],
+   "terminal": [
+    "done",
+    "failed",
+    "cancelled"
+   ],
+   "events": [
+    "plan_ready",
+    "plan_failed",
+    "approve",
+    "reject_plan",
+    "pause",
+    "budget_exhausted",
+    "limit_hit",
+    "all_tasks_terminal",
+    "resume",
+    "final_check_pass",
+    "final_check_fail",
+    "cancel",
+    "fatal_error"
+   ],
+   "transitions": [
+    {
+     "from": "planning",
+     "event": "plan_ready",
+     "to": "awaiting_approval",
+     "guard": null,
+     "effects": [
+      "save_plan"
+     ],
+     "increments": []
+    },
+    {
+     "from": "planning",
+     "event": "plan_failed",
+     "to": "planning",
+     "guard": "plan_attempts_left",
+     "effects": [
+      "insert_session_planner"
+     ],
+     "increments": []
+    },
+    {
+     "from": "planning",
+     "event": "plan_failed",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "awaiting_approval",
+     "event": "approve",
+     "to": "running",
+     "guard": "plan_valid",
+     "effects": [
+      "create_run_branch",
+      "create_tasks",
+      "set_session_budget",
+      "set_fast_test",
+      "promote_ready_tasks"
+     ],
+     "increments": []
+    },
+    {
+     "from": "awaiting_approval",
+     "event": "reject_plan",
+     "to": "planning",
+     "guard": null,
+     "effects": [
+      "insert_session_planner"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "pause",
+     "to": "paused",
+     "guard": null,
+     "effects": [
+      "set_pause_reason:user"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "budget_exhausted",
+     "to": "paused",
+     "guard": null,
+     "effects": [
+      "set_pause_reason:budget"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "limit_hit",
+     "to": "paused",
+     "guard": "pause_on_limit_enabled",
+     "effects": [
+      "set_pause_reason:limit"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "all_tasks_terminal",
+     "to": "finishing",
+     "guard": "has_merged_task",
+     "effects": [
+      "run_final_check"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "all_tasks_terminal",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "paused",
+     "event": "resume",
+     "to": "finishing",
+     "guard": "paused_for_final_check",
+     "effects": [
+      "clear_pause_reason",
+      "run_final_check"
+     ],
+     "increments": []
+    },
+    {
+     "from": "paused",
+     "event": "resume",
+     "to": "running",
+     "guard": null,
+     "effects": [
+      "bump_budget_if_budget_pause",
+      "clear_pause_reason"
+     ],
+     "increments": []
+    },
+    {
+     "from": "finishing",
+     "event": "final_check_pass",
+     "to": "done",
+     "guard": null,
+     "effects": [
+      "open_pull_request",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "finishing",
+     "event": "final_check_fail",
+     "to": "running",
+     "guard": "fix_rounds_left",
+     "effects": [
+      "create_fix_task"
+     ],
+     "increments": [
+      "fix_rounds"
+     ]
+    },
+    {
+     "from": "finishing",
+     "event": "final_check_fail",
+     "to": "paused",
+     "guard": null,
+     "effects": [
+      "set_pause_reason:final_check_failed"
+     ],
+     "increments": []
+    },
+    {
+     "from": "planning",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "cancel_all_tasks",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "planning",
+     "event": "fatal_error",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "kill_all_sessions",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "awaiting_approval",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "cancel_all_tasks",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "awaiting_approval",
+     "event": "fatal_error",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "kill_all_sessions",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "cancel_all_tasks",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "running",
+     "event": "fatal_error",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "kill_all_sessions",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "paused",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "cancel_all_tasks",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "paused",
+     "event": "fatal_error",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "kill_all_sessions",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "finishing",
+     "event": "cancel",
+     "to": "cancelled",
+     "guard": null,
+     "effects": [
+      "cancel_all_tasks",
+      "set_finished_at"
+     ],
+     "increments": []
+    },
+    {
+     "from": "finishing",
+     "event": "fatal_error",
+     "to": "failed",
+     "guard": null,
+     "effects": [
+      "kill_all_sessions",
+      "set_finished_at"
+     ],
+     "increments": []
+    }
+   ]
+  }
+ },
+ "session_outcome_mapping": {
+  "note": "After a session reaches ended, the engine fires exactly one task event. If session.exit_reason is in ignored_exit_reasons, no task event fires (the control action already moved the task). If exit_reason is reaped, the reaped entry below decides instead of the outcome table. Planner sessions fire run events instead.",
+  "ignored_exit_reasons": [
+   "killed_cancel",
+   "killed_skip",
+   "killed_run_cancel"
+  ],
+  "builder": {
+   "done": {
+    "by_result_status": {
+     "done": "build_done",
+     "blocked": "result_blocked",
+     "needs_input": "result_needs_input"
+    }
+   },
+   "incomplete": "build_incomplete",
+   "failed": "build_failed",
+   "limit_hit": "build_limit",
+   "crashed": "build_crashed",
+   "permission_blocked": "build_permission_blocked"
+  },
+  "qa": {
+   "done": {
+    "by_verdict": {
+     "pass": "qa_pass",
+     "fail": "qa_fail"
+    }
+   },
+   "incomplete": "qa_incomplete",
+   "failed": "qa_failed",
+   "limit_hit": "qa_limit",
+   "crashed": "qa_crashed",
+   "permission_blocked": "qa_permission_blocked"
+  },
+  "planner": {
+   "done": "plan_ready",
+   "incomplete": "plan_failed",
+   "failed": "plan_failed",
+   "limit_hit": "plan_failed",
+   "crashed": "plan_failed",
+   "permission_blocked": "plan_failed"
+  },
+  "qa_verdict_rule": "A QA outcome done with verdict pass but any finding of severity high is treated as verdict fail (qa_fail).",
+  "limit_hit_effects": "limit_hit on builder or qa sets task.wait_reason = limit, task.wait_until = resetsAt (epoch ms) and account.limit_until = resetsAt (epoch ms); resetsAt is parsed from the provider limit message or, if absent, the five_hour_resets_at of the latest rate_limit_event, or, if both are absent, now + 5 hours. A limit.hit event is written.",
+  "reaped": {
+   "exit_reason": "reaped",
+   "builder": "build_reaped",
+   "qa": "qa_reaped",
+   "planner": null,
+   "note": "A session whose exit_reason is reaped (set by startup reconcile and by the next start after a graceful shutdown) is NOT classified by outcome. The engine fires builder build_reaped or qa_reaped (guard reaps_free_left, then infra_attempts_left, else needs_you infra_exhausted). A planner-role session that was reaped is only settled: no run event fires, planner_sessions does not count it, and the planning stage restarts it on the next tick."
+  }
+ },
+ "outcome_classification": [
+  {
+   "order": 1,
+   "outcome": "limit_hit",
+   "when": "the stream contains a rate_limit_event whose status (overall or any window) is rejected, or result text matches the provider limit-message regex"
+  },
+  {
+   "order": 2,
+   "outcome": "permission_blocked",
+   "when": "result.permission_denials is non-empty and there is no valid result file with status done"
+  },
+  {
+   "order": 3,
+   "outcome": "crashed",
+   "when": "the process was killed by a signal, or exited non-zero with no provider result line (the stream has no `result` event), and there is no valid result file; a provider result line with is_error true is rule 5 (failed), never crashed (adapter-spec.md section 7, rule R3)"
+  },
+  {
+   "order": 4,
+   "outcome": "incomplete",
+   "when": "provider result subtype is error_max_turns"
+  },
+  {
+   "order": 5,
+   "outcome": "failed",
+   "when": "provider result is_error is true (for example an unrecognized model) and rules 1 to 4 did not match"
+  },
+  {
+   "order": 6,
+   "outcome": "incomplete",
+   "when": "exit code 0 and the result file (or verdict file for qa) is missing or fails schema validation"
+  },
+  {
+   "order": 7,
+   "outcome": "done",
+   "when": "a valid result file (builder) or verdict file (qa) exists"
+  }
+ ],
+ "wait_reasons": {
+  "limit": {
+   "set_by": "build_limit, qa_limit",
+   "wait_until": "account.limit_until (epoch ms)",
+   "meaning": "the provider reported a limit hit; try again after the reset",
+   "cleared_by": "dispatch"
+  },
+  "waiting_slot": {
+   "set_by": "tick when pickProfile returns it",
+   "wait_until": null,
+   "meaning": "every eligible profile is at max_parallel",
+   "cleared_by": "dispatch"
+  },
+  "waiting_quota": {
+   "set_by": "tick when pickProfile returns it",
+   "wait_until": "earliest time an eligible account becomes usable, or null if unknown",
+   "meaning": "eligible accounts are parked: five_hour_utilization >= park_threshold, rate_status rejected, limit_until in the future, or max_sessions_per_5h reached",
+   "cleared_by": "dispatch"
+  },
+  "waiting_qa": {
+   "set_by": "tick when pickProfile returns it",
+   "wait_until": null,
+   "meaning": "every eligible QA profile equals the builder profile",
+   "cleared_by": "dispatch"
+  },
+  "waiting_profile": {
+   "set_by": "tick when pickProfile returns it",
+   "wait_until": null,
+   "meaning": "no active profile of a connected account has the role with an allowed model",
+   "cleared_by": "dispatch"
+  },
+  "merge_conflict": {
+   "set_by": "merge_conflict transition",
+   "wait_until": null,
+   "meaning": "informational: the next build attempt must merge orch/<runId>/run into its worktree first; the task is dispatchable immediately",
+   "cleared_by": "dispatch"
+  },
+  "note": "wait_reason is a plain field update by the tick on tasks in state ready or qa (no transition, one task.wait_changed event). Only ready and qa tasks may carry it."
+ },
+ "controls": {
+  "pause": "run event pause. Running sessions are NOT killed; they finish and their outcomes are processed normally (checks, QA result handling and merges of already running work continue). While run.state is paused, no new session or merge starts and ready tasks stay ready.",
+  "resume": "run event resume. pause_reason budget: session_budget += budget.resume_extension. pause_reason final_check_failed: the final check runs again. Otherwise back to running.",
+  "cancel_task": "task event cancel (allowed in blocked, ready, building, checking, qa, needs_you; refused with 409 while merging). The live session gets SIGTERM, SIGKILL after 10 s, exit_reason killed_cancel, its outcome is ignored. Worktree removed, task cancelled. Dependents stay blocked (a cancelled task does not satisfy dependencies).",
+  "skip": "task event skip, same states and kill behavior as cancel with exit_reason killed_skip. A skipped task SATISFIES dependencies: its dependents become ready.",
+  "retry": "task event retry, only from needs_you. All of attempt, infra_attempt, conflict_rounds, format_retries reset to 0. Worktree and branch are kept. Retry of a running task is not allowed; cancel it first.",
+  "cancel_run": "run event cancel: kill_all sessions (exit_reason killed_run_cancel), every non-terminal task fires run_cancel, merging tasks abort the merge, then the run is cancelled.",
+  "dependents_of_needs_you": "dependents stay blocked until the task is merged or skipped"
+ },
+ "guards": {
+  "deps_satisfied": "True when every task named in task_dep for this task has state merged or skipped.",
+  "can_dispatch": "True when run.state is running, budget_remaining is true, wait_until is null or <= now, and pickProfile returned ok for the task next role (builder for ready, qa for qa).",
+  "quality_attempts_left": "True when task.attempt + 1 < caps.quality_attempts (3), evaluated before the increment.",
+  "infra_attempts_left": "True when task.infra_attempt + 1 < caps.infra_attempts (3), evaluated before the increment.",
+  "conflict_rounds_left": "True when task.conflict_rounds < caps.conflict_rounds (2), evaluated before the increment.",
+  "format_retry_available": "True when task.format_retries < caps.format_retries (1).",
+  "plan_valid": "True when the approved plan has no cycles, no unknown deps, no overlapCheck conflicts, at least one active profile for each role, a non-null fast_test argv, and a ticket if the repo policy has require_ticket.",
+  "plan_attempts_left": "True when the count of planner sessions of the run whose exit_reason is not reaped is < caps.planner_attempts (3).",
+  "pause_on_limit_enabled": "True when setting pause_run_on_limit is true.",
+  "has_merged_task": "True when at least one task of the run has state merged.",
+  "paused_for_final_check": "True when run.pause_reason is final_check_failed.",
+  "fix_rounds_left": "True when run.fix_rounds < caps.fix_rounds (2), evaluated before the increment.",
+  "reaps_free_left": "True when the count of the task's sessions with exit_reason reaped (including the one that just ended) is <= caps.reap_free (5). A session reaped by a service restart is not the task's fault, so the first caps.reap_free of them cost no counter; later ones count as infra failures."
+ },
+ "effects": {
+  "clear_wait_reason": "Set task.wait_reason and task.wait_until to NULL.",
+  "set_wait_reason": "Set task.wait_reason to the parameter; for limit set wait_until to account.limit_until, otherwise NULL.",
+  "clear_needs_reason": "Set task.needs_reason to NULL.",
+  "set_needs_reason": "Set task.needs_reason to the parameter (needs_you_reasons) and task.last_failure to a one-line human message.",
+  "create_worktree": "Create worktree and branch orch/<runId>/t<n> from the run branch if missing; if present keep it; record base_sha.",
+  "insert_session_builder": "Insert a session row (role builder, state starting, attempt = task.attempt) for the picked profile.",
+  "insert_session_planner": "Marker only (no database change): planner-role sessions need a profile pick and a stage decision (planner, plan_review, plan_revise), so the engine inserts them in tick step 4 (engine-spec.md section 7) and this effect documents that a new planner session is due.",
+  "close_session": "Fire session event settle for the session that just ended.",
+  "orchestrator_commit": "The orchestrator (not the agent) stages and commits the worktree with hooks off and --no-verify.",
+  "append_memory_notes": "Sanitize and append the session notes_for_memory to the run memory.md (max 300 chars each).",
+  "run_exit_check": "Run scope, protected, empty-diff and contract checks in the task worktree and then fire checks_pass or checks_fail.",
+  "record_check_results": "Insert one check_result row per check executed.",
+  "append_format_reminder": "Add a format reminder to the next prompt of this task.",
+  "attach_failure_output": "Store the failing output tail in task.last_failure for the next prompt.",
+  "attach_findings": "Store the QA findings of the failed review for the next prompt.",
+  "record_findings": "Insert finding rows from the QA verdict file.",
+  "checkpoint_commit": "The orchestrator commits all worktree changes with message \"checkpoint: limit hit\".",
+  "record_limit_reset": "Set account.limit_until to resetsAt (epoch ms) and task.wait_until to the same value; write event limit.hit.",
+  "pause_run_if_setting": "If setting pause_run_on_limit is true fire run event limit_hit.",
+  "record_denials": "Store the permission denials as task.last_failure.",
+  "record_question": "Store result.open_questions and summary as task.last_failure.",
+  "verify_ancestor": "Run git merge-base --is-ancestor <task tip> <run branch>; set merged_sha to the run branch tip.",
+  "remove_worktree": "Remove the task worktree directory (git worktree remove --force).",
+  "delete_task_branch": "Delete the local branch orch/<runId>/t<n>.",
+  "reset_to_pre": "git reset --hard <pre> in the merge worktree.",
+  "abort_merge": "git merge --abort in the merge worktree if a merge is in progress.",
+  "kill_session": "If the task has a live session, fire kill_cancel, kill_skip or kill_run_cancel on it according to the task event (cancel, skip, run_cancel).",
+  "reset_counters": "Set attempt, infra_attempt, conflict_rounds and format_retries to 0.",
+  "save_plan": "Insert a plan row with the planner output as the next version.",
+  "create_run_branch": "Create branch orch/<runId>/run from origin/<base_branch>.",
+  "create_tasks": "Insert task and task_dep rows from the approved plan; tasks without deps start ready, others blocked.",
+  "set_session_budget": "Set run.session_budget = run_budget_base + run_budget_per_task * task_count.",
+  "set_fast_test": "Set run.fast_test from the repo policy test_argv, else setting fast_test.",
+  "promote_ready_tasks": "Fire deps_met for every blocked task whose deps_satisfied is true.",
+  "set_pause_reason": "Set run.pause_reason to the parameter (run_pause_reasons).",
+  "clear_pause_reason": "Set run.pause_reason to NULL.",
+  "bump_budget_if_budget_pause": "If run.pause_reason is budget, add budget.resume_extension to run.session_budget.",
+  "run_final_check": "Run the full test suite on the run branch and fire final_check_pass or final_check_fail.",
+  "create_fix_task": "Insert a new task (next n, phase \"fix\") that depends on nothing, state ready, with the failing output as its description.",
+  "open_pull_request": "Push the run branch with the orchestrator credentials and create the pull request (or find the existing one).",
+  "set_finished_at": "Set run.finished_at to now.",
+  "cancel_all_tasks": "Fire run_cancel on every non-terminal task of the run.",
+  "kill_all_sessions": "Fire kill_run_cancel on every live session of the run.",
+  "record_pid": "Store the process id in session.pid and set state running.",
+  "kill_process_group": "Send SIGTERM to the process group, SIGKILL after 10 s.",
+  "set_outcome": "Set session.outcome to the parameter (session_outcomes) and ended_at to now.",
+  "set_exit_reason": "Set session.exit_reason to the parameter (session_exit_reasons).",
+  "classify_outcome": "Apply outcome_classification in order; set session.outcome, result_status or verdict, exit_reason (exited or signal) and ended_at."
+ }
+}

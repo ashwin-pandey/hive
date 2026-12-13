@@ -1,0 +1,12 @@
+{
+  "id": 16,
+  "run_id": null,
+  "task_id": null,
+  "session_id": null,
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "tick.gap",
+  "payload": {
+    "gap_ms": 62000,
+    "extended": true
+  }
+}

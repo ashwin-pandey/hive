@@ -1,0 +1,651 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Orchestrator configuration",
+  "description": "Loaded from $ORCH_CONFIG (default $ORCH_HOME/config.json) merged over these defaults. Environment variables override the file. Keys marked x-setting can also be changed at runtime through the setting table, which then wins over the file.",
+  "x-env-vars": {
+    "ORCH_HOME": "home",
+    "ORCH_PORT": "server.port",
+    "ORCH_BIND": "server.bind",
+    "ORCH_LOG_LEVEL": "log.level",
+    "ORCH_CONFIG": "path of the JSON config file (not a config key; default $ORCH_HOME/config.json)"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "home",
+    "server",
+    "log",
+    "scheduler",
+    "caps",
+    "roles",
+    "budget",
+    "retention",
+    "memory",
+    "models",
+    "merge",
+    "exit_check",
+    "git",
+    "accounts",
+    "limits"
+  ],
+  "properties": {
+    "home": {
+      "type": "string",
+      "default": "~/.orch",
+      "description": "Root data directory; ~ is expanded. Contains orch.db, runs/, accounts/, repos/, logs/.",
+      "minLength": 1,
+      "x-env": "ORCH_HOME"
+    },
+    "server": {
+      "type": "object",
+      "description": "HTTP server",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "bind"
+      ],
+      "properties": {
+        "port": {
+          "type": "integer",
+          "default": 8787,
+          "description": "TCP port. If it is taken the service exits with an error; it never picks another port.",
+          "minimum": 1,
+          "maximum": 65535,
+          "x-env": "ORCH_PORT"
+        },
+        "bind": {
+          "type": "string",
+          "default": "127.0.0.1",
+          "description": "Bind address. Only 127.0.0.1 and ::1 are accepted in v1.",
+          "enum": [
+            "127.0.0.1",
+            "::1"
+          ],
+          "x-env": "ORCH_BIND"
+        }
+      },
+      "default": {
+        "port": 8787,
+        "bind": "127.0.0.1"
+      }
+    },
+    "log": {
+      "type": "object",
+      "description": "Logging",
+      "additionalProperties": false,
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "type": "string",
+          "default": "info",
+          "description": "Minimum log level",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "x-env": "ORCH_LOG_LEVEL"
+        }
+      },
+      "default": {
+        "level": "info"
+      }
+    },
+    "scheduler": {
+      "type": "object",
+      "description": "Scheduler",
+      "additionalProperties": false,
+      "required": [
+        "tick_interval_ms",
+        "sleep_gap_threshold_ms",
+        "global_max_parallel",
+        "session_window_ms",
+        "kill_grace_ms",
+        "park_threshold",
+        "pause_run_on_limit"
+      ],
+      "properties": {
+        "tick_interval_ms": {
+          "type": "integer",
+          "default": 1000,
+          "description": "Scheduler tick period",
+          "minimum": 100,
+          "maximum": 60000
+        },
+        "sleep_gap_threshold_ms": {
+          "type": "integer",
+          "default": 15000,
+          "description": "When the gap between two ticks (monotonic) exceeds this, running deadlines are extended by the gap",
+          "minimum": 1000
+        },
+        "global_max_parallel": {
+          "type": "integer",
+          "default": 4,
+          "description": "Maximum live sessions across all accounts",
+          "minimum": 1,
+          "maximum": 32,
+          "x-setting": "global_max_parallel"
+        },
+        "session_window_ms": {
+          "type": "integer",
+          "default": 18000000,
+          "description": "Window for max_sessions_per_5h (5 hours)",
+          "minimum": 60000
+        },
+        "kill_grace_ms": {
+          "type": "integer",
+          "default": 10000,
+          "description": "Delay between SIGTERM and SIGKILL",
+          "minimum": 0
+        },
+        "park_threshold": {
+          "type": "number",
+          "default": 0.9,
+          "description": "Accounts with five_hour_utilization >= this are skipped by pickProfile",
+          "minimum": 0,
+          "maximum": 1,
+          "x-setting": "park_threshold"
+        },
+        "pause_run_on_limit": {
+          "type": "boolean",
+          "default": false,
+          "description": "When true a provider limit hit pauses the run instead of waiting",
+          "x-setting": "pause_run_on_limit"
+        }
+      },
+      "default": {
+        "tick_interval_ms": 1000,
+        "sleep_gap_threshold_ms": 15000,
+        "global_max_parallel": 4,
+        "session_window_ms": 18000000,
+        "kill_grace_ms": 10000,
+        "park_threshold": 0.9,
+        "pause_run_on_limit": false
+      }
+    },
+    "caps": {
+      "type": "object",
+      "description": "Attempt caps; must equal transitions.json caps unless deliberately changed",
+      "additionalProperties": false,
+      "required": [
+        "quality_attempts",
+        "infra_attempts",
+        "conflict_rounds",
+        "format_retries",
+        "fix_rounds",
+        "planner_attempts",
+        "reap_free"
+      ],
+      "properties": {
+        "quality_attempts": {
+          "type": "integer",
+          "default": 3,
+          "description": "Quality failures per task before needs_you",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "infra_attempts": {
+          "type": "integer",
+          "default": 3,
+          "description": "Infrastructure failures per task before needs_you",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "conflict_rounds": {
+          "type": "integer",
+          "default": 2,
+          "description": "Merge conflict rounds per task before needs_you",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "format_retries": {
+          "type": "integer",
+          "default": 1,
+          "description": "Free retries after an invalid result file",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "fix_rounds": {
+          "type": "integer",
+          "default": 2,
+          "description": "Fix tasks created after a failing final check",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "planner_attempts": {
+          "type": "integer",
+          "default": 3,
+          "description": "Planner sessions per run",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "reap_free": {
+          "type": "integer",
+          "default": 5,
+          "description": "Free sessions per task that ended because of a service restart (exit_reason reaped); the next one counts as an infra attempt",
+          "minimum": 0,
+          "maximum": 20
+        }
+      },
+      "default": {
+        "quality_attempts": 3,
+        "infra_attempts": 3,
+        "conflict_rounds": 2,
+        "format_retries": 1,
+        "fix_rounds": 2,
+        "planner_attempts": 3,
+        "reap_free": 5
+      }
+    },
+    "roles": {
+      "type": "object",
+      "description": "Per-role session limits",
+      "additionalProperties": false,
+      "required": [
+        "planner",
+        "builder",
+        "qa"
+      ],
+      "properties": {
+        "planner": {
+          "type": "object",
+          "description": "Planner limits",
+          "additionalProperties": false,
+          "required": [
+            "timeout_s",
+            "max_turns"
+          ],
+          "properties": {
+            "timeout_s": {
+              "type": "integer",
+              "default": 900,
+              "description": "Wall-clock timeout of one session in seconds",
+              "minimum": 30,
+              "maximum": 7200
+            },
+            "max_turns": {
+              "type": "integer",
+              "default": 40,
+              "description": "Maximum agent turns passed to the provider",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "default": {
+            "timeout_s": 900,
+            "max_turns": 40
+          }
+        },
+        "builder": {
+          "type": "object",
+          "description": "Builder limits",
+          "additionalProperties": false,
+          "required": [
+            "timeout_s",
+            "max_turns"
+          ],
+          "properties": {
+            "timeout_s": {
+              "type": "integer",
+              "default": 1200,
+              "description": "Wall-clock timeout of one session in seconds",
+              "minimum": 30,
+              "maximum": 7200
+            },
+            "max_turns": {
+              "type": "integer",
+              "default": 60,
+              "description": "Maximum agent turns passed to the provider",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "default": {
+            "timeout_s": 1200,
+            "max_turns": 60
+          }
+        },
+        "qa": {
+          "type": "object",
+          "description": "QA limits",
+          "additionalProperties": false,
+          "required": [
+            "timeout_s",
+            "max_turns"
+          ],
+          "properties": {
+            "timeout_s": {
+              "type": "integer",
+              "default": 900,
+              "description": "Wall-clock timeout of one session in seconds",
+              "minimum": 30,
+              "maximum": 7200
+            },
+            "max_turns": {
+              "type": "integer",
+              "default": 40,
+              "description": "Maximum agent turns passed to the provider",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          "default": {
+            "timeout_s": 900,
+            "max_turns": 40
+          }
+        }
+      },
+      "default": {
+        "planner": {
+          "timeout_s": 900,
+          "max_turns": 40
+        },
+        "builder": {
+          "timeout_s": 1200,
+          "max_turns": 60
+        },
+        "qa": {
+          "timeout_s": 900,
+          "max_turns": 40
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "Run budget: base + per_task * task_count",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "per_task",
+        "resume_extension"
+      ],
+      "properties": {
+        "base": {
+          "type": "integer",
+          "default": 10,
+          "description": "Run session budget constant term",
+          "minimum": 0,
+          "x-setting": "run_budget_base"
+        },
+        "per_task": {
+          "type": "integer",
+          "default": 3,
+          "description": "Run session budget per task",
+          "minimum": 0,
+          "x-setting": "run_budget_per_task"
+        },
+        "resume_extension": {
+          "type": "integer",
+          "default": 10,
+          "description": "Sessions added when resuming a run paused for budget",
+          "minimum": 1
+        }
+      },
+      "default": {
+        "base": 10,
+        "per_task": 3,
+        "resume_extension": 10
+      }
+    },
+    "retention": {
+      "type": "object",
+      "description": "Retention",
+      "additionalProperties": false,
+      "required": [
+        "log_days",
+        "idempotency_hours"
+      ],
+      "properties": {
+        "log_days": {
+          "type": "integer",
+          "default": 30,
+          "description": "Raw session logs are gzipped and deleted after this many days",
+          "minimum": 1,
+          "x-setting": "retention_days"
+        },
+        "idempotency_hours": {
+          "type": "integer",
+          "default": 24,
+          "description": "Idempotency records older than this are deleted",
+          "minimum": 1
+        }
+      },
+      "default": {
+        "log_days": 30,
+        "idempotency_hours": 24
+      }
+    },
+    "memory": {
+      "type": "object",
+      "description": "Run memory",
+      "additionalProperties": false,
+      "required": [
+        "note_max_chars",
+        "last_n"
+      ],
+      "properties": {
+        "note_max_chars": {
+          "type": "integer",
+          "default": 300,
+          "description": "Maximum characters of one memory note",
+          "minimum": 20,
+          "maximum": 2000
+        },
+        "last_n": {
+          "type": "integer",
+          "default": 20,
+          "description": "Number of latest notes injected into a prompt",
+          "minimum": 1,
+          "maximum": 200,
+          "x-setting": "memory_last_n"
+        }
+      },
+      "default": {
+        "note_max_chars": 300,
+        "last_n": 20
+      }
+    },
+    "models": {
+      "type": "object",
+      "description": "Model policy",
+      "additionalProperties": false,
+      "required": [
+        "disallowed"
+      ],
+      "properties": {
+        "disallowed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "sonnet",
+              "haiku",
+              "opus"
+            ]
+          },
+          "default": [],
+          "description": "Model aliases that profiles may not use",
+          "uniqueItems": true,
+          "x-setting": "disallowed_models"
+        }
+      },
+      "default": {
+        "disallowed": []
+      }
+    },
+    "merge": {
+      "type": "object",
+      "description": "Merge queue",
+      "additionalProperties": false,
+      "required": [
+        "fast_test"
+      ],
+      "properties": {
+        "fast_test": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "default": null,
+          "description": "Fallback argv for the per-merge fast test when the repo policy has no test_argv. Setting key: fast_test.",
+          "x-setting": "fast_test"
+        }
+      },
+      "default": {
+        "fast_test": null
+      }
+    },
+    "exit_check": {
+      "type": "object",
+      "description": "Exit checks",
+      "additionalProperties": false,
+      "required": [
+        "default_timeout_s",
+        "output_tail_lines",
+        "max_output_bytes",
+        "final_timeout_s",
+        "extra_path"
+      ],
+      "properties": {
+        "default_timeout_s": {
+          "type": "integer",
+          "default": 300,
+          "description": "Default timeout of a contract check",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "output_tail_lines": {
+          "type": "integer",
+          "default": 200,
+          "description": "Lines of output kept per check",
+          "minimum": 10,
+          "maximum": 2000
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "default": 1048576,
+          "description": "Per-stream capture limit of an executed command",
+          "minimum": 1024
+        },
+        "final_timeout_s": {
+          "type": "integer",
+          "default": 1800,
+          "description": "Timeout of the run-level final check (engine FINAL_CHECK_TIMEOUT_S)",
+          "minimum": 1,
+          "maximum": 7200
+        },
+        "extra_path": {
+          "type": "array",
+          "default": [],
+          "description": "Extra absolute directories added to PATH of the agent and exit-check environment (pnpm, python and similar tool locations); read as extraPath by git, exit and engine",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^/"
+          }
+        }
+      },
+      "default": {
+        "default_timeout_s": 300,
+        "output_tail_lines": 200,
+        "max_output_bytes": 1048576,
+        "final_timeout_s": 1800,
+        "extra_path": []
+      }
+    },
+    "git": {
+      "type": "object",
+      "description": "Git identity",
+      "additionalProperties": false,
+      "required": [
+        "user_name",
+        "user_email"
+      ],
+      "properties": {
+        "user_name": {
+          "type": "string",
+          "default": "orchestrator",
+          "description": "Author and committer name of orchestrator commits",
+          "minLength": 1,
+          "x-setting": "git_user_name"
+        },
+        "user_email": {
+          "type": "string",
+          "default": "orchestrator@localhost",
+          "description": "Author and committer email",
+          "minLength": 3,
+          "x-setting": "git_user_email"
+        }
+      },
+      "default": {
+        "user_name": "orchestrator",
+        "user_email": "orchestrator@localhost"
+      }
+    },
+    "accounts": {
+      "type": "object",
+      "description": "Account form defaults",
+      "additionalProperties": false,
+      "required": [
+        "default_max_sessions_per_5h",
+        "default_max_parallel"
+      ],
+      "properties": {
+        "default_max_sessions_per_5h": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "default": null,
+          "description": "Pre-filled manual cap for new accounts; null means no manual cap"
+        },
+        "default_max_parallel": {
+          "type": "integer",
+          "default": 1,
+          "description": "Pre-filled max_parallel for new profiles",
+          "minimum": 1
+        }
+      },
+      "default": {
+        "default_max_sessions_per_5h": null,
+        "default_max_parallel": 1
+      }
+    },
+    "limits": {
+      "type": "object",
+      "description": "API-level caps",
+      "additionalProperties": false,
+      "required": [
+        "max_active_runs",
+        "max_sse_streams"
+      ],
+      "properties": {
+        "max_active_runs": {
+          "type": "integer",
+          "default": 5,
+          "description": "Maximum runs in a non-terminal state; POST /runs beyond it fails with cap_reached",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "max_sse_streams": {
+          "type": "integer",
+          "default": 20,
+          "description": "Maximum concurrent SSE streams; GET /events/stream beyond it fails with cap_reached",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "default": {
+        "max_active_runs": 5,
+        "max_sse_streams": 20
+      }
+    }
+  }
+}

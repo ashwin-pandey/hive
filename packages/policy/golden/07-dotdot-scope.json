@@ -1,0 +1,39 @@
+{
+  "name": "07-dotdot-scope",
+  "note": "ADVERSARIAL ../ in a scope glob: PolicyError unsafe_glob",
+  "adversarial": true,
+  "input": {
+    "preset": "strict",
+    "role": "builder",
+    "runId": "r-4kx9m2",
+    "taskId": "r-4kx9m2.t3",
+    "home": "/Users/dev/.orch",
+    "contract": {
+      "scope": {
+        "allow": [
+          "../outside/**"
+        ],
+        "deny": []
+      },
+      "protected": [],
+      "creates": [],
+      "allow_empty": false,
+      "checks": [
+        {
+          "id": "c1",
+          "label": "Check 1",
+          "argv": [
+            "pnpm",
+            "test"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "error": "unsafe_glob"
+  }
+}

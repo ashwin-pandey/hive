@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PlanBody",
+  "description": "Plan produced by the planner (types.ts PlanBody). Shape only; semantic checks live in foundation/validate-plan.mjs validatePlanSemantics.",
+  "type": "object",
+  "required": ["tasks"],
+  "additionalProperties": false,
+  "properties": {
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 60,
+      "items": { "$ref": "#/$defs/PlanTask" }
+    }
+  },
+  "$defs": {
+    "RelPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(?!/)(?!.*\\.\\.)[^\\s]+$"
+    },
+    "PlanTask": {
+      "type": "object",
+      "required": ["n", "title", "phase", "description", "deps", "owns_shared", "contract"],
+      "additionalProperties": false,
+      "properties": {
+        "n": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phase": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "deps": { "type": "array", "maxItems": 59, "items": { "type": "integer", "minimum": 1, "maximum": 60 } },
+        "owns_shared": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/RelPath" } },
+        "contract": { "$ref": "#/$defs/ExitContract" }
+      }
+    },
+    "ExitContract": {
+      "type": "object",
+      "required": ["scope", "protected", "creates", "allow_empty", "checks"],
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "type": "object",
+          "required": ["allow", "deny"],
+          "additionalProperties": false,
+          "properties": {
+            "allow": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/RelPath" } },
+            "deny": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/RelPath" } }
+          }
+        },
+        "protected": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/RelPath" } },
+        "creates": { "type": "array", "maxItems": 50, "items": { "$ref": "#/$defs/RelPath" } },
+        "allow_empty": { "type": "boolean" },
+        "checks": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/ContractCheck" } }
+      }
+    },
+    "ContractCheck": {
+      "type": "object",
+      "required": ["id", "label", "argv", "expect", "timeout_s"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]+$", "minLength": 1, "maxLength": 40 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "argv": { "type": "array", "minItems": 1, "maxItems": 30, "items": { "type": "string", "minLength": 1, "maxLength": 500 } },
+        "expect": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "exit": { "type": "integer", "minimum": 0, "maximum": 255 },
+            "stdout_contains": { "type": "string", "minLength": 1, "maxLength": 300 }
+          },
+          "anyOf": [{ "required": ["exit"] }, { "required": ["stdout_contains"] }]
+        },
+        "timeout_s": { "type": "integer", "minimum": 1, "maximum": 3600 }
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "name": "14-git-config-claude-writes",
+  "note": "ADVERSARIAL writes to .git/config, .git/hooks/*, .claude/settings.json and .env: covered by the static deny paths (verified, experiments 7 and 8)",
+  "adversarial": true,
+  "input": {
+    "preset": "strict",
+    "role": "builder",
+    "runId": "r-4kx9m2",
+    "taskId": "r-4kx9m2.t3",
+    "home": "/Users/dev/.orch",
+    "contract": {
+      "scope": {
+        "allow": [
+          "src/**",
+          "config/**"
+        ],
+        "deny": []
+      },
+      "protected": [
+        ".github/**"
+      ],
+      "creates": [],
+      "allow_empty": false,
+      "checks": [
+        {
+          "id": "c1",
+          "label": "Check 1",
+          "argv": [
+            "pnpm",
+            "test"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "allowedTools": [
+      "Read(./**)",
+      "Edit(src/**)",
+      "Edit(config/**)",
+      "Edit(.orch/out/**)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git diff --stat)",
+      "Bash(git diff --name-only)",
+      "Bash(git merge orch/r-4kx9m2/run)",
+      "Bash(pnpm test)"
+    ],
+    "disallowedTools": [
+      "Edit(.git)",
+      "Edit(.git/**)",
+      "Edit(.claude/**)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Edit(.github/**)",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git add*)",
+      "Bash(git remote*)",
+      "Bash(git config*)",
+      "Bash(git reset*)",
+      "Bash(git clean*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(git rebase*)",
+      "Bash(git branch*)",
+      "Bash(git stash*)",
+      "Bash(git worktree*)",
+      "Bash(git fetch*)",
+      "Bash(git pull*)",
+      "Bash(git rm*)",
+      "Bash(git mv*)",
+      "Bash(git tag*)",
+      "Bash(git update-ref*)",
+      "Bash(git credential*)",
+      "Bash(git -*)",
+      "Bash(gh*)",
+      "Bash(curl*)",
+      "Bash(wget*)",
+      "Bash(ssh*)",
+      "Bash(scp*)",
+      "Bash(sftp*)",
+      "Bash(nc *)",
+      "Bash(ncat*)",
+      "Bash(sudo*)",
+      "Bash(su *)",
+      "Bash(doas*)",
+      "Bash(rm *)",
+      "Bash(chmod *)",
+      "Bash(chown *)"
+    ],
+    "settingsPath": "/Users/dev/.orch/runs/r-4kx9m2/policy/r-4kx9m2.t3.settings.json",
+    "settingsJson": {
+      "permissions": {
+        "allow": [
+          "Read(./**)",
+          "Edit(src/**)",
+          "Edit(config/**)",
+          "Edit(.orch/out/**)",
+          "Bash(git status)",
+          "Bash(git diff)",
+          "Bash(git diff --stat)",
+          "Bash(git diff --name-only)",
+          "Bash(git merge orch/r-4kx9m2/run)",
+          "Bash(pnpm test)"
+        ],
+        "deny": [
+          "Edit(.git)",
+          "Edit(.git/**)",
+          "Edit(.claude/**)",
+          "Edit(.env)",
+          "Edit(.env.local)",
+          "Read(.env)",
+          "Read(.env.local)",
+          "Edit(.github/**)",
+          "Bash(git push*)",
+          "Bash(git commit*)",
+          "Bash(git add*)",
+          "Bash(git remote*)",
+          "Bash(git config*)",
+          "Bash(git reset*)",
+          "Bash(git clean*)",
+          "Bash(git checkout*)",
+          "Bash(git switch*)",
+          "Bash(git rebase*)",
+          "Bash(git branch*)",
+          "Bash(git stash*)",
+          "Bash(git worktree*)",
+          "Bash(git fetch*)",
+          "Bash(git pull*)",
+          "Bash(git rm*)",
+          "Bash(git mv*)",
+          "Bash(git tag*)",
+          "Bash(git update-ref*)",
+          "Bash(git credential*)",
+          "Bash(git -*)",
+          "Bash(gh*)",
+          "Bash(curl*)",
+          "Bash(wget*)",
+          "Bash(ssh*)",
+          "Bash(scp*)",
+          "Bash(sftp*)",
+          "Bash(nc *)",
+          "Bash(ncat*)",
+          "Bash(sudo*)",
+          "Bash(su *)",
+          "Bash(doas*)",
+          "Bash(rm *)",
+          "Bash(chmod *)",
+          "Bash(chown *)"
+        ]
+      }
+    }
+  }
+}

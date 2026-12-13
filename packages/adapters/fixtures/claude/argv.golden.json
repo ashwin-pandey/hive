@@ -1,0 +1,243 @@
+[
+  {
+    "name": "builder",
+    "cfg": {
+      "claudeBin": "/Users/test/.local/bin/claude",
+      "path": "/Users/test/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+      "home": "/Users/test"
+    },
+    "request": {
+      "sessionId": "s_00000001",
+      "runId": "r-000001",
+      "taskId": "r-000001.t1",
+      "role": "builder",
+      "model": "haiku",
+      "workdir": "/Users/test/.orch/runs/r-000001/wt/t1",
+      "prompt": "Task t1: add src/hello.ts exporting hello.",
+      "system": "You are an unattended build agent.",
+      "limits": {
+        "maxTurns": 60,
+        "timeoutMs": 1200000
+      },
+      "policy": {
+        "allowedTools": [
+          "Read",
+          "Edit(src/**)",
+          "Write(src/**)",
+          "Bash(pnpm test*)"
+        ],
+        "disallowedTools": [
+          "Bash(git push*)",
+          "Bash(git commit*)",
+          "Bash(curl*)"
+        ],
+        "settingsPath": "/Users/test/.orch/runs/r-000001/policy/t1-builder.json"
+      },
+      "accountConfigDir": "/Users/test/.orch/accounts/a_aaaaaa",
+      "env": {
+        "ORCH_FAKE_SCENARIO": "success"
+      },
+      "rawLogPath": "/Users/test/.orch/runs/r-000001/sessions/s_00000001.raw.jsonl"
+    },
+    "expected_argv": [
+      "-p",
+      "Task t1: add src/hello.ts exporting hello.",
+      "--model",
+      "haiku",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--permission-mode",
+      "dontAsk",
+      "--permission-prompts",
+      "none",
+      "--append-system-prompt",
+      "You are an unattended build agent.",
+      "--setting-sources",
+      "user",
+      "--settings",
+      "/Users/test/.orch/runs/r-000001/policy/t1-builder.json",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--max-turns",
+      "60",
+      "--allowedTools",
+      "Read",
+      "Edit(src/**)",
+      "Write(src/**)",
+      "Bash(pnpm test*)",
+      "--disallowedTools",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(curl*)"
+    ],
+    "expected_env": {
+      "PATH": "/Users/test/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+      "HOME": "/Users/test",
+      "CLAUDE_CONFIG_DIR": "/Users/test/.orch/accounts/a_aaaaaa",
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "GIT_CONFIG_SYSTEM": "/dev/null",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_ASKPASS": "/usr/bin/false",
+      "NO_COLOR": "1",
+      "ORCH_FAKE_SCENARIO": "success"
+    }
+  },
+  {
+    "name": "qa",
+    "cfg": {
+      "claudeBin": "/Users/test/.local/bin/claude",
+      "path": "/Users/test/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+      "home": "/Users/test"
+    },
+    "request": {
+      "sessionId": "s_00000001",
+      "runId": "r-000001",
+      "taskId": "r-000001.t1",
+      "role": "qa",
+      "model": "sonnet",
+      "workdir": "/Users/test/.orch/runs/r-000001/wt/t1",
+      "prompt": "Review task t1.",
+      "system": "You are the QA reviewer.",
+      "limits": {
+        "maxTurns": 40,
+        "timeoutMs": 1200000
+      },
+      "policy": {
+        "allowedTools": [
+          "Read",
+          "Write(tests/**)",
+          "Bash(pnpm test*)"
+        ],
+        "disallowedTools": [
+          "Bash(git push*)",
+          "Edit"
+        ],
+        "settingsPath": "/Users/test/.orch/runs/r-000001/policy/t1-qa.json"
+      },
+      "accountConfigDir": "/Users/test/.orch/accounts/a_aaaaaa",
+      "env": {},
+      "rawLogPath": "/Users/test/.orch/runs/r-000001/sessions/s_00000001.raw.jsonl"
+    },
+    "expected_argv": [
+      "-p",
+      "Review task t1.",
+      "--model",
+      "sonnet",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--permission-mode",
+      "dontAsk",
+      "--permission-prompts",
+      "none",
+      "--append-system-prompt",
+      "You are the QA reviewer.",
+      "--setting-sources",
+      "user",
+      "--settings",
+      "/Users/test/.orch/runs/r-000001/policy/t1-qa.json",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--max-turns",
+      "40",
+      "--allowedTools",
+      "Read",
+      "Write(tests/**)",
+      "Bash(pnpm test*)",
+      "--disallowedTools",
+      "Bash(git push*)",
+      "Edit"
+    ],
+    "expected_env": {
+      "PATH": "/Users/test/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+      "HOME": "/Users/test",
+      "CLAUDE_CONFIG_DIR": "/Users/test/.orch/accounts/a_aaaaaa",
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "GIT_CONFIG_SYSTEM": "/dev/null",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_ASKPASS": "/usr/bin/false",
+      "NO_COLOR": "1"
+    }
+  },
+  {
+    "name": "planner_dash_prompt_empty_system",
+    "cfg": {
+      "claudeBin": "/Users/test/.local/bin/claude",
+      "path": "/Users/test/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+      "home": "/Users/test"
+    },
+    "request": {
+      "sessionId": "s_00000001",
+      "runId": "r-000001",
+      "taskId": null,
+      "role": "planner",
+      "model": "sonnet",
+      "workdir": "/Users/test/.orch/runs/r-000001/wt/t1",
+      "prompt": "-starts with a dash: plan this goal.",
+      "system": "",
+      "limits": {
+        "maxTurns": 40,
+        "timeoutMs": 1200000
+      },
+      "policy": {
+        "allowedTools": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "disallowedTools": [
+          "Write",
+          "Edit",
+          "Bash"
+        ],
+        "settingsPath": "/Users/test/.orch/runs/r-000001/policy/t1-planner.json"
+      },
+      "accountConfigDir": "/Users/test/.orch/accounts/a_aaaaaa",
+      "env": {
+        "TZ": "UTC"
+      },
+      "rawLogPath": "/Users/test/.orch/runs/r-000001/sessions/s_00000001.raw.jsonl"
+    },
+    "expected_argv": [
+      "-p",
+      "\n-starts with a dash: plan this goal.",
+      "--model",
+      "sonnet",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--permission-mode",
+      "dontAsk",
+      "--permission-prompts",
+      "none",
+      "--setting-sources",
+      "user",
+      "--settings",
+      "/Users/test/.orch/runs/r-000001/policy/t1-planner.json",
+      "--disable-slash-commands",
+      "--strict-mcp-config",
+      "--max-turns",
+      "40",
+      "--allowedTools",
+      "Read",
+      "Grep",
+      "Glob",
+      "--disallowedTools",
+      "Write",
+      "Edit",
+      "Bash"
+    ],
+    "expected_env": {
+      "PATH": "/Users/test/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+      "HOME": "/Users/test",
+      "CLAUDE_CONFIG_DIR": "/Users/test/.orch/accounts/a_aaaaaa",
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "GIT_CONFIG_SYSTEM": "/dev/null",
+      "GIT_TERMINAL_PROMPT": "0",
+      "GIT_ASKPASS": "/usr/bin/false",
+      "NO_COLOR": "1",
+      "TZ": "UTC"
+    }
+  }
+]

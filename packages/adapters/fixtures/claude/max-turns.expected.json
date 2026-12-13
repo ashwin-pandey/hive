@@ -1,0 +1,175 @@
+{
+  "fixture": "max-turns.stream.jsonl",
+  "stderr_fixture": "max-turns.stderr",
+  "events": [
+    {
+      "type": "init",
+      "provider_session_id": "00fa3356-39f1-4153-85b6-9845cb416939",
+      "model": "claude-haiku-5-5",
+      "cwd": "/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike",
+      "permission_mode": "dontAsk",
+      "claude_code_version": "2.1.346"
+    },
+    {
+      "type": "tool_use",
+      "tool_use_id": "toolu_01C4Xc4eMGm8fNeuQma3mPnP",
+      "name": "Read",
+      "input_preview": "{\"file_path\":\"/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike/a.txt\"}"
+    },
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01C4Xc4eMGm8fNeuQma3mPnP",
+      "is_error": false,
+      "content_preview": "1\talpha\n2\t"
+    },
+    {
+      "type": "tool_use",
+      "tool_use_id": "toolu_01V31k6YRCM9VEhTFxVHFGaW",
+      "name": "Read",
+      "input_preview": "{\"file_path\":\"/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike/b.txt\"}"
+    },
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01V31k6YRCM9VEhTFxVHFGaW",
+      "is_error": false,
+      "content_preview": "1\tbeta\n2\t"
+    },
+    {
+      "type": "tool_use",
+      "tool_use_id": "toolu_012TwDRCPgxeK1BzXEspyZcL",
+      "name": "Read",
+      "input_preview": "{\"file_path\":\"/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike/c.txt\"}"
+    },
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_012TwDRCPgxeK1BzXEspyZcL",
+      "is_error": false,
+      "content_preview": "1\tgamma\n2\t"
+    },
+    {
+      "type": "tool_use",
+      "tool_use_id": "toolu_01LjDCidp4HyMnnSAHzVeiwY",
+      "name": "Read",
+      "input_preview": "{\"file_path\":\"/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike/d.txt\"}"
+    },
+    {
+      "type": "rate_limit",
+      "status": "allowed_warning",
+      "rate_limit_type": "seven_day",
+      "resets_at": 1797454800000,
+      "five_hour": {
+        "utilization": 0.39,
+        "resets_at": 1797124200000,
+        "status": "allowed"
+      },
+      "seven_day": {
+        "utilization": 0.79,
+        "resets_at": 1797454800000,
+        "status": "allowed_warning"
+      }
+    },
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01LjDCidp4HyMnnSAHzVeiwY",
+      "is_error": false,
+      "content_preview": "1\tdelta\n2\t"
+    },
+    {
+      "type": "usage",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 2,
+      "cache_creation_tokens": 3624,
+      "cache_read_tokens": 22137,
+      "output_tokens": 631,
+      "cost_usd": 0.00126187
+    },
+    {
+      "type": "result",
+      "subtype": "error_max_turns",
+      "is_error": true,
+      "result_text": "",
+      "num_turns": 2,
+      "stop_reason": "tool_use",
+      "terminal_reason": "max_turns",
+      "duration_ms": 2902,
+      "permission_denials": [],
+      "api_error_status": null,
+      "errors": [
+        "Reached maximum number of turns (1)"
+      ]
+    }
+  ],
+  "stderr_events": [
+    {
+      "type": "stderr",
+      "text": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer."
+    }
+  ],
+  "summary": {
+    "provider_session_id": "00fa3356-39f1-4153-85b6-9845cb416939",
+    "model": "claude-haiku-5-5",
+    "tokens": {
+      "tokens_in": 25763,
+      "tokens_out": 631,
+      "input_tokens": 2,
+      "cache_creation_tokens": 3624,
+      "cache_read_tokens": 22137,
+      "cost_usd": 0.00126187
+    },
+    "worst_rate_status": "allowed_warning",
+    "rejected_resets_at": null,
+    "denials": [],
+    "final_text_length": 0,
+    "parse_errors": 0
+  },
+  "outcomes": [
+    {
+      "label": "builder, no file, exit 0",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "missing",
+          "result_status": null,
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "incomplete",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    },
+    {
+      "label": "builder, no file, exit 1",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 1,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "missing",
+          "result_status": null,
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "incomplete",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    }
+  ]
+}

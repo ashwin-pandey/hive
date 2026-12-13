@@ -1,0 +1,1 @@
+{"status":"done","summary":"Added the pickProfile function and its tests pass locally.","files_changed":["packages/core/src/scheduler/pick-profile.ts"],"notes_for_memory":["pickProfile ties break on the smaller profile id"],"open_questions":[],"assumptions":[]}

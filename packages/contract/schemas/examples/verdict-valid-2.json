@@ -1,0 +1,1 @@
+{"verdict":"fail","summary":"Off-by-one in the window count.","findings":[{"severity":"high","file":"src/window.ts","line":42,"reason":"Window start is inclusive but the spec says strictly greater."}],"tests_added":[]}

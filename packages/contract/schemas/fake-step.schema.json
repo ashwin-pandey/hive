@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FakeScenarioStep",
+  "description": "One line of foundation/fake-scenarios/<name>.jsonl. Binding: foundation/adapter-spec.md section 8.",
+  "oneOf": [
+    { "type": "object", "additionalProperties": false, "required": ["op", "event"], "properties": { "op": { "const": "emit" }, "event": { "type": "object", "required": ["type"] } } },
+    { "type": "object", "additionalProperties": false, "required": ["op", "path", "content"],
+      "properties": { "op": { "const": "write_file" }, "path": { "type": "string", "minLength": 1, "pattern": "^[^/].*$" }, "content": { "type": ["object", "array", "string"] } } },
+    { "type": "object", "additionalProperties": false, "required": ["op", "ms"], "properties": { "op": { "const": "sleep" }, "ms": { "type": "integer", "minimum": 1 } } },
+    { "type": "object", "additionalProperties": false, "required": ["op", "code"],
+      "properties": { "op": { "const": "exit" }, "code": { "type": ["integer", "null"] }, "signal": { "type": ["string", "null"] } } }
+  ]
+}

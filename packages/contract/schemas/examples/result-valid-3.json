@@ -1,0 +1,1 @@
+{"status":"needs_input","summary":"Two reasonable designs exist for retries.","files_changed":["src/retry.ts"],"notes_for_memory":["retry delay is in milliseconds"],"open_questions":["Should retries use exponential backoff or a fixed delay?"],"assumptions":[]}

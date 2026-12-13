@@ -1,0 +1,12 @@
+{
+  "id": 13,
+  "run_id": "r-4kx9m2",
+  "task_id": "r-4kx9m2.t2",
+  "session_id": "s_k3m9q2xb",
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "limit.hit",
+  "payload": {
+    "account_id": "a_4kx9m2",
+    "resets_at": 1797120000000
+  }
+}

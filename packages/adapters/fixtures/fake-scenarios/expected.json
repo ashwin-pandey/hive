@@ -1,0 +1,132 @@
+{
+  "description": "Expected adapter-level outcomes of the fake scenarios. The validator runs each scenario through runScenario + classifyOutcome (lib/claude-reference.mjs) with the request below, now=now, limit_message=null, and the result file state computed by validating the written .orch/out/result.json against schemas/result.schema.json.",
+  "now": 1800000000000,
+  "request": {
+    "role": "builder",
+    "limits": {
+      "maxTurns": 20,
+      "timeoutMs": 60000
+    },
+    "sessionId": "s_00000001",
+    "taskId": "r-000001.t1",
+    "runId": "r-000001"
+  },
+  "scenarios": {
+    "success": {
+      "file_state": "valid",
+      "expect": {
+        "outcome": "done",
+        "exit_reason": "exited",
+        "result_status": "done",
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "build_done",
+        "checks_pass",
+        "qa_pass",
+        "merge_ok"
+      ],
+      "note": "Happy path; 1 file written, result done."
+    },
+    "quality_failure": {
+      "file_state": "valid",
+      "expect": {
+        "outcome": "done",
+        "exit_reason": "exited",
+        "result_status": "done",
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "build_done",
+        "checks_fail"
+      ],
+      "note": "Adapter says done; the engine protected-check fails because package.json changed: attempt+1, back to ready."
+    },
+    "crash": {
+      "file_state": "missing",
+      "expect": {
+        "outcome": "crashed",
+        "exit_reason": "signal",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "build_crashed"
+      ],
+      "note": "Killed by SIGSEGV with no result line: infra_attempt+1."
+    },
+    "timeout": {
+      "file_state": "missing",
+      "expect": {
+        "outcome": "crashed",
+        "exit_reason": "timeout",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "build_crashed"
+      ],
+      "note": "Sleeps past timeoutMs 60000: adapter kills it; infra_attempt+1."
+    },
+    "limit_hit_reset": {
+      "file_state": "missing",
+      "expect": {
+        "outcome": "limit_hit",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": 1800003600000
+      },
+      "engine_chain": [
+        "build_limit"
+      ],
+      "note": "rate_limit rejected, resets 1800003600000: wait_reason limit, no counter increments."
+    },
+    "permission_denied": {
+      "file_state": "missing",
+      "expect": {
+        "outcome": "permission_blocked",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "build_permission_blocked"
+      ],
+      "note": "One denial and no valid result: needs_you permission_blocked."
+    },
+    "invalid_result": {
+      "file_state": "invalid",
+      "expect": {
+        "outcome": "incomplete",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "build_incomplete"
+      ],
+      "note": "status finished is not in the enum: free format retry (format_retries 0 -> 1), then attempt+1 if it repeats."
+    },
+    "needs_input": {
+      "file_state": "valid",
+      "expect": {
+        "outcome": "done",
+        "exit_reason": "exited",
+        "result_status": "needs_input",
+        "verdict": null,
+        "limit_resets_at": null
+      },
+      "engine_chain": [
+        "result_needs_input"
+      ],
+      "note": "Valid file with status needs_input: needs_you needs_input."
+    }
+  }
+}

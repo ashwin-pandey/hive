@@ -1,0 +1,176 @@
+[
+  {
+    "code": "validation_failed",
+    "http": 422,
+    "title": "Validation failed",
+    "retryable": false,
+    "description": "The request body, query, path or a required header is malformed or violates a schema. Also used for unparseable JSON.",
+    "fields": [
+      "fields"
+    ]
+  },
+  {
+    "code": "not_found",
+    "http": 404,
+    "title": "Not found",
+    "retryable": false,
+    "description": "The named resource does not exist.",
+    "fields": []
+  },
+  {
+    "code": "conflict_state",
+    "http": 409,
+    "title": "Conflict with current state",
+    "retryable": false,
+    "description": "The resource is not in a state that allows the action (for example pausing a done run, retrying a task that is not needs_you, deleting an account that still has profiles).",
+    "fields": [
+      "current_state"
+    ]
+  },
+  {
+    "code": "precondition_failed",
+    "http": 412,
+    "title": "Precondition failed",
+    "retryable": false,
+    "description": "The If-Match value does not equal the current plan ETag. Reload the plan and retry.",
+    "fields": [
+      "current_etag"
+    ]
+  },
+  {
+    "code": "idempotency_mismatch",
+    "http": 422,
+    "title": "Idempotency key reused with a different body",
+    "retryable": false,
+    "description": "The Idempotency-Key was already used with a request body that hashes differently.",
+    "fields": []
+  },
+  {
+    "code": "idempotency_in_progress",
+    "http": 409,
+    "title": "Idempotent request still in progress",
+    "retryable": true,
+    "description": "A request with the same Idempotency-Key is still being processed. Retry after one second.",
+    "fields": [
+      "retry_after_s"
+    ]
+  },
+  {
+    "code": "unauthorized",
+    "http": 401,
+    "title": "Unauthorized",
+    "retryable": false,
+    "description": "The orch_token cookie and the X-Orch-Token header are both missing or wrong.",
+    "fields": []
+  },
+  {
+    "code": "forbidden_origin",
+    "http": 403,
+    "title": "Host or Origin not allowed",
+    "retryable": false,
+    "description": "The Host header is not 127.0.0.1:<port> or localhost:<port>, or an Origin header is present and does not equal http://<Host>.",
+    "fields": []
+  },
+  {
+    "code": "payload_too_large",
+    "http": 413,
+    "title": "Payload too large",
+    "retryable": false,
+    "description": "The request body exceeds 1 MiB (1048576 bytes).",
+    "fields": []
+  },
+  {
+    "code": "cap_reached",
+    "http": 429,
+    "title": "Cap reached",
+    "retryable": true,
+    "description": "There are already `limits.max_active_runs` (default 5) runs in a non-terminal state (planning, awaiting_approval, running, paused, finishing). Finish or cancel one, then retry. Also returned by GET /events/stream when `limits.max_sse_streams` (default 20) streams are already open.",
+    "fields": [
+      "retry_after_s"
+    ]
+  },
+  {
+    "code": "budget_exhausted",
+    "http": 409,
+    "title": "Session budget exhausted",
+    "retryable": false,
+    "description": "The run has used its whole session budget. Resume the run (adds budget.resume_extension sessions) before retrying the task.",
+    "fields": []
+  },
+  {
+    "code": "gh_not_authenticated",
+    "http": 503,
+    "title": "GitHub CLI not authenticated",
+    "retryable": true,
+    "description": "gh auth status failed. Run gh auth login in a terminal, then retry.",
+    "fields": [
+      "retry_after_s"
+    ]
+  },
+  {
+    "code": "ticket_required",
+    "http": 422,
+    "title": "Ticket required",
+    "retryable": false,
+    "description": "The repo policy has require_ticket true and the request has no ticket.",
+    "fields": [
+      "fields"
+    ]
+  },
+  {
+    "code": "profile_missing_role",
+    "http": 422,
+    "title": "Profile missing for a role",
+    "retryable": false,
+    "description": "The configured profiles do not cover the planner, builder and qa roles, or no qa profile differs from every builder profile.",
+    "fields": [
+      "fields"
+    ]
+  },
+  {
+    "code": "disallowed_model",
+    "http": 422,
+    "title": "Model is disallowed",
+    "retryable": false,
+    "description": "The profile model is listed in setting disallowed_models.",
+    "fields": [
+      "fields"
+    ]
+  },
+  {
+    "code": "run_not_approvable",
+    "http": 409,
+    "title": "Run not approvable",
+    "retryable": false,
+    "description": "The run is not in state awaiting_approval, or the latest plan is already approved.",
+    "fields": [
+      "current_state"
+    ]
+  },
+  {
+    "code": "plan_invalid",
+    "http": 422,
+    "title": "Plan invalid",
+    "retryable": false,
+    "description": "The plan body fails plan.schema.json or the semantic checks (cycle, unknown dependency, overlap, shared file, unsafe check).",
+    "fields": [
+      "fields"
+    ]
+  },
+  {
+    "code": "replay_too_large",
+    "http": 410,
+    "title": "Replay too large",
+    "retryable": false,
+    "description": "SSE only: more than 5000 events are missing after the requested id. Delivered as an SSE error event, never as an HTTP response. Reload the snapshots and reconnect with the newest id.",
+    "fields": []
+  },
+  {
+    "code": "internal_error",
+    "http": 500,
+    "title": "Internal error",
+    "retryable": true,
+    "description": "Unexpected server failure. The detail never contains stack traces; see the service log with the request_id.",
+    "fields": []
+  }
+]

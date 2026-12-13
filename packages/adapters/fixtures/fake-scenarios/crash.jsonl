@@ -1,0 +1,4 @@
+{"op":"emit","event":{"type":"init","provider_session_id":"fake-${SESSION_ID}","model":"fake-model","cwd":"/fake/workdir","permission_mode":"dontAsk","claude_code_version":"fake-1"}}
+{"op":"emit","event":{"type":"text","text":"About to crash."}}
+{"op":"emit","event":{"type":"stderr","text":"Segmentation fault: 11"}}
+{"op":"exit","code":null,"signal":"SIGSEGV"}

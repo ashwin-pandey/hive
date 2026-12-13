@@ -1,0 +1,163 @@
+{
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Config: read PORT and LOG_LEVEL",
+      "phase": "Foundation",
+      "description": "Update src/config.ts to export loadConfig(env) returning {port, logLevel} with defaults 3000 and \"info\"; invalid PORT throws. Add test/config.test.ts.",
+      "deps": [],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/config.ts",
+            "test/config.test.ts"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [
+          "test/config.test.ts"
+        ],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/config.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/config.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          }
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "title": "Health route reports version",
+      "phase": "Foundation",
+      "description": "Make src/routes/health.ts return {status:\"ok\", version} where version comes from loadConfig(). Add test/health-version.test.ts.",
+      "deps": [
+        1
+      ],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/routes/health.ts",
+            "test/health-version.test.ts"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [
+          "test/health-version.test.ts"
+        ],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/health-version.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/health-version.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          },
+          {
+            "id": "health-output",
+            "label": "Health route prints status",
+            "argv": [
+              "node",
+              "--import",
+              "tsx",
+              "src/routes/health.ts",
+              "--print"
+            ],
+            "expect": {
+              "exit": 0,
+              "stdout_contains": "status"
+            },
+            "timeout_s": 60
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "title": "Document health endpoint",
+      "phase": "Docs",
+      "description": "Add the version field to the /health response in docs/openapi.yaml.",
+      "deps": [
+        2
+      ],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "docs/openapi.yaml"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "openapi",
+            "label": "OpenAPI document is valid",
+            "argv": [
+              "node",
+              "scripts/check-openapi.mjs",
+              "docs/openapi.yaml"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 60
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "fixture": "ok.stream.jsonl",
+  "stderr_fixture": "ok.stderr",
+  "events": [
+    {
+      "type": "init",
+      "provider_session_id": "3e0c6015-420e-4114-8588-cd92c9c08041",
+      "model": "claude-haiku-5-5",
+      "cwd": "/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike",
+      "permission_mode": "dontAsk",
+      "claude_code_version": "2.1.346"
+    },
+    {
+      "type": "text",
+      "text": "OK"
+    },
+    {
+      "type": "rate_limit",
+      "status": "allowed_warning",
+      "rate_limit_type": "seven_day",
+      "resets_at": 1797454800000,
+      "five_hour": {
+        "utilization": 0.39,
+        "resets_at": 1797124200000,
+        "status": "allowed"
+      },
+      "seven_day": {
+        "utilization": 0.79,
+        "resets_at": 1797454800000,
+        "status": "allowed_warning"
+      }
+    },
+    {
+      "type": "usage",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 2,
+      "cache_creation_tokens": 7255,
+      "cache_read_tokens": 18477,
+      "output_tokens": 4,
+      "cost_usd": 0.00163797
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result_text": "OK",
+      "num_turns": 1,
+      "stop_reason": "end_turn",
+      "terminal_reason": "completed",
+      "duration_ms": 787,
+      "permission_denials": [],
+      "api_error_status": null,
+      "errors": []
+    }
+  ],
+  "stderr_events": [
+    {
+      "type": "stderr",
+      "text": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer."
+    }
+  ],
+  "summary": {
+    "provider_session_id": "3e0c6015-420e-4114-8588-cd92c9c08041",
+    "model": "claude-haiku-5-5",
+    "tokens": {
+      "tokens_in": 25734,
+      "tokens_out": 4,
+      "input_tokens": 2,
+      "cache_creation_tokens": 7255,
+      "cache_read_tokens": 18477,
+      "cost_usd": 0.00163797
+    },
+    "worst_rate_status": "allowed_warning",
+    "rejected_resets_at": null,
+    "denials": [],
+    "final_text_length": 2,
+    "parse_errors": 0
+  },
+  "outcomes": [
+    {
+      "label": "builder, valid result file done, exit 0",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "valid",
+          "result_status": "done",
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "done",
+        "exit_reason": "exited",
+        "result_status": "done",
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    },
+    {
+      "label": "builder, result file missing, exit 0",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "missing",
+          "result_status": null,
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "incomplete",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    },
+    {
+      "label": "qa, valid verdict pass, exit 0",
+      "input": {
+        "role": "qa",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "valid",
+          "result_status": null,
+          "verdict": "pass"
+        }
+      },
+      "expect": {
+        "outcome": "done",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": "pass",
+        "limit_resets_at": null
+      }
+    }
+  ]
+}

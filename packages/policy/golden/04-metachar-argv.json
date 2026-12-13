@@ -1,0 +1,190 @@
+{
+  "name": "04-metachar-argv",
+  "note": "ADVERSARIAL shell metacharacters in a check argv: no Bash allow is emitted for those checks (the orchestrator still runs them as argv); the safe check keeps its pattern",
+  "adversarial": true,
+  "input": {
+    "preset": "strict",
+    "role": "builder",
+    "runId": "r-4kx9m2",
+    "taskId": "r-4kx9m2.t3",
+    "home": "/Users/dev/.orch",
+    "contract": {
+      "scope": {
+        "allow": [
+          "src/**"
+        ],
+        "deny": []
+      },
+      "protected": [],
+      "creates": [],
+      "allow_empty": false,
+      "checks": [
+        {
+          "id": "c1",
+          "label": "Check 1",
+          "argv": [
+            "node",
+            "scripts/check.mjs",
+            "a;rm -rf /"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        },
+        {
+          "id": "c2",
+          "label": "Check 2",
+          "argv": [
+            "pnpm",
+            "test",
+            "$(whoami)"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        },
+        {
+          "id": "c3",
+          "label": "Check 3",
+          "argv": [
+            "node",
+            "scripts/x.mjs",
+            "`id`"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        },
+        {
+          "id": "c4",
+          "label": "Check 4",
+          "argv": [
+            "node",
+            "scripts/ok.mjs",
+            "--n=5"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "allowedTools": [
+      "Read(./**)",
+      "Edit(src/**)",
+      "Edit(.orch/out/**)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git diff --stat)",
+      "Bash(git diff --name-only)",
+      "Bash(git merge orch/r-4kx9m2/run)",
+      "Bash(node scripts/ok.mjs --n=5)"
+    ],
+    "disallowedTools": [
+      "Edit(.git)",
+      "Edit(.git/**)",
+      "Edit(.claude/**)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git add*)",
+      "Bash(git remote*)",
+      "Bash(git config*)",
+      "Bash(git reset*)",
+      "Bash(git clean*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(git rebase*)",
+      "Bash(git branch*)",
+      "Bash(git stash*)",
+      "Bash(git worktree*)",
+      "Bash(git fetch*)",
+      "Bash(git pull*)",
+      "Bash(git rm*)",
+      "Bash(git mv*)",
+      "Bash(git tag*)",
+      "Bash(git update-ref*)",
+      "Bash(git credential*)",
+      "Bash(git -*)",
+      "Bash(gh*)",
+      "Bash(curl*)",
+      "Bash(wget*)",
+      "Bash(ssh*)",
+      "Bash(scp*)",
+      "Bash(sftp*)",
+      "Bash(nc *)",
+      "Bash(ncat*)",
+      "Bash(sudo*)",
+      "Bash(su *)",
+      "Bash(doas*)",
+      "Bash(rm *)",
+      "Bash(chmod *)",
+      "Bash(chown *)"
+    ],
+    "settingsPath": "/Users/dev/.orch/runs/r-4kx9m2/policy/r-4kx9m2.t3.settings.json",
+    "settingsJson": {
+      "permissions": {
+        "allow": [
+          "Read(./**)",
+          "Edit(src/**)",
+          "Edit(.orch/out/**)",
+          "Bash(git status)",
+          "Bash(git diff)",
+          "Bash(git diff --stat)",
+          "Bash(git diff --name-only)",
+          "Bash(git merge orch/r-4kx9m2/run)",
+          "Bash(node scripts/ok.mjs --n=5)"
+        ],
+        "deny": [
+          "Edit(.git)",
+          "Edit(.git/**)",
+          "Edit(.claude/**)",
+          "Edit(.env)",
+          "Edit(.env.local)",
+          "Read(.env)",
+          "Read(.env.local)",
+          "Bash(git push*)",
+          "Bash(git commit*)",
+          "Bash(git add*)",
+          "Bash(git remote*)",
+          "Bash(git config*)",
+          "Bash(git reset*)",
+          "Bash(git clean*)",
+          "Bash(git checkout*)",
+          "Bash(git switch*)",
+          "Bash(git rebase*)",
+          "Bash(git branch*)",
+          "Bash(git stash*)",
+          "Bash(git worktree*)",
+          "Bash(git fetch*)",
+          "Bash(git pull*)",
+          "Bash(git rm*)",
+          "Bash(git mv*)",
+          "Bash(git tag*)",
+          "Bash(git update-ref*)",
+          "Bash(git credential*)",
+          "Bash(git -*)",
+          "Bash(gh*)",
+          "Bash(curl*)",
+          "Bash(wget*)",
+          "Bash(ssh*)",
+          "Bash(scp*)",
+          "Bash(sftp*)",
+          "Bash(nc *)",
+          "Bash(ncat*)",
+          "Bash(sudo*)",
+          "Bash(su *)",
+          "Bash(doas*)",
+          "Bash(rm *)",
+          "Bash(chmod *)",
+          "Bash(chown *)"
+        ]
+      }
+    }
+  }
+}

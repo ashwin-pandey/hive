@@ -1,0 +1,18 @@
+{
+  "id": 8,
+  "run_id": "r-4kx9m2",
+  "task_id": "r-4kx9m2.t1",
+  "session_id": "s_k3m9q2xa",
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "check.recorded",
+  "payload": {
+    "check_result_id": 17,
+    "kind": "contract",
+    "check_id": "unit",
+    "label": "Unit tests",
+    "status": "pass",
+    "attempt": 0,
+    "exit_code": 0,
+    "duration_ms": 5321
+  }
+}

@@ -1,0 +1,1 @@
+{"verdict":"pass","summary":"Behavior matches the task description.","findings":[{"severity":"info","file":null,"line":null,"reason":"Consider a clearer name for helper x."}],"tests_added":["tests/qa/edge.test.ts"]}

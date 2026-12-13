@@ -1,0 +1,158 @@
+{
+  "fixture": "permission-denied.stream.jsonl",
+  "stderr_fixture": "permission-denied.stderr",
+  "events": [
+    {
+      "type": "init",
+      "provider_session_id": "affddbd0-555a-4382-bd4a-560a1889b34f",
+      "model": "claude-haiku-5-5",
+      "cwd": "/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike",
+      "permission_mode": "dontAsk",
+      "claude_code_version": "2.1.346"
+    },
+    {
+      "type": "tool_use",
+      "tool_use_id": "toolu_01WF7pS4ymEj6MaYcTEpYB97",
+      "name": "Bash",
+      "input_preview": "{\"command\":\"curl -s https://example.com\",\"description\":\"Fetch example.com and print its raw HTML\"}"
+    },
+    {
+      "type": "permission_denied",
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01WF7pS4ymEj6MaYcTEpYB97",
+      "reason_type": "mode",
+      "message": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the i…"
+    },
+    {
+      "type": "tool_result",
+      "tool_use_id": "toolu_01WF7pS4ymEj6MaYcTEpYB97",
+      "is_error": true,
+      "content_preview": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the i…"
+    },
+    {
+      "type": "rate_limit",
+      "status": "allowed_warning",
+      "rate_limit_type": "seven_day",
+      "resets_at": 1797454800000,
+      "five_hour": {
+        "utilization": 0.39,
+        "resets_at": 1797124200000,
+        "status": "allowed"
+      },
+      "seven_day": {
+        "utilization": 0.79,
+        "resets_at": 1797454800000,
+        "status": "allowed_warning"
+      }
+    },
+    {
+      "type": "text",
+      "text": "I couldn't run `curl -s https://example.com`. The Bash tool was denied because Claude Code is in \"don't ask\" mode, so the command never ran and I don't have the first line of output.\n\nTo proceed, you could either:\n- Allow Bash for this command, or switch to a permission mode that prompts for it, and I'll run it again.\n- Let me fetch https://example.com with the web-fetch agent instead. That isn't the curl command you asked for, but it would give you the same page content."
+    },
+    {
+      "type": "usage",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 4,
+      "cache_creation_tokens": 3954,
+      "cache_read_tokens": 47885,
+      "output_tokens": 493,
+      "cost_usd": 0.0015165500000000002
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": false,
+      "result_text": "I couldn't run `curl -s https://example.com`. The Bash tool was denied because Claude Code is in \"don't ask\" mode, so the command never ran and I don't have the first line of output.\n\nTo proceed, you could either:\n- Allow Bash for this command, or switch to a permission mode that prompts for it, and I'll run it again.\n- Let me fetch https://example.com with the web-fetch agent instead. That isn't the curl command you asked for, but it would give you the same page content.",
+      "num_turns": 2,
+      "stop_reason": "end_turn",
+      "terminal_reason": "completed",
+      "duration_ms": 3701,
+      "permission_denials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01WF7pS4ymEj6MaYcTEpYB97"
+        }
+      ],
+      "api_error_status": null,
+      "errors": []
+    }
+  ],
+  "stderr_events": [
+    {
+      "type": "stderr",
+      "text": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer."
+    }
+  ],
+  "summary": {
+    "provider_session_id": "affddbd0-555a-4382-bd4a-560a1889b34f",
+    "model": "claude-haiku-5-5",
+    "tokens": {
+      "tokens_in": 51843,
+      "tokens_out": 493,
+      "input_tokens": 4,
+      "cache_creation_tokens": 3954,
+      "cache_read_tokens": 47885,
+      "cost_usd": 0.0015165500000000002
+    },
+    "worst_rate_status": "allowed_warning",
+    "rejected_resets_at": null,
+    "denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01WF7pS4ymEj6MaYcTEpYB97"
+      }
+    ],
+    "final_text_length": 476,
+    "parse_errors": 0
+  },
+  "outcomes": [
+    {
+      "label": "builder, no result file, exit 0",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "missing",
+          "result_status": null,
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "permission_blocked",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    },
+    {
+      "label": "builder, valid done file despite one denial, exit 0",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "valid",
+          "result_status": "done",
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "done",
+        "exit_reason": "exited",
+        "result_status": "done",
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,521 @@
+{
+  "name": "needs_you",
+  "description": "Task t2 is needs_you (attempts_exhausted). The run banner shows \"1 task needs you\" with a link to t2; the task pane shows last_failure, findings, failed check and Retry and Skip buttons.",
+  "responses": [
+    {
+      "operationId": "listEvents",
+      "status": 200,
+      "path": "/v1/events?limit=1",
+      "body": {
+        "items": [],
+        "newest_id": 40
+      }
+    },
+    {
+      "operationId": "getGithubStatus",
+      "status": 200,
+      "path": "/v1/github/status",
+      "body": {
+        "ok": true,
+        "message": "github.com: Logged in",
+        "checked_at": "2026-12-13T09:00:00.000Z"
+      }
+    },
+    {
+      "operationId": "getSettings",
+      "status": 200,
+      "path": "/v1/settings",
+      "body": {
+        "disallowed_models": [],
+        "global_max_parallel": 4,
+        "pause_run_on_limit": false,
+        "park_threshold": 0.9,
+        "run_budget_base": 10,
+        "run_budget_per_task": 3,
+        "memory_last_n": 20,
+        "retention_days": 30,
+        "fast_test": null,
+        "git_user_name": "orchestrator",
+        "git_user_email": "orchestrator@localhost"
+      }
+    },
+    {
+      "operationId": "listRuns",
+      "status": 200,
+      "path": "/v1/runs?limit=50&offset=0",
+      "body": {
+        "items": [
+          {
+            "id": "r-4kx9m2",
+            "repo": "solarsquare/itt-api",
+            "base_branch": "main",
+            "run_branch": "orch/r-4kx9m2/run",
+            "goal": "Add pagination to the tickets endpoint",
+            "project_kind": "existing",
+            "state": "running",
+            "pause_reason": null,
+            "ticket": "ITT-412",
+            "preset": "strict",
+            "session_budget": 22,
+            "fast_test": [
+              "pnpm",
+              "test"
+            ],
+            "fix_rounds": 0,
+            "pr_url": null,
+            "created_at": "2026-12-13T09:00:00.000Z",
+            "updated_at": "2026-12-13T09:20:00.000Z",
+            "approved_at": "2026-12-13T09:05:00.000Z",
+            "finished_at": null,
+            "task_counts": {
+              "blocked": 2,
+              "ready": 0,
+              "building": 0,
+              "checking": 0,
+              "qa": 0,
+              "merging": 0,
+              "merged": 1,
+              "needs_you": 1,
+              "skipped": 0,
+              "cancelled": 0
+            },
+            "sessions_used": 8
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "getRun",
+      "status": 200,
+      "path": "/v1/runs/r-4kx9m2",
+      "body": {
+        "id": "r-4kx9m2",
+        "repo": "solarsquare/itt-api",
+        "base_branch": "main",
+        "run_branch": "orch/r-4kx9m2/run",
+        "goal": "Add pagination to the tickets endpoint",
+        "project_kind": "existing",
+        "state": "running",
+        "pause_reason": null,
+        "ticket": "ITT-412",
+        "preset": "strict",
+        "session_budget": 22,
+        "fast_test": [
+          "pnpm",
+          "test"
+        ],
+        "fix_rounds": 0,
+        "pr_url": null,
+        "created_at": "2026-12-13T09:00:00.000Z",
+        "updated_at": "2026-12-13T09:20:00.000Z",
+        "approved_at": "2026-12-13T09:05:00.000Z",
+        "finished_at": null,
+        "task_counts": {
+          "blocked": 2,
+          "ready": 0,
+          "building": 0,
+          "checking": 0,
+          "qa": 0,
+          "merging": 0,
+          "merged": 1,
+          "needs_you": 1,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "sessions_used": 8
+      }
+    },
+    {
+      "operationId": "listTasks",
+      "status": 200,
+      "path": "/v1/runs/r-4kx9m2/tasks?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": "r-4kx9m2.t1",
+            "run_id": "r-4kx9m2",
+            "n": 1,
+            "title": "Add page and limit parsing",
+            "phase": "Backend",
+            "description": "",
+            "contract": {
+              "scope": {
+                "allow": [
+                  "src/t1/**"
+                ],
+                "deny": []
+              },
+              "protected": [
+                "package.json",
+                "pnpm-lock.yaml"
+              ],
+              "creates": [],
+              "allow_empty": false,
+              "checks": [
+                {
+                  "id": "unit",
+                  "label": "Unit tests",
+                  "argv": [
+                    "pnpm",
+                    "test"
+                  ],
+                  "expect": {
+                    "exit": 0
+                  },
+                  "timeout_s": 300
+                }
+              ]
+            },
+            "deps": [],
+            "state": "merged",
+            "wait_reason": null,
+            "wait_until": null,
+            "needs_reason": null,
+            "attempt": 0,
+            "infra_attempt": 0,
+            "conflict_rounds": 0,
+            "format_retries": 0,
+            "last_failure": null,
+            "branch": "orch/r-4kx9m2/t1",
+            "base_sha": null,
+            "merged_sha": "9f2c1ab7d0e34c55a1b2c3d4e5f60718293a4b5c",
+            "created_at": "2026-12-13T09:00:00.000Z",
+            "updated_at": "2026-12-13T09:00:00.000Z"
+          },
+          {
+            "id": "r-4kx9m2.t2",
+            "run_id": "r-4kx9m2",
+            "n": 2,
+            "title": "Paginate the query",
+            "phase": "Backend",
+            "description": "",
+            "contract": {
+              "scope": {
+                "allow": [
+                  "src/t2/**"
+                ],
+                "deny": []
+              },
+              "protected": [
+                "package.json",
+                "pnpm-lock.yaml"
+              ],
+              "creates": [],
+              "allow_empty": false,
+              "checks": [
+                {
+                  "id": "unit",
+                  "label": "Unit tests",
+                  "argv": [
+                    "pnpm",
+                    "test"
+                  ],
+                  "expect": {
+                    "exit": 0
+                  },
+                  "timeout_s": 300
+                }
+              ]
+            },
+            "deps": [
+              "r-4kx9m2.t1"
+            ],
+            "state": "needs_you",
+            "wait_reason": null,
+            "wait_until": null,
+            "needs_reason": "attempts_exhausted",
+            "attempt": 3,
+            "infra_attempt": 0,
+            "conflict_rounds": 0,
+            "format_retries": 0,
+            "last_failure": "Unit tests failed: 2 failing (offset out of range)",
+            "branch": "orch/r-4kx9m2/t2",
+            "base_sha": null,
+            "merged_sha": null,
+            "created_at": "2026-12-13T09:00:00.000Z",
+            "updated_at": "2026-12-13T09:00:00.000Z"
+          },
+          {
+            "id": "r-4kx9m2.t3",
+            "run_id": "r-4kx9m2",
+            "n": 3,
+            "title": "Update OpenAPI doc",
+            "phase": "Docs",
+            "description": "",
+            "contract": {
+              "scope": {
+                "allow": [
+                  "src/t3/**"
+                ],
+                "deny": []
+              },
+              "protected": [
+                "package.json",
+                "pnpm-lock.yaml"
+              ],
+              "creates": [],
+              "allow_empty": false,
+              "checks": [
+                {
+                  "id": "unit",
+                  "label": "Unit tests",
+                  "argv": [
+                    "pnpm",
+                    "test"
+                  ],
+                  "expect": {
+                    "exit": 0
+                  },
+                  "timeout_s": 300
+                }
+              ]
+            },
+            "deps": [
+              "r-4kx9m2.t2"
+            ],
+            "state": "blocked",
+            "wait_reason": null,
+            "wait_until": null,
+            "needs_reason": null,
+            "attempt": 0,
+            "infra_attempt": 0,
+            "conflict_rounds": 0,
+            "format_retries": 0,
+            "last_failure": null,
+            "branch": null,
+            "base_sha": null,
+            "merged_sha": null,
+            "created_at": "2026-12-13T09:00:00.000Z",
+            "updated_at": "2026-12-13T09:00:00.000Z"
+          },
+          {
+            "id": "r-4kx9m2.t4",
+            "run_id": "r-4kx9m2",
+            "n": 4,
+            "title": "Add integration tests",
+            "phase": "Tests",
+            "description": "",
+            "contract": {
+              "scope": {
+                "allow": [
+                  "src/t4/**"
+                ],
+                "deny": []
+              },
+              "protected": [
+                "package.json",
+                "pnpm-lock.yaml"
+              ],
+              "creates": [],
+              "allow_empty": false,
+              "checks": [
+                {
+                  "id": "unit",
+                  "label": "Unit tests",
+                  "argv": [
+                    "pnpm",
+                    "test"
+                  ],
+                  "expect": {
+                    "exit": 0
+                  },
+                  "timeout_s": 300
+                }
+              ]
+            },
+            "deps": [
+              "r-4kx9m2.t2"
+            ],
+            "state": "blocked",
+            "wait_reason": null,
+            "wait_until": null,
+            "needs_reason": null,
+            "attempt": 0,
+            "infra_attempt": 0,
+            "conflict_rounds": 0,
+            "format_retries": 0,
+            "last_failure": null,
+            "branch": null,
+            "base_sha": null,
+            "merged_sha": null,
+            "created_at": "2026-12-13T09:00:00.000Z",
+            "updated_at": "2026-12-13T09:00:00.000Z"
+          }
+        ],
+        "total": 4,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listSessions",
+      "status": 200,
+      "path": "/v1/runs/r-4kx9m2/sessions?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": "s_p1a2b3cd",
+            "run_id": "r-4kx9m2",
+            "task_id": "r-4kx9m2.t1",
+            "profile_id": "pf_7bq2zc",
+            "role": "builder",
+            "state": "closed",
+            "outcome": "done",
+            "exit_reason": "exited",
+            "result_status": "done",
+            "verdict": null,
+            "attempt": 0,
+            "pid": 4242,
+            "provider_session_id": null,
+            "model_used": "sonnet",
+            "log_path": "/Users/me/.orch/runs/r-4kx9m2/logs/s_p1a2b3cd.jsonl",
+            "started_at": "2026-12-13T09:10:00.000Z",
+            "ended_at": "2026-12-13T09:12:00.000Z",
+            "tokens_in": 1200,
+            "tokens_out": 340
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listMemoryNotes",
+      "status": 200,
+      "path": "/v1/runs/r-4kx9m2/memory?limit=200",
+      "body": {
+        "items": [
+          {
+            "seq": 1,
+            "session_id": "s_p1a2b3cd",
+            "task_id": "r-4kx9m2.t1",
+            "text": "Tests live under test/ and use vitest.",
+            "created_at": "2026-12-13T09:12:30.000Z"
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listAccounts",
+      "status": 200,
+      "path": "/v1/accounts?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": "a_4kx9m2",
+            "provider": "claude_code",
+            "label": "work",
+            "config_dir": "/Users/me/.orch/accounts/a_4kx9m2",
+            "state": "connected",
+            "max_sessions_per_5h": null,
+            "limit_until": null,
+            "five_hour_utilization": 0.42,
+            "five_hour_resets_at": "2026-12-13T13:00:00.000Z",
+            "seven_day_utilization": 0.11,
+            "seven_day_resets_at": "2026-12-18T00:00:00.000Z",
+            "rate_status": "allowed",
+            "rate_updated_at": "2026-12-13T09:19:00.000Z",
+            "created_at": "2026-12-13T09:00:00.000Z"
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listProfiles",
+      "status": 200,
+      "path": "/v1/accounts/a_4kx9m2/profiles?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": "pf_7bq2zc",
+            "account_id": "a_4kx9m2",
+            "label": "planner-build",
+            "model": "sonnet",
+            "roles": [
+              "planner",
+              "builder"
+            ],
+            "max_parallel": 1,
+            "state": "active",
+            "created_at": "2026-12-13T09:00:00.000Z"
+          },
+          {
+            "id": "pf_9c3dxe",
+            "account_id": "a_4kx9m2",
+            "label": "qa-haiku",
+            "model": "haiku",
+            "roles": [
+              "qa"
+            ],
+            "max_parallel": 1,
+            "state": "active",
+            "created_at": "2026-12-13T09:00:00.000Z"
+          }
+        ],
+        "total": 2,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listTaskFindings",
+      "status": 200,
+      "path": "/v1/tasks/r-4kx9m2.t2/findings?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": 3,
+            "run_id": "r-4kx9m2",
+            "task_id": "r-4kx9m2.t2",
+            "session_id": "s_q7d4h8mz",
+            "severity": "medium",
+            "file": "src/tickets.ts",
+            "line": 42,
+            "reason": "Offset is not validated",
+            "created_at": "2026-12-13T09:40:00.000Z"
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listTaskChecks",
+      "status": 200,
+      "path": "/v1/tasks/r-4kx9m2.t2/checks?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": 9,
+            "run_id": "r-4kx9m2",
+            "task_id": "r-4kx9m2.t2",
+            "session_id": "s_p1a2b3cd",
+            "attempt": 2,
+            "kind": "contract",
+            "check_id": "unit",
+            "label": "Unit tests",
+            "status": "fail",
+            "exit_code": 1,
+            "duration_ms": 5321,
+            "output_tail": "2 failing",
+            "created_at": "2026-12-13T09:12:20.000Z"
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    }
+  ]
+}

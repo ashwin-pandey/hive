@@ -1,0 +1,8 @@
+{"op":"emit","event":{"type":"init","provider_session_id":"fake-${SESSION_ID}","model":"fake-model","cwd":"/fake/workdir","permission_mode":"dontAsk","claude_code_version":"fake-1"}}
+{"op":"emit","event":{"type":"tool_use","tool_use_id":"toolu_fake2","name":"Bash","input_preview":"{\"command\":\"curl -s https://example.com\"}"}}
+{"op":"emit","event":{"type":"permission_denied","tool_name":"Bash","tool_use_id":"toolu_fake2","reason_type":"mode","message":"Permission to use Bash has been denied because Claude Code is running in don't ask mode."}}
+{"op":"emit","event":{"type":"tool_result","tool_use_id":"toolu_fake2","is_error":true,"content_preview":"Permission to use Bash has been denied"}}
+{"op":"emit","event":{"type":"text","text":"I could not run curl."}}
+{"op":"emit","event":{"type":"usage","model":"fake-model","input_tokens":100,"cache_creation_tokens":0,"cache_read_tokens":900,"output_tokens":50,"cost_usd":0.001}}
+{"op":"emit","event":{"type":"result","subtype":"success","is_error":false,"result_text":"I could not run curl.","num_turns":2,"stop_reason":"end_turn","terminal_reason":"completed","duration_ms":1500,"permission_denials":[{"tool_name":"Bash","tool_use_id":"toolu_fake2"}],"api_error_status":null,"errors":[]}}
+{"op":"exit","code":0}

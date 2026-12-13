@@ -1,0 +1,1 @@
+{"status":"blocked","summary":"The contract check references a fixture that does not exist.","files_changed":[],"notes_for_memory":[],"open_questions":["Which fixture file should the parser test read?"],"assumptions":["Treated the missing fixture as an error in the plan."]}

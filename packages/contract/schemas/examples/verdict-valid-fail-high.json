@@ -1,0 +1,9 @@
+{
+  "verdict": "fail",
+  "summary": "Null input crashes the parser.",
+  "findings": [
+    { "severity": "high", "file": "src/parse.ts", "line": 42, "reason": "parse(null) throws TypeError instead of returning an error result." },
+    { "severity": "low", "file": null, "line": null, "reason": "Missing JSDoc on exported function." }
+  ],
+  "tests_added": ["test/parse.null.test.ts"]
+}

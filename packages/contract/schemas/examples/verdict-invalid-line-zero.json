@@ -1,0 +1,1 @@
+{ "verdict": "fail", "summary": "x", "findings": [ { "severity": "high", "file": "a.ts", "line": 0, "reason": "bad line" } ], "tests_added": [] }

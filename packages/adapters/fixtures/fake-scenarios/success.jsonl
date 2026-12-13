@@ -1,0 +1,10 @@
+{"op":"emit","event":{"type":"init","provider_session_id":"fake-${SESSION_ID}","model":"fake-model","cwd":"/fake/workdir","permission_mode":"dontAsk","claude_code_version":"fake-1"}}
+{"op":"emit","event":{"type":"text","text":"Starting work on ${TASK_ID}."}}
+{"op":"emit","event":{"type":"tool_use","tool_use_id":"toolu_fake1","name":"Write","input_preview":"{\"file_path\":\"src/hello.ts\"}"}}
+{"op":"write_file","path":"src/hello.ts","content":"export const hello = 1;\n"}
+{"op":"emit","event":{"type":"tool_result","tool_use_id":"toolu_fake1","is_error":false,"content_preview":"File created"}}
+{"op":"emit","event":{"type":"rate_limit","status":"allowed","rate_limit_type":"five_hour","resets_at":1800003600000,"five_hour":{"utilization":0.2,"resets_at":1800003600000,"status":"allowed"},"seven_day":{"utilization":0.3,"resets_at":1800400000000,"status":"allowed"}}}
+{"op":"write_file","path":".orch/out/result.json","content":{"status":"done","summary":"Implemented the task.","files_changed":["src/hello.ts"],"notes_for_memory":["hello is exported from src/hello.ts"],"open_questions":[],"assumptions":[]}}
+{"op":"emit","event":{"type":"usage","model":"fake-model","input_tokens":100,"cache_creation_tokens":0,"cache_read_tokens":900,"output_tokens":50,"cost_usd":0.001}}
+{"op":"emit","event":{"type":"result","subtype":"success","is_error":false,"result_text":"DONE","num_turns":3,"stop_reason":"end_turn","terminal_reason":"completed","duration_ms":1500,"permission_denials":[],"api_error_status":null,"errors":[]}}
+{"op":"exit","code":0}

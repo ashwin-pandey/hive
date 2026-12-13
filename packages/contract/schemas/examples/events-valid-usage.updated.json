@@ -1,0 +1,14 @@
+{
+  "id": 14,
+  "run_id": null,
+  "task_id": null,
+  "session_id": null,
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "usage.updated",
+  "payload": {
+    "account_id": "a_4kx9m2",
+    "five_hour_utilization": 0.42,
+    "seven_day_utilization": 0.11,
+    "rate_status": "allowed"
+  }
+}

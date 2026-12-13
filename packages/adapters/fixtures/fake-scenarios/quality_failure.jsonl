@@ -1,0 +1,8 @@
+{"op":"emit","event":{"type":"init","provider_session_id":"fake-${SESSION_ID}","model":"fake-model","cwd":"/fake/workdir","permission_mode":"dontAsk","claude_code_version":"fake-1"}}
+{"op":"emit","event":{"type":"text","text":"Editing a protected file."}}
+{"op":"write_file","path":"src/ok.ts","content":"export const ok = true;\n"}
+{"op":"write_file","path":"package.json","content":"{\"name\":\"tampered\"}\n"}
+{"op":"write_file","path":".orch/out/result.json","content":{"status":"done","summary":"Implemented the task.","files_changed":["src/ok.ts","package.json"],"notes_for_memory":["hello is exported from src/hello.ts"],"open_questions":[],"assumptions":[]}}
+{"op":"emit","event":{"type":"usage","model":"fake-model","input_tokens":100,"cache_creation_tokens":0,"cache_read_tokens":900,"output_tokens":50,"cost_usd":0.001}}
+{"op":"emit","event":{"type":"result","subtype":"success","is_error":false,"result_text":"DONE","num_turns":3,"stop_reason":"end_turn","terminal_reason":"completed","duration_ms":1500,"permission_denials":[],"api_error_status":null,"errors":[]}}
+{"op":"exit","code":0}

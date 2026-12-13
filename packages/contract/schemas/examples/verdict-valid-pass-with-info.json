@@ -1,0 +1,6 @@
+{
+  "verdict": "pass",
+  "summary": "Fine overall.",
+  "findings": [ { "severity": "info", "file": "README.md", "line": 3, "reason": "Typo in heading." } ],
+  "tests_added": ["test/edge.test.ts", "test/edge2.test.ts"]
+}

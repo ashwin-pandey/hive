@@ -1,0 +1,13 @@
+{
+  "id": 19,
+  "run_id": null,
+  "task_id": null,
+  "session_id": null,
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "profile.changed",
+  "payload": {
+    "profile_id": "pf_7bq2zc",
+    "account_id": "a_4kx9m2",
+    "change": "created"
+  }
+}

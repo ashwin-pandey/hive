@@ -1,0 +1,107 @@
+{
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Config loader",
+      "phase": "Foundation",
+      "description": "Update src/config.ts with loadConfig(env). Add test/config.test.ts.",
+      "deps": [],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/config.ts",
+            "test/config.test.ts"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [
+          "test/config.test.ts"
+        ],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/config.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/config.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          }
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "title": "Health version",
+      "phase": "Foundation",
+      "description": "Health route reports version. Add test/health-version.test.ts.",
+      "deps": [
+        1
+      ],
+      "owns_shared": []
+    },
+    {
+      "n": 3,
+      "title": "Docs",
+      "phase": "Docs",
+      "description": "Document the health endpoint in docs/openapi.yaml.",
+      "deps": [
+        2
+      ],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "docs/openapi.yaml"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "openapi",
+            "label": "OpenAPI valid",
+            "argv": [
+              "node",
+              "scripts/check-openapi.mjs",
+              "docs/openapi.yaml"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 60
+          }
+        ]
+      }
+    }
+  ]
+}

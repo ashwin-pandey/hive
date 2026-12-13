@@ -1,0 +1,256 @@
+{
+  "name": "plan_review",
+  "description": "Run awaiting_approval with plan v2 of 2. Plan review screen shows the editable JSON, Revise box and Approve button. ETag is the quoted sha256 of the body.",
+  "responses": [
+    {
+      "operationId": "listEvents",
+      "status": 200,
+      "path": "/v1/events?limit=1",
+      "body": {
+        "items": [],
+        "newest_id": 12
+      }
+    },
+    {
+      "operationId": "getGithubStatus",
+      "status": 200,
+      "path": "/v1/github/status",
+      "body": {
+        "ok": true,
+        "message": "github.com: Logged in",
+        "checked_at": "2026-12-13T09:00:00.000Z"
+      }
+    },
+    {
+      "operationId": "getSettings",
+      "status": 200,
+      "path": "/v1/settings",
+      "body": {
+        "disallowed_models": [],
+        "global_max_parallel": 4,
+        "pause_run_on_limit": false,
+        "park_threshold": 0.9,
+        "run_budget_base": 10,
+        "run_budget_per_task": 3,
+        "memory_last_n": 20,
+        "retention_days": 30,
+        "fast_test": null,
+        "git_user_name": "orchestrator",
+        "git_user_email": "orchestrator@localhost"
+      }
+    },
+    {
+      "operationId": "getRun",
+      "status": 200,
+      "path": "/v1/runs/r-4kx9m2",
+      "body": {
+        "id": "r-4kx9m2",
+        "repo": "solarsquare/itt-api",
+        "base_branch": "main",
+        "run_branch": "orch/r-4kx9m2/run",
+        "goal": "Add pagination to the tickets endpoint",
+        "project_kind": "existing",
+        "state": "awaiting_approval",
+        "pause_reason": null,
+        "ticket": "ITT-412",
+        "preset": "strict",
+        "session_budget": null,
+        "fast_test": null,
+        "fix_rounds": 0,
+        "pr_url": null,
+        "created_at": "2026-12-13T09:00:00.000Z",
+        "updated_at": "2026-12-13T09:20:00.000Z",
+        "approved_at": null,
+        "finished_at": null,
+        "task_counts": {
+          "blocked": 0,
+          "ready": 0,
+          "building": 0,
+          "checking": 0,
+          "qa": 0,
+          "merging": 0,
+          "merged": 0,
+          "needs_you": 0,
+          "skipped": 0,
+          "cancelled": 0
+        },
+        "sessions_used": 1
+      }
+    },
+    {
+      "operationId": "getPlan",
+      "status": 200,
+      "path": "/v1/runs/r-4kx9m2/plan",
+      "headers": {
+        "ETag": "\"0f3b6c1d9a8e47f2b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9012345\""
+      },
+      "body": {
+        "plan": {
+          "id": "r-4kx9m2.v2",
+          "run_id": "r-4kx9m2",
+          "version": 2,
+          "body": {
+            "tasks": [
+              {
+                "n": 1,
+                "title": "Task 1",
+                "phase": "Backend",
+                "description": "Do the thing",
+                "deps": [],
+                "owns_shared": [],
+                "contract": {
+                  "scope": {
+                    "allow": [
+                      "src/t1/**"
+                    ],
+                    "deny": []
+                  },
+                  "protected": [
+                    "package.json",
+                    "pnpm-lock.yaml"
+                  ],
+                  "creates": [],
+                  "allow_empty": false,
+                  "checks": [
+                    {
+                      "id": "unit",
+                      "label": "Unit tests",
+                      "argv": [
+                        "pnpm",
+                        "test"
+                      ],
+                      "expect": {
+                        "exit": 0
+                      },
+                      "timeout_s": 300
+                    }
+                  ]
+                }
+              },
+              {
+                "n": 2,
+                "title": "Task 2",
+                "phase": "Backend",
+                "description": "Do the thing",
+                "deps": [
+                  1
+                ],
+                "owns_shared": [],
+                "contract": {
+                  "scope": {
+                    "allow": [
+                      "src/t2/**"
+                    ],
+                    "deny": []
+                  },
+                  "protected": [
+                    "package.json",
+                    "pnpm-lock.yaml"
+                  ],
+                  "creates": [],
+                  "allow_empty": false,
+                  "checks": [
+                    {
+                      "id": "unit",
+                      "label": "Unit tests",
+                      "argv": [
+                        "pnpm",
+                        "test"
+                      ],
+                      "expect": {
+                        "exit": 0
+                      },
+                      "timeout_s": 300
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "created_at": "2026-12-13T09:03:00.000Z",
+          "approved_at": null
+        },
+        "versions": [
+          {
+            "id": "r-4kx9m2.v1",
+            "version": 1,
+            "created_at": "2026-12-13T09:01:00.000Z",
+            "approved_at": null
+          },
+          {
+            "id": "r-4kx9m2.v2",
+            "version": 2,
+            "created_at": "2026-12-13T09:03:00.000Z",
+            "approved_at": null
+          }
+        ],
+        "etag": "\"0f3b6c1d9a8e47f2b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9012345\""
+      }
+    },
+    {
+      "operationId": "listAccounts",
+      "status": 200,
+      "path": "/v1/accounts?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": "a_4kx9m2",
+            "provider": "claude_code",
+            "label": "work",
+            "config_dir": "/Users/me/.orch/accounts/a_4kx9m2",
+            "state": "connected",
+            "max_sessions_per_5h": null,
+            "limit_until": null,
+            "five_hour_utilization": 0.42,
+            "five_hour_resets_at": "2026-12-13T13:00:00.000Z",
+            "seven_day_utilization": 0.11,
+            "seven_day_resets_at": "2026-12-18T00:00:00.000Z",
+            "rate_status": "allowed",
+            "rate_updated_at": "2026-12-13T09:19:00.000Z",
+            "created_at": "2026-12-13T09:00:00.000Z"
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listProfiles",
+      "status": 200,
+      "path": "/v1/accounts/a_4kx9m2/profiles?limit=200",
+      "body": {
+        "items": [
+          {
+            "id": "pf_7bq2zc",
+            "account_id": "a_4kx9m2",
+            "label": "planner-build",
+            "model": "sonnet",
+            "roles": [
+              "planner",
+              "builder"
+            ],
+            "max_parallel": 1,
+            "state": "active",
+            "created_at": "2026-12-13T09:00:00.000Z"
+          },
+          {
+            "id": "pf_9c3dxe",
+            "account_id": "a_4kx9m2",
+            "label": "qa-haiku",
+            "model": "haiku",
+            "roles": [
+              "qa"
+            ],
+            "max_parallel": 1,
+            "state": "active",
+            "created_at": "2026-12-13T09:00:00.000Z"
+          }
+        ],
+        "total": 2,
+        "limit": 50,
+        "offset": 0
+      }
+    }
+  ]
+}

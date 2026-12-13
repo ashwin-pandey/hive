@@ -1,0 +1,1722 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "events.schema.json",
+  "title": "EventRow envelope (API form). ts is ISO 8601 UTC; timestamp-like payload fields named *_at and wait_until stay epoch milliseconds (payload is passed through verbatim from the event table).",
+  "type": "object",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/run.created.event"
+    },
+    {
+      "$ref": "#/$defs/run.state_changed.event"
+    },
+    {
+      "$ref": "#/$defs/plan.saved.event"
+    },
+    {
+      "$ref": "#/$defs/plan.approved.event"
+    },
+    {
+      "$ref": "#/$defs/task.state_changed.event"
+    },
+    {
+      "$ref": "#/$defs/task.wait_changed.event"
+    },
+    {
+      "$ref": "#/$defs/session.state_changed.event"
+    },
+    {
+      "$ref": "#/$defs/check.recorded.event"
+    },
+    {
+      "$ref": "#/$defs/qa.verdict.event"
+    },
+    {
+      "$ref": "#/$defs/finding.recorded.event"
+    },
+    {
+      "$ref": "#/$defs/merge.result.event"
+    },
+    {
+      "$ref": "#/$defs/memory.note_added.event"
+    },
+    {
+      "$ref": "#/$defs/limit.hit.event"
+    },
+    {
+      "$ref": "#/$defs/usage.updated.event"
+    },
+    {
+      "$ref": "#/$defs/budget.exhausted.event"
+    },
+    {
+      "$ref": "#/$defs/tick.gap.event"
+    },
+    {
+      "$ref": "#/$defs/setting.changed.event"
+    },
+    {
+      "$ref": "#/$defs/account.changed.event"
+    },
+    {
+      "$ref": "#/$defs/profile.changed.event"
+    },
+    {
+      "$ref": "#/$defs/error.event"
+    }
+  ],
+  "$defs": {
+    "run.created": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 3
+        },
+        "base_branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ticket": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "repo",
+        "base_branch",
+        "goal",
+        "ticket"
+      ],
+      "additionalProperties": false
+    },
+    "run.created.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "run.created"
+        },
+        "payload": {
+          "$ref": "#/$defs/run.created"
+        }
+      }
+    },
+    "run.state_changed": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "enum": [
+            "planning",
+            "awaiting_approval",
+            "running",
+            "paused",
+            "finishing",
+            "done",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "planning",
+            "awaiting_approval",
+            "running",
+            "paused",
+            "finishing",
+            "done",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pause_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "user",
+                "budget",
+                "limit",
+                "final_check_failed"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "event",
+        "pause_reason"
+      ],
+      "additionalProperties": false
+    },
+    "run.state_changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "run.state_changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/run.state_changed"
+        }
+      }
+    },
+    "plan.saved": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.v[1-9][0-9]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "task_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "plan_id",
+        "version",
+        "task_count"
+      ],
+      "additionalProperties": false
+    },
+    "plan.saved.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "plan.saved"
+        },
+        "payload": {
+          "$ref": "#/$defs/plan.saved"
+        }
+      }
+    },
+    "plan.approved": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.v[1-9][0-9]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "task_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "session_budget": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "plan_id",
+        "version",
+        "task_count",
+        "session_budget"
+      ],
+      "additionalProperties": false
+    },
+    "plan.approved.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "plan.approved"
+        },
+        "payload": {
+          "$ref": "#/$defs/plan.approved"
+        }
+      }
+    },
+    "task.state_changed": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "enum": [
+            "blocked",
+            "ready",
+            "building",
+            "checking",
+            "qa",
+            "merging",
+            "merged",
+            "needs_you",
+            "skipped",
+            "cancelled"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "blocked",
+            "ready",
+            "building",
+            "checking",
+            "qa",
+            "merging",
+            "merged",
+            "needs_you",
+            "skipped",
+            "cancelled"
+          ]
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "infra_attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conflict_rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "format_retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "needs_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "attempts_exhausted",
+                "infra_exhausted",
+                "conflicts_exhausted",
+                "blocked",
+                "needs_input",
+                "permission_blocked"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "event",
+        "attempt",
+        "infra_attempt",
+        "conflict_rounds",
+        "format_retries",
+        "needs_reason"
+      ],
+      "additionalProperties": false
+    },
+    "task.state_changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "task.state_changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/task.state_changed"
+        }
+      }
+    },
+    "task.wait_changed": {
+      "type": "object",
+      "properties": {
+        "wait_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "limit",
+                "waiting_slot",
+                "waiting_quota",
+                "waiting_qa",
+                "waiting_profile",
+                "merge_conflict"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wait_until": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "wait_reason",
+        "wait_until"
+      ],
+      "additionalProperties": false
+    },
+    "task.wait_changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "task.wait_changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/task.wait_changed"
+        }
+      }
+    },
+    "session.state_changed": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "starting",
+                "running",
+                "ended",
+                "closed"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "type": "string",
+          "enum": [
+            "starting",
+            "running",
+            "ended",
+            "closed"
+          ]
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "done",
+                "incomplete",
+                "failed",
+                "limit_hit",
+                "crashed",
+                "permission_blocked"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "exited",
+                "timeout",
+                "signal",
+                "spawn_failed",
+                "reaped",
+                "killed_cancel",
+                "killed_skip",
+                "killed_run_cancel"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "planner",
+            "builder",
+            "qa"
+          ]
+        },
+        "profile_id": {
+          "type": "string",
+          "pattern": "^pf_[0-9a-hjkmnp-tv-z]{6}$"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "outcome",
+        "exit_reason",
+        "role",
+        "profile_id"
+      ],
+      "additionalProperties": false
+    },
+    "session.state_changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "session.state_changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/session.state_changed"
+        }
+      }
+    },
+    "check.recorded": {
+      "type": "object",
+      "properties": {
+        "check_result_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "scope",
+            "protected",
+            "empty_diff",
+            "contract",
+            "fast_test",
+            "final"
+          ]
+        },
+        "check_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "error",
+            "timeout",
+            "skipped"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "check_result_id",
+        "kind",
+        "check_id",
+        "label",
+        "status",
+        "attempt",
+        "exit_code",
+        "duration_ms"
+      ],
+      "additionalProperties": false
+    },
+    "check.recorded.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "check.recorded"
+        },
+        "payload": {
+          "$ref": "#/$defs/check.recorded"
+        }
+      }
+    },
+    "qa.verdict": {
+      "type": "object",
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "verdict",
+        "summary",
+        "finding_count",
+        "attempt"
+      ],
+      "additionalProperties": false
+    },
+    "qa.verdict.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "qa.verdict"
+        },
+        "payload": {
+          "$ref": "#/$defs/qa.verdict"
+        }
+      }
+    },
+    "finding.recorded": {
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "finding_id",
+        "severity",
+        "file",
+        "line",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "finding.recorded.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "finding.recorded"
+        },
+        "payload": {
+          "$ref": "#/$defs/finding.recorded"
+        }
+      }
+    },
+    "merge.result": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "red",
+            "conflict",
+            "error"
+          ]
+        },
+        "merged_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "merged_sha",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "merge.result.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "merge.result"
+        },
+        "payload": {
+          "$ref": "#/$defs/merge.result"
+        }
+      }
+    },
+    "memory.note_added": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "seq",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "memory.note_added.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "memory.note_added"
+        },
+        "payload": {
+          "$ref": "#/$defs/memory.note_added"
+        }
+      }
+    },
+    "limit.hit": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "pattern": "^a_[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "resets_at": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "account_id",
+        "resets_at"
+      ],
+      "additionalProperties": false
+    },
+    "limit.hit.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "limit.hit"
+        },
+        "payload": {
+          "$ref": "#/$defs/limit.hit"
+        }
+      }
+    },
+    "usage.updated": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "pattern": "^a_[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "five_hour_utilization": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seven_day_utilization": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rate_status": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "allowed",
+                "allowed_warning",
+                "rejected"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "account_id",
+        "five_hour_utilization",
+        "seven_day_utilization",
+        "rate_status"
+      ],
+      "additionalProperties": false
+    },
+    "usage.updated.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "null"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "usage.updated"
+        },
+        "payload": {
+          "$ref": "#/$defs/usage.updated"
+        }
+      }
+    },
+    "budget.exhausted": {
+      "type": "object",
+      "properties": {
+        "session_budget": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "session_budget",
+        "used"
+      ],
+      "additionalProperties": false
+    },
+    "budget.exhausted.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "budget.exhausted"
+        },
+        "payload": {
+          "$ref": "#/$defs/budget.exhausted"
+        }
+      }
+    },
+    "tick.gap": {
+      "type": "object",
+      "properties": {
+        "gap_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extended": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "gap_ms",
+        "extended"
+      ],
+      "additionalProperties": false
+    },
+    "tick.gap.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "null"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "tick.gap"
+        },
+        "payload": {
+          "$ref": "#/$defs/tick.gap"
+        }
+      }
+    },
+    "setting.changed": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "enum": [
+            "disallowed_models",
+            "global_max_parallel",
+            "pause_run_on_limit",
+            "run_budget_base",
+            "run_budget_per_task",
+            "park_threshold",
+            "memory_last_n",
+            "retention_days",
+            "fast_test",
+            "git_user_name",
+            "git_user_email"
+          ]
+        },
+        "value": {}
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "setting.changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "null"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "setting.changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/setting.changed"
+        }
+      }
+    },
+    "account.changed": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "pattern": "^a_[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated",
+            "deleted"
+          ]
+        }
+      },
+      "required": [
+        "account_id",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "account.changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "null"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "account.changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/account.changed"
+        }
+      }
+    },
+    "profile.changed": {
+      "type": "object",
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^pf_[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "account_id": {
+          "type": "string",
+          "pattern": "^a_[0-9a-hjkmnp-tv-z]{6}$"
+        },
+        "change": {
+          "type": "string",
+          "enum": [
+            "created",
+            "updated",
+            "deleted"
+          ]
+        }
+      },
+      "required": [
+        "profile_id",
+        "account_id",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "profile.changed.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "null"
+        },
+        "task_id": {
+          "type": "null"
+        },
+        "session_id": {
+          "type": "null"
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "profile.changed"
+        },
+        "payload": {
+          "$ref": "#/$defs/profile.changed"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "error.event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "run_id",
+        "task_id",
+        "session_id",
+        "ts",
+        "kind",
+        "payload"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "session_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ts": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,3})?Z$"
+        },
+        "kind": {
+          "const": "error"
+        },
+        "payload": {
+          "$ref": "#/$defs/error"
+        }
+      }
+    },
+    "stream_error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "replay_too_large"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "newest_id": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "newest_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

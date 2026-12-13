@@ -1,0 +1,117 @@
+{
+  "fixture": "bad-model.stream.jsonl",
+  "stderr_fixture": "bad-model.stderr",
+  "events": [
+    {
+      "type": "init",
+      "provider_session_id": "5472c5dd-b3d2-496c-8db3-bdd5e97cb9a1",
+      "model": "not-a-real-model-xyz",
+      "cwd": "/private/tmp/claude-503/s/413887761086/scratchpad/plan-work/spike",
+      "permission_mode": "dontAsk",
+      "claude_code_version": "2.1.346"
+    },
+    {
+      "type": "text",
+      "text": "There's an issue with the selected model (not-a-real-model-xyz). It may not exist or you may not have access to it. Run --model to pick a different model."
+    },
+    {
+      "type": "usage",
+      "model": "not-a-real-model-xyz",
+      "input_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0
+    },
+    {
+      "type": "result",
+      "subtype": "success",
+      "is_error": true,
+      "result_text": "There's an issue with the selected model (not-a-real-model-xyz). It may not exist or you may not have access to it. Run --model to pick a different model.",
+      "num_turns": 1,
+      "stop_reason": "stop_sequence",
+      "terminal_reason": "api_error",
+      "duration_ms": 996,
+      "permission_denials": [],
+      "api_error_status": 404,
+      "errors": []
+    }
+  ],
+  "stderr_events": [
+    {
+      "type": "stderr",
+      "text": "Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer."
+    },
+    {
+      "type": "stderr",
+      "text": "[claude-code:unrecognized_model] {\"model\":\"not-a-real-model-xyz\",\"query_source\":\"sdk\"}"
+    }
+  ],
+  "summary": {
+    "provider_session_id": "5472c5dd-b3d2-496c-8db3-bdd5e97cb9a1",
+    "model": "not-a-real-model-xyz",
+    "tokens": {
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "input_tokens": 0,
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 0,
+      "cost_usd": 0
+    },
+    "worst_rate_status": null,
+    "rejected_resets_at": null,
+    "denials": [],
+    "final_text_length": 154,
+    "parse_errors": 0
+  },
+  "outcomes": [
+    {
+      "label": "builder, no file, exit 0",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 0,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "missing",
+          "result_status": null,
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "failed",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    },
+    {
+      "label": "builder, no file, exit 1",
+      "input": {
+        "role": "builder",
+        "now": 1800000000000,
+        "spawn_failed": false,
+        "cancel_reason": null,
+        "exit_code": 1,
+        "signal": null,
+        "limit_message": null,
+        "file": {
+          "state": "missing",
+          "result_status": null,
+          "verdict": null
+        }
+      },
+      "expect": {
+        "outcome": "failed",
+        "exit_reason": "exited",
+        "result_status": null,
+        "verdict": null,
+        "limit_resets_at": null
+      }
+    }
+  ]
+}

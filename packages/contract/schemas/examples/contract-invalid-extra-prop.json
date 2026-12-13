@@ -1,0 +1,8 @@
+{
+  "scope": { "allow": ["src/**"] },
+  "allow_empty": false,
+  "retries": 2,
+  "checks": [
+    { "id": "unit", "label": "Unit", "argv": ["pnpm", "test"], "expect": { "exit": 0 } }
+  ]
+}

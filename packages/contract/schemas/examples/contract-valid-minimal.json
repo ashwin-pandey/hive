@@ -1,0 +1,6 @@
+{
+  "scope": { "allow": ["src/greet.ts"] },
+  "checks": [
+    { "id": "unit", "label": "Unit tests", "argv": ["pnpm", "exec", "vitest", "run", "test/greet.test.ts"], "expect": { "exit": 0 } }
+  ]
+}

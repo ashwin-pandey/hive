@@ -1,0 +1,39 @@
+{
+  "name": "19-unknown-preset",
+  "note": "only the strict preset exists: PolicyError unknown_preset",
+  "adversarial": true,
+  "input": {
+    "preset": "standard",
+    "role": "builder",
+    "runId": "r-4kx9m2",
+    "taskId": "r-4kx9m2.t3",
+    "home": "/Users/dev/.orch",
+    "contract": {
+      "scope": {
+        "allow": [
+          "src/**"
+        ],
+        "deny": []
+      },
+      "protected": [],
+      "creates": [],
+      "allow_empty": false,
+      "checks": [
+        {
+          "id": "c1",
+          "label": "Check 1",
+          "argv": [
+            "pnpm",
+            "test"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "error": "unknown_preset"
+  }
+}

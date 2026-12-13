@@ -1,0 +1,10 @@
+{
+  "scope": { "allow": ["docs/**"], "deny": [] },
+  "protected": [],
+  "creates": [],
+  "allow_empty": true,
+  "checks": [
+    { "id": "count", "label": "Prints a count", "argv": ["node", "scripts/count.mjs"], "expect": { "stdout_regex": "^total: [0-9]+$" } },
+    { "id": "ver", "label": "Version line", "argv": ["node", "--version"], "expect": { "exit": 0, "stdout_contains": "v" }, "timeout_s": 1 }
+  ]
+}

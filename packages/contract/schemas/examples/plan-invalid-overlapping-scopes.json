@@ -1,0 +1,147 @@
+{
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Config loader",
+      "phase": "Foundation",
+      "description": "Update src/config.ts with loadConfig(env). Add test/config.test.ts.",
+      "deps": [],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/config.ts",
+            "test/config.test.ts"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [
+          "test/config.test.ts"
+        ],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/config.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/config.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          }
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "title": "Health version",
+      "phase": "Foundation",
+      "description": "Health route reports version. Add test/health-version.test.ts.",
+      "deps": [
+        1
+      ],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/routes/health.ts",
+            "test/health-version.test.ts"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [
+          "test/health-version.test.ts"
+        ],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/health-version.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/health-version.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          }
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "title": "Broad routes task",
+      "phase": "Docs",
+      "description": "Edit every route file.",
+      "deps": [],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/routes/**"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/items.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/items.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          }
+        ]
+      }
+    }
+  ]
+}

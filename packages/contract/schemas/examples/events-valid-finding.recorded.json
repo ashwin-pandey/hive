@@ -1,0 +1,15 @@
+{
+  "id": 10,
+  "run_id": "r-4kx9m2",
+  "task_id": "r-4kx9m2.t1",
+  "session_id": "s_q7d4h8mz",
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "finding.recorded",
+  "payload": {
+    "finding_id": 3,
+    "severity": "medium",
+    "file": "src/tickets.ts",
+    "line": 42,
+    "reason": "Offset not validated"
+  }
+}

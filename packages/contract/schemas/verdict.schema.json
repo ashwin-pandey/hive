@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "orch/verdict.schema.json",
+  "title": "QaVerdict (types.ts QaVerdict, FindingInput). mini-jsonschema subset only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "findings", "tests_added"],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "fail"] },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "findings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["severity", "file", "line", "reason"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["info", "low", "medium", "high"] },
+          "file": { "type": ["string", "null"], "maxLength": 300 },
+          "line": { "type": ["integer", "null"], "minimum": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        }
+      }
+    },
+    "tests_added": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 300 } }
+  }
+}

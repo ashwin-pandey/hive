@@ -1,0 +1,12 @@
+{
+  "id": 17,
+  "run_id": null,
+  "task_id": null,
+  "session_id": null,
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "setting.changed",
+  "payload": {
+    "key": "global_max_parallel",
+    "value": 3
+  }
+}

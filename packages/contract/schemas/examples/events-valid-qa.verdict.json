@@ -1,0 +1,14 @@
+{
+  "id": 9,
+  "run_id": "r-4kx9m2",
+  "task_id": "r-4kx9m2.t1",
+  "session_id": "s_q7d4h8mz",
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "qa.verdict",
+  "payload": {
+    "verdict": "fail",
+    "summary": "Missing test for empty page",
+    "finding_count": 1,
+    "attempt": 0
+  }
+}

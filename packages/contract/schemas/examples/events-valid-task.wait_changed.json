@@ -1,0 +1,12 @@
+{
+  "id": 6,
+  "run_id": "r-4kx9m2",
+  "task_id": "r-4kx9m2.t2",
+  "session_id": null,
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "task.wait_changed",
+  "payload": {
+    "wait_reason": "limit",
+    "wait_until": 1797120000000
+  }
+}

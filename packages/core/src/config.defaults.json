@@ -1,0 +1,80 @@
+{
+  "home": "~/.orch",
+  "server": {
+    "port": 8787,
+    "bind": "127.0.0.1"
+  },
+  "log": {
+    "level": "info"
+  },
+  "scheduler": {
+    "tick_interval_ms": 1000,
+    "sleep_gap_threshold_ms": 15000,
+    "global_max_parallel": 4,
+    "session_window_ms": 18000000,
+    "kill_grace_ms": 10000,
+    "park_threshold": 0.9,
+    "pause_run_on_limit": false
+  },
+  "caps": {
+    "quality_attempts": 3,
+    "infra_attempts": 3,
+    "conflict_rounds": 2,
+    "format_retries": 1,
+    "fix_rounds": 2,
+    "planner_attempts": 3,
+    "reap_free": 5
+  },
+  "roles": {
+    "planner": {
+      "timeout_s": 900,
+      "max_turns": 40
+    },
+    "builder": {
+      "timeout_s": 1200,
+      "max_turns": 60
+    },
+    "qa": {
+      "timeout_s": 900,
+      "max_turns": 40
+    }
+  },
+  "budget": {
+    "base": 10,
+    "per_task": 3,
+    "resume_extension": 10
+  },
+  "retention": {
+    "log_days": 30,
+    "idempotency_hours": 24
+  },
+  "memory": {
+    "note_max_chars": 300,
+    "last_n": 20
+  },
+  "models": {
+    "disallowed": []
+  },
+  "merge": {
+    "fast_test": null
+  },
+  "exit_check": {
+    "default_timeout_s": 300,
+    "output_tail_lines": 200,
+    "max_output_bytes": 1048576,
+    "final_timeout_s": 1800,
+    "extra_path": []
+  },
+  "git": {
+    "user_name": "orchestrator",
+    "user_email": "orchestrator@localhost"
+  },
+  "accounts": {
+    "default_max_sessions_per_5h": null,
+    "default_max_parallel": 1
+  },
+  "limits": {
+    "max_active_runs": 5,
+    "max_sse_streams": 20
+  }
+}

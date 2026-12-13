@@ -1,0 +1,123 @@
+{
+  "name": "03-planner",
+  "note": "planner role: read-only, no Bash, no Edit",
+  "adversarial": false,
+  "input": {
+    "preset": "strict",
+    "role": "planner",
+    "runId": "r-4kx9m2",
+    "taskId": "plan",
+    "home": "/Users/dev/.orch",
+    "contract": {
+      "scope": {
+        "allow": [],
+        "deny": []
+      },
+      "protected": [],
+      "creates": [],
+      "allow_empty": true,
+      "checks": []
+    }
+  },
+  "expected": {
+    "allowedTools": [
+      "Read(./**)"
+    ],
+    "disallowedTools": [
+      "Edit(.git)",
+      "Edit(.git/**)",
+      "Edit(.claude/**)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Read(.env)",
+      "Read(.env.local)",
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git add*)",
+      "Bash(git remote*)",
+      "Bash(git config*)",
+      "Bash(git reset*)",
+      "Bash(git clean*)",
+      "Bash(git checkout*)",
+      "Bash(git switch*)",
+      "Bash(git rebase*)",
+      "Bash(git branch*)",
+      "Bash(git stash*)",
+      "Bash(git worktree*)",
+      "Bash(git fetch*)",
+      "Bash(git pull*)",
+      "Bash(git rm*)",
+      "Bash(git mv*)",
+      "Bash(git tag*)",
+      "Bash(git update-ref*)",
+      "Bash(git credential*)",
+      "Bash(git -*)",
+      "Bash(gh*)",
+      "Bash(curl*)",
+      "Bash(wget*)",
+      "Bash(ssh*)",
+      "Bash(scp*)",
+      "Bash(sftp*)",
+      "Bash(nc *)",
+      "Bash(ncat*)",
+      "Bash(sudo*)",
+      "Bash(su *)",
+      "Bash(doas*)",
+      "Bash(rm *)",
+      "Bash(chmod *)",
+      "Bash(chown *)"
+    ],
+    "settingsPath": "/Users/dev/.orch/runs/r-4kx9m2/policy/plan.settings.json",
+    "settingsJson": {
+      "permissions": {
+        "allow": [
+          "Read(./**)"
+        ],
+        "deny": [
+          "Edit(.git)",
+          "Edit(.git/**)",
+          "Edit(.claude/**)",
+          "Edit(.env)",
+          "Edit(.env.local)",
+          "Read(.env)",
+          "Read(.env.local)",
+          "Bash(git push*)",
+          "Bash(git commit*)",
+          "Bash(git add*)",
+          "Bash(git remote*)",
+          "Bash(git config*)",
+          "Bash(git reset*)",
+          "Bash(git clean*)",
+          "Bash(git checkout*)",
+          "Bash(git switch*)",
+          "Bash(git rebase*)",
+          "Bash(git branch*)",
+          "Bash(git stash*)",
+          "Bash(git worktree*)",
+          "Bash(git fetch*)",
+          "Bash(git pull*)",
+          "Bash(git rm*)",
+          "Bash(git mv*)",
+          "Bash(git tag*)",
+          "Bash(git update-ref*)",
+          "Bash(git credential*)",
+          "Bash(git -*)",
+          "Bash(gh*)",
+          "Bash(curl*)",
+          "Bash(wget*)",
+          "Bash(ssh*)",
+          "Bash(scp*)",
+          "Bash(sftp*)",
+          "Bash(nc *)",
+          "Bash(ncat*)",
+          "Bash(sudo*)",
+          "Bash(su *)",
+          "Bash(doas*)",
+          "Bash(rm *)",
+          "Bash(chmod *)",
+          "Bash(chown *)"
+        ]
+      }
+    }
+  }
+}

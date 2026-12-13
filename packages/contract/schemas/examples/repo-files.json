@@ -1,0 +1,20 @@
+[
+  "package.json",
+  "pnpm-lock.yaml",
+  "tsconfig.json",
+  "vitest.config.ts",
+  ".github/workflows/ci.yml",
+  "README.md",
+  "src/index.ts",
+  "src/server.ts",
+  "src/config.ts",
+  "src/routes/health.ts",
+  "src/routes/items.ts",
+  "src/db/client.ts",
+  "src/db/migrations/001_init.sql",
+  "src/lib/logger.ts",
+  "test/health.test.ts",
+  "test/items.test.ts",
+  "scripts/check-openapi.mjs",
+  "docs/openapi.yaml"
+]

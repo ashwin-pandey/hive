@@ -1,0 +1,14 @@
+{
+  "id": 21,
+  "run_id": "r-4kx9m2",
+  "task_id": null,
+  "session_id": null,
+  "ts": 1797120000000,
+  "kind": "run.state_changed",
+  "payload": {
+    "from": "planning",
+    "to": "awaiting_approval",
+    "event": "plan_ready",
+    "pause_reason": null
+  }
+}

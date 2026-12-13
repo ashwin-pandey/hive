@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SessionEvent",
+  "description": "Normalized provider-neutral event emitted by an AgentAdapter. Binding: foundation/adapter-spec.md section 3.",
+  "$defs": {
+    "str": { "type": "string" },
+    "rateStatus": { "enum": ["allowed", "allowed_warning", "rejected"] },
+    "window": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object", "additionalProperties": false, "required": ["utilization", "resets_at", "status"],
+          "properties": {
+            "utilization": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+            "resets_at": { "type": ["integer", "null"], "minimum": 0 },
+            "status": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/rateStatus" }] }
+          }
+        }
+      ]
+    },
+    "denial": {
+      "type": "object", "additionalProperties": false, "required": ["tool_name", "tool_use_id"],
+      "properties": { "tool_name": { "type": "string" }, "tool_use_id": { "type": "string" } }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "provider_session_id", "model", "cwd", "permission_mode", "claude_code_version"],
+      "properties": {
+        "type": { "const": "init" }, "provider_session_id": { "type": "string" }, "model": { "type": "string" },
+        "cwd": { "type": "string" }, "permission_mode": { "type": "string" }, "claude_code_version": { "type": "string" }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false, "required": ["type", "text"],
+      "properties": { "type": { "const": "text" }, "text": { "type": "string", "minLength": 1 } }
+    },
+    {
+      "type": "object", "additionalProperties": false, "required": ["type", "tool_use_id", "name", "input_preview"],
+      "properties": {
+        "type": { "const": "tool_use" }, "tool_use_id": { "type": "string" }, "name": { "type": "string" },
+        "input_preview": { "type": "string", "maxLength": 501 }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false, "required": ["type", "tool_use_id", "is_error", "content_preview"],
+      "properties": {
+        "type": { "const": "tool_result" }, "tool_use_id": { "type": "string" }, "is_error": { "type": "boolean" },
+        "content_preview": { "type": "string", "maxLength": 501 }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false, "required": ["type", "tool_name", "tool_use_id", "reason_type", "message"],
+      "properties": {
+        "type": { "const": "permission_denied" }, "tool_name": { "type": "string" }, "tool_use_id": { "type": "string" },
+        "reason_type": { "type": "string" }, "message": { "type": "string", "maxLength": 501 }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "status", "rate_limit_type", "resets_at", "five_hour", "seven_day"],
+      "properties": {
+        "type": { "const": "rate_limit" }, "status": { "$ref": "#/$defs/rateStatus" },
+        "rate_limit_type": { "type": ["string", "null"] }, "resets_at": { "type": ["integer", "null"], "minimum": 0 },
+        "five_hour": { "$ref": "#/$defs/window" }, "seven_day": { "$ref": "#/$defs/window" }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "model", "input_tokens", "cache_creation_tokens", "cache_read_tokens", "output_tokens", "cost_usd"],
+      "properties": {
+        "type": { "const": "usage" }, "model": { "type": ["string", "null"] },
+        "input_tokens": { "type": "integer", "minimum": 0 }, "cache_creation_tokens": { "type": "integer", "minimum": 0 },
+        "cache_read_tokens": { "type": "integer", "minimum": 0 }, "output_tokens": { "type": "integer", "minimum": 0 },
+        "cost_usd": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false,
+      "required": ["type", "subtype", "is_error", "result_text", "num_turns", "stop_reason", "terminal_reason", "duration_ms", "permission_denials", "api_error_status", "errors"],
+      "properties": {
+        "type": { "const": "result" }, "subtype": { "type": "string" }, "is_error": { "type": "boolean" },
+        "result_text": { "type": "string", "maxLength": 2001 }, "num_turns": { "type": "integer", "minimum": 0 },
+        "stop_reason": { "type": ["string", "null"] }, "terminal_reason": { "type": ["string", "null"] },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "permission_denials": { "type": "array", "items": { "$ref": "#/$defs/denial" } },
+        "api_error_status": { "type": ["integer", "null"] }, "errors": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    {
+      "type": "object", "additionalProperties": false, "required": ["type", "text"],
+      "properties": { "type": { "const": "stderr" }, "text": { "type": "string", "maxLength": 2001 } }
+    },
+    {
+      "type": "object", "additionalProperties": false, "required": ["type", "code", "message"],
+      "properties": { "type": { "const": "spawn_error" }, "code": { "type": ["string", "null"] }, "message": { "type": "string" } }
+    }
+  ]
+}

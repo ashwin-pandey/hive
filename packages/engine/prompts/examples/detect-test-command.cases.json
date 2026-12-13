@@ -1,0 +1,19 @@
+[
+  { "name": "pnpm lockfile", "files": ["package.json", "pnpm-lock.yaml", "src/a.ts"], "packageJson": { "scripts": { "test": "vitest run" } }, "expect": { "ok": true, "argv": ["pnpm", "test"] } },
+  { "name": "npm lockfile", "files": ["package.json", "package-lock.json", "index.js"], "packageJson": { "scripts": { "test": "jest" } }, "expect": { "ok": true, "argv": ["npm", "test"] } },
+  { "name": "yarn lockfile", "files": ["package.json", "yarn.lock"], "packageJson": { "scripts": { "test": "mocha" } }, "expect": { "ok": true, "argv": ["yarn", "test"] } },
+  { "name": "no lockfile defaults to npm", "files": ["package.json", "index.js"], "packageJson": { "scripts": { "test": "node --test" } }, "expect": { "ok": true, "argv": ["npm", "test"] } },
+  { "name": "packageManager field beats lockfile", "files": ["package.json", "package-lock.json"], "packageJson": { "packageManager": "pnpm@9.1.0", "scripts": { "test": "vitest run" } }, "expect": { "ok": true, "argv": ["pnpm", "test"] } },
+  { "name": "npm placeholder test script is ignored", "files": ["package.json", "package-lock.json"], "packageJson": { "scripts": { "test": "echo \"Error: no test specified\" && exit 1" } }, "expect": { "ok": false } },
+  { "name": "package.json without scripts", "files": ["package.json"], "packageJson": {}, "expect": { "ok": false } },
+  { "name": "python with pyproject and tests dir", "files": ["pyproject.toml", "app/main.py", "tests/test_main.py"], "packageJson": null, "expect": { "ok": true, "argv": ["python", "-m", "pytest", "-q"] } },
+  { "name": "python with pytest.ini and test_ file", "files": ["pytest.ini", "src/util.py", "src/test_util.py"], "packageJson": null, "expect": { "ok": true, "argv": ["python", "-m", "pytest", "-q"] } },
+  { "name": "python marker without any test file", "files": ["pyproject.toml", "app/main.py"], "packageJson": null, "expect": { "ok": false } },
+  { "name": "go with tests", "files": ["go.mod", "main.go", "main_test.go"], "packageJson": null, "expect": { "ok": true, "argv": ["go", "test", "./..."] } },
+  { "name": "go without tests", "files": ["go.mod", "main.go"], "packageJson": null, "expect": { "ok": false } },
+  { "name": "makefile only", "files": ["Makefile", "src/main.c"], "packageJson": null, "expect": { "ok": true, "argv": ["make", "test"] } },
+  { "name": "package.json test script beats Makefile", "files": ["package.json", "Makefile", "pnpm-lock.yaml"], "packageJson": { "scripts": { "test": "vitest run" } }, "expect": { "ok": true, "argv": ["pnpm", "test"] } },
+  { "name": "placeholder script falls through to python", "files": ["package.json", "pyproject.toml", "tests/test_a.py"], "packageJson": { "scripts": { "test": "echo \"Error: no test specified\" && exit 1" } }, "expect": { "ok": true, "argv": ["python", "-m", "pytest", "-q"] } },
+  { "name": "nested package.json is not the root", "files": ["web/package.json", "web/pnpm-lock.yaml", "README.md"], "packageJson": null, "expect": { "ok": false } },
+  { "name": "nothing found", "files": ["README.md", "docs/a.md"], "packageJson": null, "expect": { "ok": false } }
+]

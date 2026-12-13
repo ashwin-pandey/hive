@@ -1,0 +1,182 @@
+{
+  "run_states": [
+    "planning",
+    "awaiting_approval",
+    "running",
+    "paused",
+    "finishing",
+    "done",
+    "failed",
+    "cancelled"
+  ],
+  "run_pause_reasons": [
+    "user",
+    "budget",
+    "limit",
+    "final_check_failed"
+  ],
+  "task_states": [
+    "blocked",
+    "ready",
+    "building",
+    "checking",
+    "qa",
+    "merging",
+    "merged",
+    "needs_you",
+    "skipped",
+    "cancelled"
+  ],
+  "task_wait_reasons": [
+    "limit",
+    "waiting_slot",
+    "waiting_quota",
+    "waiting_qa",
+    "waiting_profile",
+    "merge_conflict"
+  ],
+  "needs_you_reasons": [
+    "attempts_exhausted",
+    "infra_exhausted",
+    "conflicts_exhausted",
+    "blocked",
+    "needs_input",
+    "permission_blocked"
+  ],
+  "session_states": [
+    "starting",
+    "running",
+    "ended",
+    "closed"
+  ],
+  "session_outcomes": [
+    "done",
+    "incomplete",
+    "failed",
+    "limit_hit",
+    "crashed",
+    "permission_blocked"
+  ],
+  "session_exit_reasons": [
+    "exited",
+    "timeout",
+    "signal",
+    "spawn_failed",
+    "reaped",
+    "killed_cancel",
+    "killed_skip",
+    "killed_run_cancel"
+  ],
+  "result_statuses": [
+    "done",
+    "blocked",
+    "needs_input"
+  ],
+  "roles": [
+    "planner",
+    "builder",
+    "qa"
+  ],
+  "model_aliases": [
+    "sonnet",
+    "haiku",
+    "opus"
+  ],
+  "presets": [
+    "strict"
+  ],
+  "providers": [
+    "claude_code",
+    "fake"
+  ],
+  "event_kinds": [
+    "run.created",
+    "run.state_changed",
+    "plan.saved",
+    "plan.approved",
+    "task.state_changed",
+    "task.wait_changed",
+    "session.state_changed",
+    "check.recorded",
+    "qa.verdict",
+    "finding.recorded",
+    "merge.result",
+    "memory.note_added",
+    "limit.hit",
+    "usage.updated",
+    "budget.exhausted",
+    "tick.gap",
+    "setting.changed",
+    "account.changed",
+    "profile.changed",
+    "error"
+  ],
+  "finding_severities": [
+    "info",
+    "low",
+    "medium",
+    "high"
+  ],
+  "verdicts": [
+    "pass",
+    "fail"
+  ],
+  "check_statuses": [
+    "pass",
+    "fail",
+    "error",
+    "timeout",
+    "skipped"
+  ],
+  "check_kinds": [
+    "scope",
+    "protected",
+    "empty_diff",
+    "contract",
+    "fast_test",
+    "final"
+  ],
+  "rate_statuses": [
+    "allowed",
+    "allowed_warning",
+    "rejected"
+  ],
+  "account_states": [
+    "connected",
+    "disconnected",
+    "disabled"
+  ],
+  "profile_states": [
+    "active",
+    "disabled"
+  ],
+  "project_kinds": [
+    "existing"
+  ],
+  "setting_keys": [
+    "disallowed_models",
+    "global_max_parallel",
+    "pause_run_on_limit",
+    "run_budget_base",
+    "run_budget_per_task",
+    "park_threshold",
+    "memory_last_n",
+    "retention_days",
+    "fast_test",
+    "git_user_name",
+    "git_user_email"
+  ],
+  "ids": {
+    "alphabet": "0123456789abcdefghjkmnpqrstvwxyz",
+    "run_pattern": "^r-[0-9a-hjkmnp-tv-z]{6}$",
+    "task_pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.t[1-9][0-9]*$",
+    "session_pattern": "^s_[0-9a-hjkmnp-tv-z]{8}$",
+    "account_pattern": "^a_[0-9a-hjkmnp-tv-z]{6}$",
+    "profile_pattern": "^pf_[0-9a-hjkmnp-tv-z]{6}$",
+    "plan_pattern": "^r-[0-9a-hjkmnp-tv-z]{6}\\.v[1-9][0-9]*$",
+    "run_length": 6,
+    "session_length": 8,
+    "account_length": 6,
+    "profile_length": 6
+  }
+}

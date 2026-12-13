@@ -1,0 +1,65 @@
+{
+  "name": "empty",
+  "description": "Fresh install: no runs, no accounts. Runs list shows the empty state and the start-run form is disabled with a hint to add an account.",
+  "responses": [
+    {
+      "operationId": "listEvents",
+      "status": 200,
+      "path": "/v1/events?limit=1",
+      "body": {
+        "items": [],
+        "newest_id": 0
+      }
+    },
+    {
+      "operationId": "getGithubStatus",
+      "status": 200,
+      "path": "/v1/github/status",
+      "body": {
+        "ok": true,
+        "message": "github.com: Logged in",
+        "checked_at": "2026-12-13T09:00:00.000Z"
+      }
+    },
+    {
+      "operationId": "getSettings",
+      "status": 200,
+      "path": "/v1/settings",
+      "body": {
+        "disallowed_models": [],
+        "global_max_parallel": 4,
+        "pause_run_on_limit": false,
+        "park_threshold": 0.9,
+        "run_budget_base": 10,
+        "run_budget_per_task": 3,
+        "memory_last_n": 20,
+        "retention_days": 30,
+        "fast_test": null,
+        "git_user_name": "orchestrator",
+        "git_user_email": "orchestrator@localhost"
+      }
+    },
+    {
+      "operationId": "listRuns",
+      "status": 200,
+      "path": "/v1/runs?limit=50&offset=0",
+      "body": {
+        "items": [],
+        "total": 0,
+        "limit": 50,
+        "offset": 0
+      }
+    },
+    {
+      "operationId": "listAccounts",
+      "status": 200,
+      "path": "/v1/accounts?limit=200",
+      "body": {
+        "items": [],
+        "total": 0,
+        "limit": 50,
+        "offset": 0
+      }
+    }
+  ]
+}

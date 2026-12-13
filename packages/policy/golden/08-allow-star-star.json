@@ -1,0 +1,39 @@
+{
+  "name": "08-allow-star-star",
+  "note": "ADVERSARIAL scope ** would cover .orch, .git and .claude: PolicyError reserved_glob",
+  "adversarial": true,
+  "input": {
+    "preset": "strict",
+    "role": "builder",
+    "runId": "r-4kx9m2",
+    "taskId": "r-4kx9m2.t3",
+    "home": "/Users/dev/.orch",
+    "contract": {
+      "scope": {
+        "allow": [
+          "**"
+        ],
+        "deny": []
+      },
+      "protected": [],
+      "creates": [],
+      "allow_empty": false,
+      "checks": [
+        {
+          "id": "c1",
+          "label": "Check 1",
+          "argv": [
+            "pnpm",
+            "test"
+          ],
+          "expect": {
+            "exit": 0
+          }
+        }
+      ]
+    }
+  },
+  "expected": {
+    "error": "reserved_glob"
+  }
+}

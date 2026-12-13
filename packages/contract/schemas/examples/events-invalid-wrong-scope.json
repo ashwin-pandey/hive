@@ -1,0 +1,17 @@
+{
+  "id": 21,
+  "run_id": "r-4kx9m2",
+  "task_id": null,
+  "session_id": null,
+  "ts": "2026-12-13T09:15:30.000Z",
+  "kind": "task.state_changed",
+  "payload": {
+    "from": "ready",
+    "to": "building",
+    "event": "dispatch_build",
+    "attempt": 0,
+    "infra_attempt": 0,
+    "conflict_rounds": 0,
+    "format_retries": 0
+  }
+}

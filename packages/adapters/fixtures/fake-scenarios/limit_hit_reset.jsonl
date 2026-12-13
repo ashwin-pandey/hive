@@ -1,0 +1,5 @@
+{"op":"emit","event":{"type":"init","provider_session_id":"fake-${SESSION_ID}","model":"fake-model","cwd":"/fake/workdir","permission_mode":"dontAsk","claude_code_version":"fake-1"}}
+{"op":"emit","event":{"type":"rate_limit","status":"rejected","rate_limit_type":"five_hour","resets_at":1800003600000,"five_hour":{"utilization":1,"resets_at":1800003600000,"status":"rejected"},"seven_day":{"utilization":0.3,"resets_at":1800400000000,"status":"allowed"}}}
+{"op":"emit","event":{"type":"usage","model":"fake-model","input_tokens":100,"cache_creation_tokens":0,"cache_read_tokens":0,"output_tokens":0,"cost_usd":0}}
+{"op":"emit","event":{"type":"result","subtype":"success","is_error":true,"result_text":"You have hit your usage limit.","num_turns":1,"stop_reason":"stop_sequence","terminal_reason":"api_error","duration_ms":1500,"permission_denials":[],"api_error_status":429,"errors":[]}}
+{"op":"exit","code":1}

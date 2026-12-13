@@ -1,0 +1,6 @@
+{
+  "scope": { "allow": ["src/**"] },
+  "checks": [
+    { "id": "unit", "label": "Unit", "argv": "pnpm test && pnpm lint", "expect": { "exit": 0 } }
+  ]
+}

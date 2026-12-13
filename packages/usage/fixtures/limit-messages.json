@@ -1,0 +1,1030 @@
+{
+  "description": "Fixed-clock cases for usage-spec.md. now = 2026-12-13T10:00:00Z (a Sunday). tz_offset_minutes is minutes east of UTC (330 = Asia/Kolkata, local time 15:30 Sunday).",
+  "now_iso": "2026-12-13T10:00:00Z",
+  "now_ms": 1797156000000,
+  "until": [
+    {
+      "name": "session, time only, already passed today -> tomorrow",
+      "text": "5-hour limit reached ∙ resets 3pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 15,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797240600000,
+      "until_iso": "2026-12-14T09:30:00.000Z"
+    },
+    {
+      "name": "session, time later today",
+      "text": "5-hour limit reached ∙ resets 5pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 17,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797161400000,
+      "until_iso": "2026-12-13T11:30:00.000Z"
+    },
+    {
+      "name": "session, minutes, middle dot U+00B7",
+      "text": "Session limit reached · resets 3:45pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 15,
+        "minute": 45,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797156900000,
+      "until_iso": "2026-12-13T10:15:00.000Z"
+    },
+    {
+      "name": "plain hyphen separator and zone text",
+      "text": "You've hit your limit - resets 11:30pm (Asia/Kolkata)",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 23,
+        "minute": 30,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": "Asia/Kolkata"
+      },
+      "until_ms": 1797184800000,
+      "until_iso": "2026-12-13T18:00:00.000Z"
+    },
+    {
+      "name": "bullet U+2022 separator",
+      "text": "Claude usage limit reached • resets 6pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 18,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797165000000,
+      "until_iso": "2026-12-13T12:30:00.000Z"
+    },
+    {
+      "name": "12am is hour 0 (tomorrow)",
+      "text": "5-hour limit reached ∙ resets 12am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 0,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797186600000,
+      "until_iso": "2026-12-13T18:30:00.000Z"
+    },
+    {
+      "name": "12:30am is 00:30",
+      "text": "Session limit reached ∙ resets 12:30am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 0,
+        "minute": 30,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797188400000,
+      "until_iso": "2026-12-13T19:00:00.000Z"
+    },
+    {
+      "name": "12pm is hour 12 (passed today, so tomorrow)",
+      "text": "5-hour limit reached ∙ resets 12pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 12,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797229800000,
+      "until_iso": "2026-12-14T06:30:00.000Z"
+    },
+    {
+      "name": "exactly now is not strictly after (3:30pm local)",
+      "text": "5-hour limit reached ∙ resets 3:30pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 15,
+        "minute": 30,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797242400000,
+      "until_iso": "2026-12-14T10:00:00.000Z"
+    },
+    {
+      "name": "upper case",
+      "text": "5-HOUR LIMIT REACHED ∙ RESETS 8PM",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 20,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797172200000,
+      "until_iso": "2026-12-13T14:30:00.000Z"
+    },
+    {
+      "name": "a.m. with periods and space",
+      "text": "Session limit reached ∙ resets 9 a.m.",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 9,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797219000000,
+      "until_iso": "2026-12-14T03:30:00.000Z"
+    },
+    {
+      "name": "trailing text after the zone",
+      "text": "Session limit reached ∙ resets 8pm (America/Los_Angeles). Run /upgrade to increase your usage limit.",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 20,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": "America/Los_Angeles"
+      },
+      "until_ms": 1797172200000,
+      "until_iso": "2026-12-13T14:30:00.000Z"
+    },
+    {
+      "name": "same message, UTC machine (now is 10:00 local)",
+      "text": "5-hour limit reached ∙ resets 3pm",
+      "tz_offset_minutes": 0,
+      "parsed": {
+        "kind": "session",
+        "hour": 15,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797174000000,
+      "until_iso": "2026-12-13T15:00:00.000Z"
+    },
+    {
+      "name": "same message, UTC-5 machine (now is 05:00 local)",
+      "text": "5-hour limit reached ∙ resets 3pm",
+      "tz_offset_minutes": -300,
+      "parsed": {
+        "kind": "session",
+        "hour": 15,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797192000000,
+      "until_iso": "2026-12-13T20:00:00.000Z"
+    },
+    {
+      "name": "weekly, weekday and time",
+      "text": "Weekly limit reached ∙ resets Mon 9am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": 1,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797219000000,
+      "until_iso": "2026-12-14T03:30:00.000Z"
+    },
+    {
+      "name": "weekly, same weekday (Sun) later today",
+      "text": "Weekly limit reached ∙ resets Sun 6pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 18,
+        "minute": 0,
+        "weekday": 0,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797165000000,
+      "until_iso": "2026-12-13T12:30:00.000Z"
+    },
+    {
+      "name": "weekly, same weekday (Sun) earlier today -> next week",
+      "text": "Weekly limit reached ∙ resets Sun 9am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": 0,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797737400000,
+      "until_iso": "2026-12-20T03:30:00.000Z"
+    },
+    {
+      "name": "weekly, full weekday name and \"at\"",
+      "text": "Opus weekly limit reached ∙ resets Saturday at 10:00 AM",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 10,
+        "minute": 0,
+        "weekday": 6,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797654600000,
+      "until_iso": "2026-12-19T04:30:00.000Z"
+    },
+    {
+      "name": "weekly, month and day",
+      "text": "Weekly limit reached ∙ resets Dec 18, 5pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 17,
+        "minute": 0,
+        "weekday": null,
+        "month": 12,
+        "day": 18,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797593400000,
+      "until_iso": "2026-12-18T11:30:00.000Z"
+    },
+    {
+      "name": "weekly, date already passed this year -> next year",
+      "text": "Weekly limit reached ∙ resets Dec 1, 9am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": null,
+        "month": 12,
+        "day": 1,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1827631800000,
+      "until_iso": "2027-12-01T03:30:00.000Z"
+    },
+    {
+      "name": "weekly, today but time passed -> next year",
+      "text": "Weekly limit reached ∙ resets Dec 13, 3pm",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 15,
+        "minute": 0,
+        "weekday": null,
+        "month": 12,
+        "day": 13,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1828690200000,
+      "until_iso": "2027-12-13T09:30:00.000Z"
+    },
+    {
+      "name": "weekly, leap day skips to 2028",
+      "text": "Weekly limit reached ∙ resets Feb 29, 9am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": null,
+        "month": 2,
+        "day": 29,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1835407800000,
+      "until_iso": "2028-02-29T03:30:00.000Z"
+    },
+    {
+      "name": "weekly, invalid date parses but never occurs",
+      "text": "Weekly limit reached ∙ resets Feb 30, 9am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": null,
+        "month": 2,
+        "day": 30,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "weekly words, time only",
+      "text": "Weekly limit reached ∙ resets 9am",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797219000000,
+      "until_iso": "2026-12-14T03:30:00.000Z"
+    },
+    {
+      "name": "weekday with zone in parentheses (zone is ignored)",
+      "text": "Weekly limit reached ∙ resets Mon 9am (UTC)",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "weekly",
+        "hour": 9,
+        "minute": 0,
+        "weekday": 1,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": "UTC"
+      },
+      "until_ms": 1797219000000,
+      "until_iso": "2026-12-14T03:30:00.000Z"
+    },
+    {
+      "name": "legacy epoch form in the future",
+      "text": "Claude AI usage limit reached|1797163200",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "unknown",
+        "hour": null,
+        "minute": null,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": 1797163200000,
+        "zone": null
+      },
+      "until_ms": 1797163200000,
+      "until_iso": "2026-12-13T12:00:00.000Z"
+    },
+    {
+      "name": "legacy epoch form in the past parses, no until",
+      "text": "Claude AI usage limit reached|1797124200",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "unknown",
+        "hour": null,
+        "minute": null,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": 1797124200000,
+        "zone": null
+      },
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "multi-line, limit on the second line",
+      "text": "Error: request failed\nSession limit reached ∙ resets 7pm\nmore text",
+      "tz_offset_minutes": 330,
+      "parsed": {
+        "kind": "session",
+        "hour": 19,
+        "minute": 0,
+        "weekday": null,
+        "month": null,
+        "day": null,
+        "epoch_ms": null,
+        "zone": null
+      },
+      "until_ms": 1797168600000,
+      "until_iso": "2026-12-13T13:30:00.000Z"
+    },
+    {
+      "name": "hour out of range (13pm)",
+      "text": "Session limit reached ∙ resets 13pm",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "hour zero",
+      "text": "Session limit reached ∙ resets 0am",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "24-hour clock is not supported",
+      "text": "Session limit reached ∙ resets 15:00",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "minutes out of range",
+      "text": "Session limit reached ∙ resets 3:75pm",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "no limit wording",
+      "text": "Your session resets 3pm",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "no resets wording",
+      "text": "Usage limit reached. Try again later.",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    },
+    {
+      "name": "empty text",
+      "text": "",
+      "tz_offset_minutes": 330,
+      "parsed": null,
+      "until_ms": null,
+      "until_iso": null
+    }
+  ],
+  "rate": [
+    {
+      "name": "real event from fixtures/claude/ok.stream.jsonl",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "status": "allowed_warning",
+          "resetsAt": 1797454800,
+          "rateLimitType": "seven_day",
+          "utilization": 0.79,
+          "overageStatus": "rejected",
+          "overageDisabledReason": "org_level_disabled",
+          "isUsingOverage": false,
+          "surpassedThreshold": 0.75,
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 0.39,
+              "resetsAt": 1797124200,
+              "status": "allowed"
+            },
+            "seven_day": {
+              "utilization": 0.79,
+              "resetsAt": 1797454800,
+              "status": "allowed_warning",
+              "surpassedThreshold": 0.75
+            }
+          },
+          "overageEnabled": false
+        },
+        "uuid": "543d2b45-f54d-4434-9cd4-661dff021a9f",
+        "session_id": "3e0c6015-420e-4114-8588-cd92c9c08041",
+        "written_at": "2026-12-12T22:13:47.430Z"
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 0.39,
+          "resets_at": 1797124200000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.79,
+          "resets_at": 1797454800000,
+          "status": "allowed_warning"
+        },
+        "rate_status": "allowed_warning"
+      }
+    },
+    {
+      "name": "only five_hour window",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "status": "allowed",
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 0.1,
+              "resetsAt": 1797160000,
+              "status": "allowed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 0.1,
+          "resets_at": 1797160000000,
+          "status": "allowed"
+        },
+        "seven_day": null,
+        "rate_status": "allowed"
+      }
+    },
+    {
+      "name": "rejected five_hour",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "status": "rejected",
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 1,
+              "resetsAt": 1797170000,
+              "status": "rejected"
+            },
+            "seven_day": {
+              "utilization": 0.5,
+              "resetsAt": 1797454800,
+              "status": "allowed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 1,
+          "resets_at": 1797170000000,
+          "status": "rejected"
+        },
+        "seven_day": {
+          "utilization": 0.5,
+          "resets_at": 1797454800000,
+          "status": "allowed"
+        },
+        "rate_status": "rejected"
+      }
+    },
+    {
+      "name": "utilization above 1 is clamped, negative to 0",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 1.02,
+              "resetsAt": 1797160000,
+              "status": "allowed"
+            },
+            "seven_day": {
+              "utilization": -0.2,
+              "resetsAt": 1797454800,
+              "status": "allowed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 1,
+          "resets_at": 1797160000000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0,
+          "resets_at": 1797454800000,
+          "status": "allowed"
+        },
+        "rate_status": "allowed"
+      }
+    },
+    {
+      "name": "resetsAt already in milliseconds is kept",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 0.2,
+              "resetsAt": 1797160000000,
+              "status": "allowed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 0.2,
+          "resets_at": 1797160000000,
+          "status": "allowed"
+        },
+        "seven_day": null,
+        "rate_status": "allowed"
+      }
+    },
+    {
+      "name": "missing resetsAt gives resets_at null",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 0.2,
+              "status": "allowed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 0.2,
+          "resets_at": null,
+          "status": "allowed"
+        },
+        "seven_day": null,
+        "rate_status": "allowed"
+      }
+    },
+    {
+      "name": "unknown status string is ignored",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "status": "weird",
+          "unifiedWindows": {
+            "five_hour": {
+              "utilization": 0.2,
+              "resetsAt": 1797160000,
+              "status": "allowed"
+            }
+          }
+        }
+      },
+      "expected": {
+        "five_hour": {
+          "utilization": 0.2,
+          "resets_at": 1797160000000,
+          "status": "allowed"
+        },
+        "seven_day": null,
+        "rate_status": "allowed"
+      }
+    },
+    {
+      "name": "no unifiedWindows, top-level seven_day fallback",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "status": "allowed_warning",
+          "rateLimitType": "seven_day",
+          "utilization": 0.8,
+          "resetsAt": 1797454800
+        }
+      },
+      "expected": {
+        "five_hour": null,
+        "seven_day": {
+          "utilization": 0.8,
+          "resets_at": 1797454800000,
+          "status": "allowed_warning"
+        },
+        "rate_status": "allowed_warning"
+      }
+    },
+    {
+      "name": "no windows and no status gives null",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "overageStatus": "rejected"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "status only",
+      "input": {
+        "type": "rate_limit_event",
+        "rate_limit_info": {
+          "status": "allowed"
+        }
+      },
+      "expected": {
+        "five_hour": null,
+        "seven_day": null,
+        "rate_status": "allowed"
+      }
+    },
+    {
+      "name": "wrong type gives null",
+      "input": {
+        "type": "system",
+        "rate_limit_info": {
+          "status": "allowed"
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "missing rate_limit_info gives null",
+      "input": {
+        "type": "rate_limit_event"
+      },
+      "expected": null
+    },
+    {
+      "name": "non-object input gives null",
+      "input": "rate_limit_event",
+      "expected": null
+    }
+  ],
+  "window": [
+    {
+      "name": "empty list",
+      "now": 1797156000000,
+      "window_ms": 18000000,
+      "account_id": "a_aaaaaa",
+      "sessions": [],
+      "expected": 0
+    },
+    {
+      "name": "two inside, one outside the window",
+      "now": 1797156000000,
+      "window_ms": 18000000,
+      "account_id": "a_aaaaaa",
+      "sessions": [
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797152400000,
+          "exit_reason": "exited"
+        },
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797141600000,
+          "exit_reason": "exited"
+        },
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797134400000,
+          "exit_reason": "exited"
+        }
+      ],
+      "expected": 2
+    },
+    {
+      "name": "boundary: exactly window ago is not counted",
+      "now": 1797156000000,
+      "window_ms": 18000000,
+      "account_id": "a_aaaaaa",
+      "sessions": [
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797138000000,
+          "exit_reason": "exited"
+        },
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797138000001,
+          "exit_reason": "exited"
+        }
+      ],
+      "expected": 1
+    },
+    {
+      "name": "other account ignored",
+      "now": 1797156000000,
+      "window_ms": 18000000,
+      "account_id": "a_aaaaaa",
+      "sessions": [
+        {
+          "account_id": "a_bbbbbb",
+          "started_at": 1797152400000,
+          "exit_reason": "exited"
+        },
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797152400000,
+          "exit_reason": "exited"
+        }
+      ],
+      "expected": 1
+    },
+    {
+      "name": "spawn_failed ignored, other exit reasons counted",
+      "now": 1797156000000,
+      "window_ms": 18000000,
+      "account_id": "a_aaaaaa",
+      "sessions": [
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797152400000,
+          "exit_reason": "spawn_failed"
+        },
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797152400000,
+          "exit_reason": "timeout"
+        },
+        {
+          "account_id": "a_aaaaaa",
+          "started_at": 1797152400000,
+          "exit_reason": null
+        }
+      ],
+      "expected": 2
+    }
+  ],
+  "resolve": [
+    {
+      "name": "rate event rejected wins over message",
+      "input": {
+        "rate": {
+          "five_hour": {
+            "utilization": 1,
+            "resets_at": 1797163200000,
+            "status": "rejected"
+          },
+          "seven_day": null,
+          "rate_status": "rejected"
+        },
+        "parsed": {
+          "kind": "session",
+          "hour": 15,
+          "minute": 0,
+          "weekday": null,
+          "month": null,
+          "day": null,
+          "epoch_ms": null,
+          "zone": null
+        },
+        "tz": 330
+      },
+      "expected": {
+        "limit_until": 1797163200000,
+        "source": "rate_event"
+      }
+    },
+    {
+      "name": "two rejected windows: latest reset",
+      "input": {
+        "rate": {
+          "five_hour": {
+            "utilization": 1,
+            "resets_at": 1797163200000,
+            "status": "rejected"
+          },
+          "seven_day": {
+            "utilization": 1,
+            "resets_at": 1797372000000,
+            "status": "rejected"
+          },
+          "rate_status": "rejected"
+        },
+        "parsed": null,
+        "tz": 330
+      },
+      "expected": {
+        "limit_until": 1797372000000,
+        "source": "rate_event"
+      }
+    },
+    {
+      "name": "no rejected window: use message",
+      "input": {
+        "rate": {
+          "five_hour": {
+            "utilization": 0.5,
+            "resets_at": 1797163200000,
+            "status": "allowed"
+          },
+          "seven_day": null,
+          "rate_status": "allowed"
+        },
+        "parsed": {
+          "kind": "session",
+          "hour": 15,
+          "minute": 0,
+          "weekday": null,
+          "month": null,
+          "day": null,
+          "epoch_ms": null,
+          "zone": null
+        },
+        "tz": 330
+      },
+      "expected": {
+        "limit_until": 1797240600000,
+        "source": "message"
+      }
+    },
+    {
+      "name": "unparsable message and no rate event: fallback 30 minutes",
+      "input": {
+        "rate": null,
+        "parsed": null,
+        "tz": 330
+      },
+      "expected": {
+        "limit_until": 1797157800000,
+        "source": "fallback"
+      }
+    },
+    {
+      "name": "rejected window already in the past is ignored",
+      "input": {
+        "rate": {
+          "five_hour": {
+            "utilization": 1,
+            "resets_at": 1797152400000,
+            "status": "rejected"
+          },
+          "seven_day": null,
+          "rate_status": "rejected"
+        },
+        "parsed": null,
+        "tz": 330
+      },
+      "expected": {
+        "limit_until": 1797157800000,
+        "source": "fallback"
+      }
+    }
+  ]
+}

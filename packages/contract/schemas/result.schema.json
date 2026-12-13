@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResultFile",
+  "description": "Builder result file .orch/out/result.json (types.ts ResultFile). Looser than the prompt budgets on purpose: the orchestrator truncates overlong items, it never fails on length. needs_input must carry at least one open question.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "files_changed", "notes_for_memory", "open_questions", "assumptions"],
+  "properties": {
+    "status": { "enum": ["done", "blocked", "needs_input"] },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 20000 },
+    "files_changed": { "type": "array", "maxItems": 1000, "items": { "type": "string", "minLength": 1, "maxLength": 1000 } },
+    "notes_for_memory": { "type": "array", "maxItems": 100, "items": { "type": "string", "maxLength": 5000 } },
+    "open_questions": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 5000 } },
+    "assumptions": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 5000 } }
+  },
+  "anyOf": [
+    { "properties": { "status": { "enum": ["done", "blocked"] } } },
+    { "properties": { "status": { "const": "needs_input" }, "open_questions": { "minItems": 1 } } }
+  ]
+}

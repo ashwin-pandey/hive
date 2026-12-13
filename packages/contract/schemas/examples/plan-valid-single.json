@@ -1,0 +1,52 @@
+{
+  "tasks": [
+    {
+      "n": 1,
+      "title": "Add request id to log lines",
+      "phase": "Logging",
+      "description": "Extend src/lib/logger.ts so every log line includes a requestId field when one is passed. Add test/logger.test.ts covering the field being present and absent. Assumption: requestId is an optional string.",
+      "deps": [],
+      "owns_shared": [],
+      "contract": {
+        "scope": {
+          "allow": [
+            "src/lib/logger.ts",
+            "test/logger.test.ts"
+          ],
+          "deny": [
+            ".github/**",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "protected": [
+          "vitest.config.ts",
+          "tsconfig.json",
+          ".github/**",
+          "test/health.test.ts",
+          "test/items.test.ts"
+        ],
+        "creates": [
+          "test/logger.test.ts"
+        ],
+        "allow_empty": false,
+        "checks": [
+          {
+            "id": "unit",
+            "label": "Run test/logger.test.ts",
+            "argv": [
+              "pnpm",
+              "exec",
+              "vitest",
+              "run",
+              "test/logger.test.ts"
+            ],
+            "expect": {
+              "exit": 0
+            },
+            "timeout_s": 120
+          }
+        ]
+      }
+    }
+  ]
+}

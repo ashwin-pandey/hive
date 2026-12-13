@@ -1,0 +1,10 @@
+{
+  "scope": { "allow": ["src/api/**", "test/api/**"], "deny": ["src/api/generated/**"] },
+  "protected": ["package.json", "pnpm-lock.yaml", ".github/**", "vitest.config.ts"],
+  "creates": ["test/api/health.test.ts", "scripts/smoke.mjs"],
+  "allow_empty": false,
+  "checks": [
+    { "id": "unit", "label": "API unit tests", "argv": ["pnpm", "exec", "vitest", "run", "test/api/health.test.ts"], "expect": { "exit": 0 }, "timeout_s": 120 },
+    { "id": "typecheck", "label": "Typecheck", "argv": ["pnpm", "typecheck"], "expect": { "exit": 0 }, "timeout_s": 300 }
+  ]
+}
