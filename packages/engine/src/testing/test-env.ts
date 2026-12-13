@@ -1,7 +1,7 @@
 import type { Config, EngineDeps, Rng } from '@orch/core/ports';
 import { makeOrchPaths } from '@orch/core/make-orch-paths';
 import { createEngineState } from '../engine-state';
-import type { EngineCtx, EngineState } from '../engine-state';
+import type { EngineCtx, EngineState, ProcessOps } from '../engine-state';
 import { createFakeDb } from './fake-db';
 import type { FakeDb } from './fake-db';
 import { createFakeClock } from './fake-clock';
@@ -133,7 +133,8 @@ export function createTestEnv(opts?: { alivePids?: number[] }): TestEnv {
   const state = createEngineState(proc);
   const config = defaultConfig();
 
-  const deps: EngineDeps = {
+  // createEngine reads the optional `proc` from deps (EngineDeps & { proc?: ProcessOps }) so tests can inject a fake ProcessOps.
+  const deps: EngineDeps & { proc: ProcessOps } = {
     db,
     clock,
     rng,
@@ -152,6 +153,7 @@ export function createTestEnv(opts?: { alivePids?: number[] }): TestEnv {
     memory,
     usage,
     prompts,
+    proc,
   };
 
   const kicks = { count: 0 };
