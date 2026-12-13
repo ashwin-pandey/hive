@@ -53,7 +53,7 @@ describe('useSnapshotLoad', () => {
   });
   it('reports error when the request fails, and reload retries', async () => {
     let calls = 0;
-    renderScreen(<Probe />, { fixture: 'running', extra: { 'GET /v1/runs/r-4kx9m2': () => { calls += 1; return calls === 1 ? problem(500, 'internal', 'x') : { status: 200, body: { id: 'r-4kx9m2', goal: 'again', state: 'running', task_counts: {}, } } }; } });
+    renderScreen(<Probe />, { fixture: 'running', extra: { 'GET /v1/runs/r-4kx9m2': () => { calls += 1; return calls === 1 ? problem(500, 'internal', 'x') : { status: 200, body: { id: 'r-4kx9m2', goal: 'again', state: 'running', task_counts: {}, } } } } });
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('error'));
     act(() => screen.getByTestId('reload').click());
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ready'));
