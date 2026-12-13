@@ -1,0 +1,21 @@
+{
+  "name": "@orch/contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.json": "./*.json",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --no-error-on-unmatched-pattern"
+  },
+  "dependencies": {
+    "zod": "*"
+  },
+  "devDependencies": {
+    "openapi-typescript": "*"
+  }
+}
