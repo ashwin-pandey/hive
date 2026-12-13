@@ -1,0 +1,7 @@
+export const EVENT_BATCH_MS = 250;
+export const FAILURE_TAIL_CHARS = 4000;
+export const PR_RETRY_DELAYS_MS = [30000, 120000, 600000, 600000, 600000];
+export const MERGE_ERROR_RETRY_MS = 10000;
+export const SHUTDOWN_WAIT_MS = 20000;
+export const REAP_WAIT_MS = 10000;
+export const CHECKS_COMMIT_RETRIES = 3;
