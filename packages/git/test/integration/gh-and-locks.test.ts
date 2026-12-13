@@ -56,19 +56,22 @@ describe('findPr (item 36)', () => {
 });
 
 describe('lock handling (item 38)', () => {
-  const lock = (): string => join(h.mirror, 'index.lock');
+  // A no-op fetch never takes a lock, so origin is advanced first; the fetch then updates refs/remotes/origin/main.
+  const lock = (): string => join(h.mirror, 'refs/remotes/origin/main.lock');
+  const placeLock = (): void => { mkdirSync(join(h.mirror, 'refs/remotes/origin'), { recursive: true }); writeFileSync(lock(), ''); };
   const ageSeconds = (s: number): void => { const t = Date.now() / 1000 - s; utimesSync(lock(), t, t); };
 
-  it('a stale index.lock (older than 60 s) is removed and the command succeeds', async () => {
-    writeFileSync(lock(), '');
+  it('a stale ref lock (older than 60 s) is removed and the command succeeds', async () => {
+    await h.origin.advance('lock-1.txt', 'one\n', 'advance origin');
+    placeLock();
     ageSeconds(120);
     await h.ops.fetchBase('o/n', 'main');
     expect(existsSync(lock())).toBe(false);
   });
 
   it('a fresh lock makes the command retry with delays [2000, 8000, 30000] and finally lock_busy, retryable', async () => {
-    mkdirSync(join(h.mirror, 'refs/remotes/origin'), { recursive: true });
-    writeFileSync(join(h.mirror, 'refs/remotes/origin/main.lock'), '');
+    await h.origin.advance('lock-2.txt', 'two\n', 'advance origin');
+    placeLock();
     h.sleeps.length = 0;
     await expect(h.ops.fetchBase('o/n', 'main')).rejects.toMatchObject({ kind: 'lock_busy', retryable: true });
     expect(h.sleeps).toEqual([2000, 8000, 30000]);
