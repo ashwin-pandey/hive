@@ -10,9 +10,39 @@ import { worktreePruneArgv } from '../argv/worktree-prune-argv';
 import { GitError } from '../git-error';
 import { validateTaskFromRef } from '../validate/validate-task-from-ref';
 import type { GitContext } from './git-context';
-import { probeWorktree } from './probe-worktree';
 import { runGit } from './run-git';
 import { verifyRef } from './verify-ref';
+
+const GIT = ['git', '-c', 'core.hooksPath=/dev/null', '-c', 'gc.auto=0'];
+
+/**
+ * Probe a directory: `undefined` when it is not a worktree of mirror `M`,
+ * otherwise its checked-out branch (`null` when detached). Both paths are
+ * resolved by git itself so symlinked temp dirs (/var vs /private/var) agree.
+ */
+export async function probeWorktreeBranch(
+  ctx: GitContext,
+  M: string,
+  dir: string,
+): Promise<string | null | undefined> {
+  try {
+    const mine = await runGit(ctx, [...GIT, '-C', dir, 'rev-parse', '--path-format=absolute', '--git-common-dir']);
+    const theirs = await runGit(ctx, [...GIT, '-C', M, 'rev-parse', '--absolute-git-dir']);
+    const a = mine.stdout.trim().replace(/\/+$/, '');
+    const b = theirs.stdout.trim().replace(/\/+$/, '');
+    if (a !== b) return undefined;
+  } catch (e) {
+    if (e instanceof GitError && e.kind !== 'spawn_failed') return undefined;
+    throw e;
+  }
+  try {
+    const res = await runGit(ctx, symbolicRefArgv(dir));
+    return res.stdout.trim();
+  } catch (e) {
+    if (e instanceof GitError) return null;
+    throw e;
+  }
+}
 
 export async function addWorktree(
   ctx: GitContext,
@@ -36,10 +66,10 @@ export async function addWorktree(
     await runGit(ctx, worktreePruneArgv(M));
 
     if (await ctx.deps.fs.exists(TW)) {
-      const p = await probeWorktree(ctx, M, TW, true);
-      if (p.valid) {
-        if (p.branch === branch) return { path: TW };
-        throw new GitError('worktree_branch_mismatch', `worktree ${TW} is on ${String(p.branch)}, expected ${branch}`);
+      const cur = await probeWorktreeBranch(ctx, M, TW);
+      if (cur !== undefined) {
+        if (cur === branch) return { path: TW };
+        throw new GitError('worktree_branch_mismatch', `worktree ${TW} is on ${String(cur)}, expected ${branch}`);
       }
       await ctx.deps.fs.rm(TW, { recursive: true, force: true });
       await runGit(ctx, worktreePruneArgv(M));
