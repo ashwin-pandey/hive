@@ -2,7 +2,8 @@ node_modules/
 dist/
 coverage/
 .orch/
+*.log
+*.tsbuildinfo
+.DS_Store
 .env
 .env.*
-*.log
-.DS_Store
