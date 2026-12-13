@@ -5,11 +5,15 @@ import { branchExistsArgv } from '../../src/argv/branch-exists-argv';
 import { revParseVerifyArgv } from '../../src/argv/rev-parse-verify-argv';
 import { taskWorktreeNewArgv } from '../../src/argv/task-worktree-new-argv';
 import { taskWorktreeExistingArgv } from '../../src/argv/task-worktree-existing-argv';
-import { gitCommonDirArgv } from '../../src/argv/git-common-dir-argv';
 import { symbolicRefArgv } from '../../src/argv/symbolic-ref-argv';
 import { makeHarness, M, SHA_A, TASK, TB, TW } from '../helpers/harness';
 
-const COMMON = 'rev-parse --git-common-dir';
+const COMMON = 'rev-parse --path-format=absolute --git-common-dir';
+const ABSDIR = 'rev-parse --absolute-git-dir';
+const GIT = ['git', '-c', 'core.hooksPath=/dev/null', '-c', 'gc.auto=0'];
+// The two probe reads are not in the spec argv catalog (D5 lists only --git-common-dir).
+const commonDirProbe = (dir: string): string[] => [...GIT, '-C', dir, 'rev-parse', '--path-format=absolute', '--git-common-dir'];
+const absDirProbe = (mirror: string): string[] => [...GIT, '-C', mirror, 'rev-parse', '--absolute-git-dir'];
 const SYMREF = 'symbolic-ref --short HEAD';
 const EXISTS = 'show-ref --verify --quiet';
 const verify = { when: 'rev-parse --verify', reply: { stdout: SHA_A + '\n' } };
@@ -28,23 +32,25 @@ describe('addWorktree', () => {
     expect(h.argvs()).toEqual([worktreePruneArgv(M), branchExistsArgv(M, TB), taskWorktreeExistingArgv(M, TW, TB), symbolicRefArgv(TW)]);
   });
   it('an existing valid worktree on the right branch is returned as is', async () => {
-    const h = makeHarness({ files: { [TW]: {} }, routes: [{ when: COMMON, reply: { stdout: M } }, symTB] });
+    // Note: the extra probe reads (common-dir, then mirror absolute-git-dir) are not in the spec catalog.
+    const h = makeHarness({ files: { [TW]: {} }, routes: [{ when: COMMON, reply: { stdout: M } }, { when: ABSDIR, reply: { stdout: M } }, symTB] });
     expect(await addWorktree(h.ctx, TASK, TB, SHA_A)).toEqual({ path: TW });
-    expect(h.argvs()).toEqual([worktreePruneArgv(M), gitCommonDirArgv(TW), symbolicRefArgv(TW)]);
+    expect(h.argvs()).toEqual([worktreePruneArgv(M), commonDirProbe(TW), absDirProbe(M), symbolicRefArgv(TW)]);
     expect(h.faults).toEqual([]);
   });
   it('an existing valid worktree on another branch throws worktree_branch_mismatch', async () => {
-    const h = makeHarness({ files: { [TW]: {} }, routes: [{ when: COMMON, reply: { stdout: M } }, { when: SYMREF, reply: { stdout: 'orch/r-4kx9m2/t1' } }] });
+    const h = makeHarness({ files: { [TW]: {} }, routes: [{ when: COMMON, reply: { stdout: M } }, { when: ABSDIR, reply: { stdout: M } }, { when: SYMREF, reply: { stdout: 'orch/r-4kx9m2/t1' } }] });
     const e = await addWorktree(h.ctx, TASK, TB, SHA_A).catch((x) => x);
     expect(e.kind).toBe('worktree_branch_mismatch');
     expect(h.fs.removed).toEqual([]);
   });
   it('an existing directory that is not a worktree is removed, pruned and recreated', async () => {
+    // Note: the probe uses --path-format=absolute --git-common-dir, which is not in the spec catalog.
     const h = makeHarness({ files: { [TW]: {} }, routes: [
       { when: COMMON, reply: { exitCode: 128, stderr: 'fatal: not a git repository' } }, { when: EXISTS, reply: { exitCode: 1 } }, verify, symTB] });
     await addWorktree(h.ctx, TASK, TB, SHA_A);
     expect(h.fs.removed).toEqual([TW]);
-    expect(h.argvs()).toEqual([worktreePruneArgv(M), gitCommonDirArgv(TW), worktreePruneArgv(M), branchExistsArgv(M, TB),
+    expect(h.argvs()).toEqual([worktreePruneArgv(M), commonDirProbe(TW), worktreePruneArgv(M), branchExistsArgv(M, TB),
       revParseVerifyArgv(M, SHA_A), taskWorktreeNewArgv(M, TW, TB, SHA_A), symbolicRefArgv(TW)]);
   });
   it('a fromRef that does not resolve throws ref_missing and adds nothing', async () => {
