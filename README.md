@@ -82,18 +82,64 @@ contract <- core <- store, git, exit, policy, memory, usage, adapters <- engine 
 
 ## Getting started
 
-Hive has no installable release yet. To work on it:
+Hive has no installable release yet. To work on it or try it locally:
 
 ```sh
 git clone git@github.com:ashwin-pandey/hive.git
 cd hive
 pnpm install
-pnpm test
-pnpm typecheck
-pnpm lint
 ```
 
-Run instructions will be added when the first version is complete.
+Run the checks:
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+```
+
+`pnpm test` runs every package. The API's console tests need the web console built first (see below). Two timing-sensitive tests can fail under heavy load and pass when run alone.
+
+## Running locally
+
+1. **Build the web console** (once, and again after changing `apps/web`):
+
+   ```sh
+   pnpm --filter @orch/web exec vite build
+   ```
+
+   The API serves `apps/web/dist` when it exists, and runs without the console otherwise.
+
+2. **Start the service:**
+
+   ```sh
+   ORCH_CLAUDE_BIN="$(which claude)" pnpm --filter @orch/api start
+   ```
+
+3. **Open the launch URL** that the service prints:
+
+   ```
+   Orchestrator ready: http://127.0.0.1:8787/?t=<token>
+   ```
+
+   The URL sets a cookie and redirects to the console. The token is random and changes every time the service starts, so use the URL from the current run. Stop the service with Ctrl-C.
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `ORCH_PORT` | `8787` | An integer from 0 to 65535. Use `0` for any free port. |
+| `ORCH_CLAUDE_BIN` | `/usr/local/bin/claude` | Path to the `claude` CLI. Set it if `claude` lives elsewhere. |
+| `HOME` | your home directory | Hive keeps its database, logs and run files in `~/.orch`. Point `HOME` at another directory to keep trial runs separate. |
+
+The service listens on `127.0.0.1` only.
+
+### First run
+
+1. Open the launch URL.
+2. In the accounts and profiles screen, add an account (provider `claude_code`) and a profile.
+3. Create a run: choose the repository, the goal and the repository's test command.
+4. Review the plan the planner proposes, then approve it.
+
+Hive has been tested with scripted fake agents and with real git. It has not yet been run end to end with live Claude Code sessions, so try it first on a small throwaway repository.
 
 ## Security model
 
