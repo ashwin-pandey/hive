@@ -1,0 +1,114 @@
+import { useState } from 'react';
+import type { ReactElement } from 'react';
+import type { Run, RunState } from '../api/types';
+import { useApi } from '../api/use-api';
+import { StartRunForm } from '../components/start-run-form';
+import { RunsFilter } from '../components/runs-filter';
+import { RunsTable } from '../components/runs-table';
+import { LoadingBlock } from '../components/loading-block';
+import { ErrorBlock } from '../components/error-block';
+import { EmptyBlock } from '../components/empty-block';
+import { useSnapshotLoad } from '../state/use-snapshot-load';
+import { loadSnapshot } from '../state/load-snapshot';
+import { useStore } from '../state/use-store';
+import { useNow } from '../state/use-now';
+import { navigate } from '../router';
+
+const PAGE_SIZE = 50;
+
+function byId<T extends { id: string }>(items: T[]): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const item of items) out[item.id] = item;
+  return out;
+}
+
+export function RunsListScreen(props: { stateFilter: RunState | null }): ReactElement {
+  const { stateFilter } = props;
+  const api = useApi();
+  const { state, dispatch } = useStore();
+  const nowMs = useNow();
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const { status, error, reload } = useSnapshotLoad(
+    async (client) => {
+      const [runs, accounts, github] = await Promise.all([
+        client.listRuns({ limit: PAGE_SIZE, offset: 0, ...(stateFilter ? { state: stateFilter } : {}) }),
+        client.listAccounts({ limit: 200 }),
+        client.getGithubStatus(),
+      ]);
+      return {
+        runs: byId(runs.items),
+        runOrder: runs.items.map((r) => r.id),
+        runsTotal: runs.total,
+        accounts: byId(accounts.items),
+        github,
+      };
+    },
+    [stateFilter],
+  );
+
+  const shown: Run[] = [];
+  for (const id of state.runOrder) {
+    const run = state.runs[id];
+    if (run === undefined) continue;
+    if (stateFilter !== null && run.state !== stateFilter) continue;
+    shown.push(run);
+  }
+
+  function onLoadMore(): void {
+    setLoadingMore(true);
+    const current = state;
+    loadSnapshot({ getState: () => current, dispatch }, async () => {
+      const page = await api.listRuns({
+        limit: PAGE_SIZE,
+        offset: current.runOrder.length,
+        ...(stateFilter ? { state: stateFilter } : {}),
+      });
+      const known = new Set(current.runOrder);
+      const fresh = page.items.filter((r) => !known.has(r.id));
+      return {
+        runs: { ...current.runs, ...byId(page.items) },
+        runOrder: [...current.runOrder, ...fresh.map((r) => r.id)],
+        runsTotal: page.total,
+      };
+    })
+      .catch(() => undefined)
+      .finally(() => setLoadingMore(false));
+  }
+
+  return (
+    <div data-testid="screen-runs" className="stack">
+      <h1>Runs</h1>
+      <StartRunForm
+        accounts={Object.values(state.accounts)}
+        profiles={Object.values(state.profiles)}
+        github={state.github}
+        onCreated={() => undefined}
+      />
+      <RunsFilter
+        value={stateFilter}
+        onChange={(value) => navigate(value === null ? '/runs' : '/runs?state=' + value)}
+      />
+      {status === 'loading' ? (
+        <LoadingBlock testid="runs-loading" />
+      ) : status === 'error' ? (
+        <ErrorBlock testid="runs-error" problem={error as Error} onRetry={reload} />
+      ) : shown.length === 0 ? (
+        <EmptyBlock testid="runs-empty" text="No runs yet. Start one above." />
+      ) : (
+        <RunsTable runs={shown} onOpen={() => undefined} nowMs={nowMs} />
+      )}
+      {status === 'ready' && state.runsTotal > state.runOrder.length ? (
+        <button
+          type="button"
+          className="btn btn-secondary"
+          data-testid="runs-load-more"
+          disabled={loadingMore}
+          onClick={onLoadMore}
+        >
+          Load more
+        </button>
+      ) : null}
+    </div>
+  );
+}
