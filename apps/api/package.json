@@ -1,0 +1,25 @@
+{
+  "name": "@orch/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --no-error-on-unmatched-pattern"
+  },
+  "dependencies": {
+    "@fastify/cookie": "*",
+    "@fastify/static": "*",
+    "@orch/contract": "workspace:*",
+    "@orch/core": "workspace:*",
+    "@orch/engine": "workspace:*",
+    "@orch/store": "workspace:*",
+    "fastify": "*",
+    "zod": "*"
+  },
+  "devDependencies": {
+    "tsx": "*"
+  }
+}
