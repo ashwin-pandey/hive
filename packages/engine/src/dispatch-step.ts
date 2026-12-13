@@ -22,6 +22,8 @@ export async function dispatchStep(ctx: EngineCtx, r: ReadyOutput, slots: number
     if (task.state !== (role === 'builder' ? 'ready' : 'qa')) continue;
     if (ctx.state.cancelling.has(task.run_id)) continue;
     if (role === 'qa' && Array.from(ctx.state.live.values()).some((l) => l.taskId === task.id)) continue;
+    // A QA session that just ended is still being processed; do not start another.
+    if (role === 'qa' && ctx.state.ending.has(task.id)) continue;
     const run = read.getRun(task.run_id);
     if (!run || run.state !== 'running') continue;
 

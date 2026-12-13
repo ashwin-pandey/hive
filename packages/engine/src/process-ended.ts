@@ -11,7 +11,17 @@ import { validateVerdictFile } from './validate-verdict-file';
 import { processPlannerEnded } from './process-planner-ended';
 
 /** Applies the one task event an ended session causes. Idempotent. */
-export async function processEnded(ctx: EngineCtx, sessionId: SessionId): Promise<void> {
+export function processEnded(ctx: EngineCtx, sessionId: SessionId): Promise<void> {
+  const inflight = ctx.state.processing.get(sessionId);
+  if (inflight !== undefined) return inflight;
+  const p = processEndedOnce(ctx, sessionId).finally(() => {
+    ctx.state.processing.delete(sessionId);
+  });
+  ctx.state.processing.set(sessionId, p);
+  return p;
+}
+
+async function processEndedOnce(ctx: EngineCtx, sessionId: SessionId): Promise<void> {
   const { db, fs, paths, clock, config, exit, log } = ctx.deps;
   const later = applyLater(ctx);
   const settle = async (): Promise<void> => {

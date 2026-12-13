@@ -36,6 +36,8 @@ export async function endSession(
   if (ctx.state.shuttingDown && finish.cancel_reason === 'shutdown') return;
   const { clock, config, log } = ctx.deps;
   const sessionId = h.session.id;
+  const taskId = h.session.task_id;
+  if (taskId !== null) ctx.state.ending.add(taskId);
   try {
     const classification = classifyOutcome({
       role: h.session.role,
@@ -75,5 +77,7 @@ export async function endSession(
     ctx.kick();
   } catch (e) {
     log.error('job.error', { job: `end-session:${sessionId}`, error: errText(e) });
+  } finally {
+    if (taskId !== null) ctx.state.ending.delete(taskId);
   }
 }

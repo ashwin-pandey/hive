@@ -41,6 +41,8 @@ export interface EngineState {
   commitRetries: Map<TaskId, number>;
   prRetries: Map<RunId, { n: number; next_mono: number }>;
   mergeHold: Map<RunId, number>;
+  ending: Set<TaskId>;
+  processing: Map<SessionId, Promise<void>>;
   tickRunning: boolean;
   tickScheduled: boolean;
   proc: ProcessOps;
@@ -69,6 +71,8 @@ export function createEngineState(proc?: ProcessOps): EngineState {
     commitRetries: new Map(),
     prRetries: new Map(),
     mergeHold: new Map(),
+    ending: new Set(),
+    processing: new Map(),
     tickRunning: false,
     tickScheduled: false,
     proc: proc ?? defaultProc,

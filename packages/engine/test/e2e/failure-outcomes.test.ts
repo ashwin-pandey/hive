@@ -30,7 +30,7 @@ describe('engine-spec 19 scenario 13: repeated crashes', () => {
     await w.start();
     await w.until(() => needsYou(w!));
     const t = w.task(1);
-    expect(t).toMatchObject({ needs_reason: 'infra_exhausted', infra_attempt: 2, attempt: 0 });
+    expect(t).toMatchObject({ needs_reason: 'infra_exhausted', infra_attempt: 3, attempt: 0 });
     expect(t.last_failure).toMatch(/^Infrastructure failed 3 times/);
   }, T);
 });
