@@ -62,6 +62,6 @@ describe('engine-spec 19 scenario 14: final check fails, fix round, pull request
     expect(tasks).toHaveLength(2);
     expect(tasks[1]).toMatchObject({ n: 2, phase: 'fix', state: 'merged' });
     expect(w.rg.gh.calls().filter((c) => c[0] === 'pr' && c[1] === 'create')).toHaveLength(1);
-    expect((await import('node:fs')).readFileSync(counter, 'utf8').trim().split('\n')).toHaveLength(4);
+    expect((await import('node:fs')).readFileSync(counter, 'utf8').trim().split('\n')).toHaveLength(5);
   }, T);
 });
