@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { ApiDeps } from '../api-deps';
+import { ApiError } from '../errors/api-error';
 import { createErrorHandler } from '../errors/error-handler';
 import { registerNotFound } from '../errors/register-not-found';
 // The built-in 'http' pattern in eslint.config.js also matches the local ../http directory (false positive).
@@ -36,6 +37,20 @@ export async function createApp(deps: ApiDeps): Promise<FastifyInstance> {
   const app = Fastify({ genReqId: () => randomUUID(), bodyLimit: 1048576 });
 
   // Hook order matters: headers, errors, not-found, JSON parsing, then the auth guard.
+  // Drain an oversized body before answering 413, so the client does not see a reset while still writing.
+  app.addHook('preParsing', async (request, _reply, payload) => {
+    const length = Number(request.headers['content-length'] ?? 0);
+    if (length > 1048576) {
+      await new Promise<void>((resolve) => {
+        payload.on('data', () => undefined);
+        payload.on('end', resolve);
+        payload.on('error', () => resolve());
+        payload.on('close', resolve);
+      });
+      throw new ApiError('payload_too_large', 'The request body is larger than 1 MiB.');
+    }
+    return payload;
+  });
   registerCommonHeaders(app);
   app.setErrorHandler(createErrorHandler(deps.log));
   registerNotFound(app);
