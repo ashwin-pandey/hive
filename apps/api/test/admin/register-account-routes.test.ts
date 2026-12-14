@@ -25,6 +25,27 @@ describe('GET /v1/accounts', () => {
   });
 });
 
+describe('custom command validation', () => {
+  const withResolver = async (resolve: (n: string) => Promise<{ ok: true } | { ok: false; error: string }>) => {
+    const deps = makeDeps({ db: createFakeDb(), resolveCommand: resolve } as never);
+    return makeRouteApp(deps, registerAccountRoutes);
+  };
+  it('rejects a command that is neither an executable nor an alias, with the reason on the command field', async () => {
+    const app = await withResolver(async () => ({ ok: false, error: 'nope is not an executable on PATH and not an alias' }));
+    const res = await create(app, { provider: 'claude_code', label: 'x', command: 'nope' });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().fields[0]).toEqual({ field: 'command', message: 'nope is not an executable on PATH and not an alias' });
+  });
+  it('accepts a resolvable command, and never checks the fake provider or an empty command', async () => {
+    const seen: string[] = [];
+    const app = await withResolver(async (n) => { seen.push(n); return { ok: true }; });
+    expect((await create(app, { provider: 'claude_code', label: 'a', command: 'claude-work' })).statusCode).toBe(201);
+    expect((await create(app, { provider: 'fake', label: 'b', command: 'whatever' })).statusCode).toBe(201);
+    expect((await create(app, { provider: 'claude_code', label: 'c' })).statusCode).toBe(201);
+    expect(seen).toEqual(['claude-work']);
+  });
+});
+
 describe('POST /v1/accounts', () => {
   it('creates a connected account, makes its config dir, writes account.changed, answers 201 with Location', async () => {
     const { deps, app } = await setup();

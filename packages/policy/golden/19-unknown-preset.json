@@ -1,9 +1,9 @@
 {
   "name": "19-unknown-preset",
-  "note": "only the strict preset exists: PolicyError unknown_preset",
+  "note": "only the strict and standard presets exist: PolicyError unknown_preset",
   "adversarial": true,
   "input": {
-    "preset": "standard",
+    "preset": "open",
     "role": "builder",
     "runId": "r-4kx9m2",
     "taskId": "r-4kx9m2.t3",

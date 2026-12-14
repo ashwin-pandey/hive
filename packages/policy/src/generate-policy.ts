@@ -10,7 +10,7 @@ export function createPolicyOps(deps: { home: string }): PolicyOps {
   return {
     generatePolicy(contract, preset, runId, taskId, role): Policy {
       const stem = validatePolicyInputs(contract, preset, runId, taskId, role);
-      const allow = buildAllowList(contract, role, runId);
+      const allow = buildAllowList(contract, role, runId, preset);
       const deny = [...new Set(buildDenyList(contract, role))];
 
       if ((role === 'builder' || role === 'qa') && contract !== null) {

@@ -36,6 +36,12 @@ describe('createRunFlow: success', () => {
     expect(s.idempotency).toEqual([{ key: KEY, request_hash: 'h1', run_id: 'r-012345', response_status: 201, response_body: r.bodyText, created_at: NOW }]);
     expect(deps.engine.calls.map((c: any) => c.method)).toEqual(['githubStatus', 'kick']);
   });
+  it('uses the preset from the body, and strict when none is given', async () => {
+    const std = await createRunFlow(makeDeps({ db: seed() }), input({ body: { repo: 'acme/web', goal: 'g', preset: 'standard' } }));
+    expect(JSON.parse(std.bodyText).preset).toBe('standard');
+    const def = await createRunFlow(makeDeps({ db: seed() }), input());
+    expect(JSON.parse(def.bodyText).preset).toBe('strict');
+  });
   it('uses base_branch and ticket from the body', async () => {
     const deps = makeDeps({ db: seed() });
     const r = await createRunFlow(deps, input({ body: { repo: 'solarsquare/itt-api', goal: 'g', base_branch: 'develop', ticket: 'ITT-1' } }));

@@ -12,7 +12,7 @@ import { parsePage } from '../util/parse-page';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { parseWith } from '../util/parse-with';
 import { toApiAccount } from '../views/admin-views';
-import { commandSchema } from './command-schema';
+import { checkCommand, commandSchema } from './command-schema';
 
 const createAccountSchema = z.strictObject({
   provider: z.enum(Provider),
@@ -21,7 +21,7 @@ const createAccountSchema = z.strictObject({
   command: commandSchema.nullable().optional(),
 });
 
-export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock' | 'rng' | 'fs' | 'paths' | 'config'>): void {
+export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock' | 'rng' | 'fs' | 'paths' | 'config' | 'resolveCommand'>): void {
   app.get('/v1/accounts', async (request) => {
     const page = deps.db.read.pageAccounts(parsePage(request.query as Record<string, unknown>));
     return { items: page.items.map(toApiAccount), total: page.total, limit: page.limit, offset: page.offset };
@@ -32,6 +32,7 @@ export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 
     if (deps.db.read.listAccounts().some((a) => a.label === body.label)) {
       throw new ApiError('conflict_state', `An account labelled "${body.label}" already exists.`);
     }
+    await checkCommand(deps, body.provider, body.command);
     const id = makeId('a_', 6, deps.rng, (c) => deps.db.read.getAccount(c as AccountId) !== null) as AccountId;
     // The folder name says which CLI's login lives in it. Claude and the fake provider keep the original `claude`.
     const folder = body.provider === 'antigravity' || body.provider === 'codex' ? body.provider : null;

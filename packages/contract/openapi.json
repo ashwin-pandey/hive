@@ -4285,7 +4285,8 @@
       "Preset": {
         "type": "string",
         "enum": [
-          "strict"
+          "strict",
+          "standard"
         ]
       },
       "Provider": {
@@ -5014,6 +5015,9 @@
                 "type": "null"
               }
             ]
+          },
+          "preset": {
+            "$ref": "#/components/schemas/Preset"
           }
         },
         "required": [

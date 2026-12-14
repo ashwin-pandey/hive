@@ -9,6 +9,7 @@ import { createEngine } from '@orch/engine/create-engine';
 import { composeEngineDeps } from '@orch/engine/node-ports/compose-engine-deps';
 import { loadPromptData } from '@orch/engine/node-ports/load-prompt-data';
 import { createPlannerPromptStore } from '@orch/engine/planner-prompt-store';
+import { resolveCommand } from '@orch/engine/resolve-command';
 import type { NodeTimers } from '@orch/engine/node-ports/create-node-timers';
 import type { ApiDeps } from '../api-deps';
 import { createApp } from '../app/create-app';
@@ -45,6 +46,7 @@ export async function createServices(a: ServicesArgs): Promise<Services> {
     let port = config.server.port;
     const deps: ApiDeps = {
       db, engine, clock, rng, fs, log, timers, intervals: timers, config, paths, plannerPrompt,
+      resolveCommand: async (name) => { const r = await resolveCommand(exec, a.processEnv, name); return r.ok ? { ok: true } : r; },
       graph: { detectCycles, unknownDeps, overlapCheck }, broadcaster, token, tokenRequired: a.tokenRequired !== false,
       getPort: () => port, webRoot: a.webRoot, version: a.version, schemaVersion: 1, startedMono: clock.mono(),
     };

@@ -83,7 +83,8 @@
     "opus"
   ],
   "presets": [
-    "strict"
+    "strict",
+    "standard"
   ],
   "providers": [
     "claude_code",

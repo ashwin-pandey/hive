@@ -15,7 +15,7 @@ export const antigravityDialect: RunDialect = {
   createNormalizer: (req) => createAntigravityNormalizer(req),
   async afterRun(req, cfg) {
     if (req.rawLogPath === '') return []; // probes skip the quota lookup
-    const usage = await runAgyUsage(bin(cfg, req), buildEnv({ ...req, env: {} }, cfg), cfg.scratchDir);
+    const usage = await runAgyUsage(bin(cfg, req), buildEnv({ ...req, env: {} }, cfg), cfg.scratchDir, 15000, { args: req.commandArgs ?? [], env: req.commandEnv ?? {} });
     if (!usage.ok) return [];
     const ev = parseAgyUsage(usage.text, req.model);
     return ev === null ? [] : [ev];

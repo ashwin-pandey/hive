@@ -1,18 +1,10 @@
 import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
-import { ApiError, errorMessage } from '../api/api-error';
+import { errorDetail } from '../api/api-error';
 import { useApi } from '../api/use-api';
 import type { PlannerPrompt } from '../api/types';
 import { ErrorBlock } from '../components/error-block';
 import { LoadingBlock } from '../components/loading-block';
-
-function saveError(e: unknown): string {
-  if (e instanceof ApiError) {
-    const field = e.problem.fields?.[0]?.message;
-    if (field !== undefined) return field;
-  }
-  return errorMessage(e);
-}
 
 /** Settings: the planner prompt, editable. A saved edit applies from the next planner session. */
 export function SettingsScreen(): ReactElement {
@@ -68,7 +60,7 @@ export function SettingsScreen(): ReactElement {
       setError(null);
       setSaved(true);
     } catch (e) {
-      setError(saveError(e));
+      setError(errorDetail(e));
       setSaved(false);
     } finally {
       setBusy(false);

@@ -10,10 +10,10 @@ export async function probeClaude(
   cfg: ClaudeAdapterConfig,
   runSession: RunSession,
   req: ProbeRequest,
-  versionCheck: (cfg: ClaudeAdapterConfig, accountConfigDir: string) => Promise<VersionResult> = runVersionCommand,
+  versionCheck: (cfg: ClaudeAdapterConfig, accountConfigDir: string, timeoutMs?: number, command?: { bin?: string | null; args?: string[]; env?: Record<string, string> }) => Promise<VersionResult> = runVersionCommand,
 ): Promise<ProbeResult> {
   try {
-    const version = await versionCheck(cfg, req.accountConfigDir);
+    const version = await versionCheck(cfg, req.accountConfigDir, undefined, { bin: req.command ?? null, args: req.commandArgs ?? [], env: req.commandEnv ?? {} });
     if (!version.ok) return version;
 
     const request: RunRequest = {
@@ -31,6 +31,9 @@ export async function probeClaude(
       accountConfigDir: req.accountConfigDir,
       env: {},
       rawLogPath: '',
+      ...(req.command !== undefined && req.command !== null ? { claudeCommand: req.command } : {}),
+      ...(req.commandArgs !== undefined ? { commandArgs: req.commandArgs } : {}),
+      ...(req.commandEnv !== undefined ? { commandEnv: req.commandEnv } : {}),
     };
 
     let spawnError: { code: string | null; message: string } | null = null;

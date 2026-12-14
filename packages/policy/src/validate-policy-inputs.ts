@@ -15,7 +15,7 @@ export function validatePolicyInputs(
   taskId: string | null,
   role: string,
 ): string {
-  if (preset !== 'strict') {
+  if (preset !== 'strict' && preset !== 'standard') {
     throw new PolicyError('unknown_preset', String(preset));
   }
   if (!ROLES.includes(role)) {

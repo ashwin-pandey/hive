@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import type { Account, AccountState, Profile } from '../api/types';
-import { errorMessage, isApiError } from '../api/api-error';
+import { errorDetail, errorMessage, isApiError } from '../api/api-error';
 import { useApi } from '../api/use-api';
 import { useStore } from '../state/use-store';
 import { formatClock, percent } from '../lib/format';
@@ -113,7 +113,7 @@ export function AccountRow(props: {
       const updated = await api.patchAccount(id, { command: parsed.value });
       dispatch({ type: 'snapshot', patch: { accounts: { [id]: updated } }, startedAtEventId: state.lastEventId });
     } catch (e) {
-      setCommandError(errorMessage(e));
+      setCommandError(errorDetail(e));
     }
   }
 

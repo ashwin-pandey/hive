@@ -40,7 +40,7 @@ export function isModelForProvider(provider: Provider, model: string): boolean {
   return MODEL_ID_PATTERN.test(model);
 }
 
-export const Preset = ['strict'] as const;
+export const Preset = ['strict', 'standard'] as const;
 export type Preset = typeof Preset[number];
 
 export const Provider = ['claude_code', 'antigravity', 'codex', 'fake'] as const;

@@ -50,10 +50,10 @@ export function parseAgyUsage(text: string, model: string): RateLimitEvent | nul
 export type UsageResult = { ok: true; text: string } | { ok: false; code: 'not_installed' | 'not_logged_in' | 'timeout' | 'error'; message: string };
 
 /** Runs `agy usage` with the account's environment. Never throws. */
-export function runAgyUsage(bin: string, env: Record<string, string>, cwd: string, timeoutMs = 15000): Promise<UsageResult> {
+export function runAgyUsage(bin: string, env: Record<string, string>, cwd: string, timeoutMs = 15000, cmd: { args?: string[]; env?: Record<string, string> } = {}): Promise<UsageResult> {
   return new Promise((resolve) => {
     try {
-      execFile(bin, ['usage'], { env, cwd, timeout: timeoutMs, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
+      execFile(bin, [...(cmd.args ?? []), 'usage'], { env: { ...env, ...(cmd.env ?? {}) }, cwd, timeout: timeoutMs, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
         const out = String(stdout ?? '');
         const err = String(stderr ?? '');
         if (/sign in|not signed in|log ?in/i.test(out + err)) {

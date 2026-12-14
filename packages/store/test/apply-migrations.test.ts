@@ -95,4 +95,19 @@ describe('applyMigrations', () => {
     expect(raw.pragma('integrity_check', { simple: true })).toBe('ok');
     expect(() => applyMigrations(raw)).not.toThrow();
   });
+
+  it('loosens the run.preset CHECK so Standard is allowed, keeping existing runs and their tasks', () => {
+    const raw = new Database(':memory:');
+    raw.exec(readFileSync(new URL('../migrations/001_init.sql', import.meta.url), 'utf8')
+      .replace("CHECK (preset IN ('strict', 'standard'))", "CHECK (preset IN ('strict'))"));
+    seed(raw, 'run', makeRun());
+    expect(() => seed(raw, 'run', makeRun({ id: 'r-abc124' as never, preset: 'standard' as never }))).toThrow();
+    applyMigrations(raw);
+    expect(() => seed(raw, 'run', makeRun({ id: 'r-abc124' as never, preset: 'standard' as never }))).not.toThrow();
+    expect(() => seed(raw, 'run', makeRun({ id: 'r-abc125' as never, preset: 'open' as never }))).toThrow();
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM run').get()).toEqual({ n: 2 });
+    expect(raw.pragma('integrity_check', { simple: true })).toBe('ok');
+    expect(raw.pragma('foreign_key_check')).toEqual([]);
+    expect(() => applyMigrations(raw)).not.toThrow();
+  });
 });

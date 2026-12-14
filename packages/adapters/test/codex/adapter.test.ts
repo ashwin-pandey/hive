@@ -81,6 +81,15 @@ describe('codex adapter', () => {
     expect(missing.events.find((e) => e.type === 'spawn_error')).toMatchObject({ code: 'ENOENT' });
   });
 
+  it('an alias-expanded command passes its arguments first and its variables win over the adapter\'s', async () => {
+    const out = join(dir, 'alias-out.json');
+    const home = join(dir, 'alias-home');
+    await go(mkReq({ commandArgs: ['--profile', 'work'], commandEnv: { CODEX_HOME: home } }), 'session-ok.jsonl', { ORCH_ARGV_OUT: out });
+    const seen = JSON.parse(readFileSync(out, 'utf8'));
+    expect(seen.argv.slice(0, 2)).toEqual(['--profile', 'work']);
+    expect(seen.codexHome).toBe(home);
+  });
+
   it('probe: signed in, signed out, and not installed', async () => {
     const adapter = createCodexAdapter(cfg, deps);
     const acct = realpathSync(mkdtempSync(join(tmpdir(), 'orch-codex-acct-')));

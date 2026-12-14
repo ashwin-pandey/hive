@@ -73,3 +73,31 @@ describe('launchSession (builder)', () => {
     expect(env.db.tables.sessions.get(sid(env))!.exit_reason).toBe('spawn_failed');
   });
 });
+
+describe('launchSession with a custom command', () => {
+  const aliasExec = (env: TestEnv) => {
+    env.exec.on((a) => a[0] === '/bin/sh' && a[4] === 'claude', { stdout: '/u/claude\n' });
+    env.exec.on((a) => a[0] === '/bin/sh', { exitCode: 1 });
+    env.exec.on((a) => a.includes('alias -- "$1"'), { stdout: "claude-work='CLAUDE_CONFIG_DIR=$HOME/.claude-work claude'\n" });
+  };
+  it('expands a shell alias into the program, its variables and arguments before the spawn', async () => {
+    const { env, h } = setup();
+    env.db.tables.accounts.get('a_000001')!.command = 'claude-work';
+    aliasExec(env);
+    env.adapter.queue.push({ finish: { exit_code: 0 } });
+    await launchSession(env.ctx, h);
+    const req = env.adapter.requests[0]!;
+    expect(req.claudeCommand).toBe('claude');
+    expect(req.commandArgs).toEqual([]);
+    expect(req.commandEnv).toEqual({ CLAUDE_CONFIG_DIR: `${process.env.HOME}/.claude-work` });
+  });
+  it('a command that is neither an executable nor an alias fails the session as a spawn failure with the reason', async () => {
+    const { env, h } = setup();
+    env.db.tables.accounts.get('a_000001')!.command = 'claude-work';
+    env.exec.on((a) => a[0] === '/bin/sh', { exitCode: 1 });
+    await launchSession(env.ctx, h);
+    expect(env.adapter.requests.length).toBe(0);
+    expect(env.db.tables.sessions.get(sid(env))).toMatchObject({ outcome: 'crashed', exit_reason: 'spawn_failed' });
+    expect(String(env.log.find('session.spawn_failed')[0]!.fields.error)).toMatch(/not an executable on PATH and not an alias/);
+  });
+});

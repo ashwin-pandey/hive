@@ -5,10 +5,10 @@ import { buildEnv } from './build-env';
 import { DEFAULT_ANTIGRAVITY_BIN } from './dialect';
 import { parseAgyUsage, runAgyUsage } from './usage';
 
-function versionOf(bin: string, env: Record<string, string>, cwd: string): Promise<{ ok: true; version: string } | Extract<ProbeResult, { ok: false }>> {
+function versionOf(bin: string, env: Record<string, string>, cwd: string, cmd: { args?: string[]; env?: Record<string, string> } = {}): Promise<{ ok: true; version: string } | Extract<ProbeResult, { ok: false }>> {
   return new Promise((resolve) => {
     try {
-      execFile(bin, ['--version'], { env, cwd, timeout: VERSION_TIMEOUT_MS, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
+      execFile(bin, [...(cmd.args ?? []), '--version'], { env: { ...env, ...(cmd.env ?? {}) }, cwd, timeout: VERSION_TIMEOUT_MS, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
         if (error) {
           const e = error as NodeJS.ErrnoException & { killed?: boolean };
           if (e.code === 'ENOENT' || e.code === 'EACCES') resolve({ ok: false, code: 'not_installed', message: e.message.slice(0, 200) });
@@ -33,9 +33,10 @@ export async function probeAntigravity(cfg: ClaudeAdapterConfig, command: string
   try {
     const bin = command ?? req.command ?? cfg.antigravityBin ?? DEFAULT_ANTIGRAVITY_BIN;
     const env = buildEnv({ env: {}, accountConfigDir: req.accountConfigDir, gitIdentity: null } as never, cfg);
-    const version = await versionOf(bin, env, cfg.scratchDir);
+    const cmd = { args: req.commandArgs ?? [], env: req.commandEnv ?? {} };
+    const version = await versionOf(bin, env, cfg.scratchDir, cmd);
     if (!version.ok) return version;
-    const usage = await runAgyUsage(bin, env, cfg.scratchDir);
+    const usage = await runAgyUsage(bin, env, cfg.scratchDir, 15000, cmd);
     if (!usage.ok) return usage.code === 'not_logged_in' ? usage : { ok: false, code: usage.code, message: usage.message };
     const model = req.model ?? 'gemini';
     return { ok: true, version: version.version, model, rate: parseAgyUsage(usage.text, model) };

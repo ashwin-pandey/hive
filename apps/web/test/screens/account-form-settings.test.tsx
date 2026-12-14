@@ -181,3 +181,15 @@ describe('AccountForm providers', () => {
     expect(screen.queryByTestId('account-login-hint')).toBeNull();
   });
 });
+
+describe('AccountForm custom command validation', () => {
+  it('shows the reason the server gives when a command is refused', async () => {
+    renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running', extra: {
+      'POST /v1/accounts': problem(422, 'validation_failed', 'The request is invalid.', { fields: [{ field: 'command', message: 'nope is not an executable on PATH and not an alias in your shell (/bin/zsh).' }] }),
+    } });
+    await userEvent.type(screen.getByTestId('account-label'), 'second');
+    await userEvent.type(screen.getByTestId('account-command'), 'nope');
+    await userEvent.click(screen.getByTestId('account-submit'));
+    await waitFor(() => expect(screen.getByTestId('account-form-error').textContent).toContain('not an alias in your shell'));
+  });
+});

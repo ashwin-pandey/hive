@@ -25,9 +25,9 @@ describe('validatePolicyInputs', () => {
     expect(validatePolicyInputs(null, 'strict', RUN, null, 'planner')).toBe('plan');
   });
 
-  it('throws unknown_preset for any preset except strict (checked first)', () => {
-    expect(codeOf(() => validatePolicyInputs(CONTRACT, 'standard', RUN, 'r-4kx9m2.t3', 'builder'))).toBe('unknown_preset');
-    expect(codeOf(() => validatePolicyInputs(CONTRACT, 'standard', 'bad', 'bad', 'nobody'))).toBe('unknown_preset');
+  it('throws unknown_preset for any preset except strict and standard (checked first)', () => {
+    expect(codeOf(() => validatePolicyInputs(CONTRACT, 'open', RUN, 'r-4kx9m2.t3', 'builder'))).toBe('unknown_preset');
+    expect(codeOf(() => validatePolicyInputs(CONTRACT, 'open', 'bad', 'bad', 'nobody'))).toBe('unknown_preset');
   });
 
   it('throws invalid_role for a role that is not builder, qa or planner', () => {

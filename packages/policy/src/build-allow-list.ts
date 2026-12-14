@@ -2,7 +2,7 @@ import type { Role } from '@orch/core/enums';
 import type { ExitContract } from '@orch/core/types';
 import { QA_TEST_GLOBS } from '@orch/core/ports';
 import { PolicyError } from './policy-error';
-import { STRICT_PRESET } from './strict-preset';
+import { STANDARD_EXTRA_ALLOW, STRICT_PRESET } from './strict-preset';
 import { expandBraces } from './expand-braces';
 import { checkGlob } from './check-glob';
 import { globToRegExp } from './glob-to-reg-exp';
@@ -11,7 +11,7 @@ import { globToRegExp } from './glob-to-reg-exp';
  * Builds the allow rules of a policy for one role (check commands are added elsewhere).
  * Returns a new array; duplicates are kept. Pure.
  */
-export function buildAllowList(contract: ExitContract | null, role: Role, runId: string): string[] {
+export function buildAllowList(contract: ExitContract | null, role: Role, runId: string, preset: string = 'strict'): string[] {
   const allow: string[] = [...STRICT_PRESET.read_allow];
 
   if (role === 'builder') {
@@ -35,6 +35,8 @@ export function buildAllowList(contract: ExitContract | null, role: Role, runId:
   if (role === 'builder' || role === 'qa') {
     allow.push(...STRICT_PRESET.output_allow, ...STRICT_PRESET.git_read_allow);
   }
+
+  if (preset === 'standard' && (role === 'builder' || role === 'qa')) allow.push(...STANDARD_EXTRA_ALLOW);
 
   if (role === 'builder') {
     allow.push(STRICT_PRESET.builder_merge_allow.replace('{runId}', runId));

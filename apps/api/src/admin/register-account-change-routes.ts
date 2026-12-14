@@ -10,7 +10,7 @@ import { parseIdParam } from '../util/parse-id-param';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { parseWith } from '../util/parse-with';
 import { toApiAccount } from '../views/admin-views';
-import { commandSchema } from './command-schema';
+import { checkCommand, commandSchema } from './command-schema';
 
 const patchAccountSchema = z.strictObject({
   label: z.string().min(1).max(64).optional(),
@@ -26,13 +26,14 @@ function loadAccount(deps: Pick<ApiDeps, 'db'>, raw: unknown): Account {
   return account;
 }
 
-export function registerAccountChangeRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock'>): void {
+export function registerAccountChangeRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock' | 'resolveCommand'>): void {
   app.patch('/v1/accounts/:accountId', async (request) => {
     const body = parseWith(patchAccountSchema, request.body);
     const account = loadAccount(deps, (request.params as Record<string, unknown>).accountId);
     if (body.label !== undefined && deps.db.read.listAccounts().some((a) => a.id !== account.id && a.label === body.label)) {
       throw new ApiError('conflict_state', `An account labelled "${body.label}" already exists.`);
     }
+    if (body.command !== undefined) await checkCommand(deps, account.provider, body.command);
     const patch: Partial<Account> = {};
     if (body.label !== undefined) patch.label = body.label;
     if (body.state !== undefined) patch.state = body.state;

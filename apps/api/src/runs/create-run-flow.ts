@@ -1,4 +1,5 @@
 import { TaskState } from '@orch/core/enums';
+import type { Preset } from '@orch/core/enums';
 import type { Run, RunId } from '@orch/core/types';
 import type { ApiDeps } from '../api-deps';
 import { ApiError } from '../errors/api-error';
@@ -9,7 +10,7 @@ import { runView } from '../views/run-view';
 import { hasRoleCoverage } from './has-role-coverage';
 
 export interface CreateRunInput {
-  body: { repo: string; base_branch?: string | undefined; goal: string; ticket?: string | null | undefined };
+  body: { repo: string; base_branch?: string | undefined; goal: string; ticket?: string | null | undefined; preset?: Preset | undefined };
   key: string;
   hash: string;
 }
@@ -46,7 +47,7 @@ export async function createRunFlow(deps: Pick<ApiDeps, 'db' | 'engine' | 'clock
   const id = makeId('r-', 6, deps.rng, (candidate) => deps.db.read.getRun(candidate as RunId) !== null) as RunId;
   const run: Run = {
     id, repo, base_branch: baseBranch, run_branch: `orch/${id}/run`, goal, project_kind: 'existing', state: 'planning', pause_reason: null,
-    ticket, preset: 'strict', session_budget: null, fast_test: null, fix_rounds: 0, pr_url: null, guidance: null,
+    ticket, preset: input.body.preset ?? 'strict', session_budget: null, fast_test: null, fix_rounds: 0, pr_url: null, guidance: null,
     created_at: now, updated_at: now, approved_at: null, finished_at: null,
   };
   const zeroCounts = Object.fromEntries(TaskState.map((s) => [s, 0])) as Record<TaskState, number>;

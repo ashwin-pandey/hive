@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import { useApi } from '../api/use-api';
 import { errorMessage, isApiError } from '../api/api-error';
-import type { Account, CreateRunRequest, GithubStatus, Profile, Run } from '../api/types';
+import type { Account, CreateRunRequest, GithubStatus, Preset, Profile, Run } from '../api/types';
+import { PRESETS } from '../lib/presets';
 import { navigate } from '../router';
 import { Link } from './link';
 
@@ -29,6 +30,7 @@ export function StartRunForm(props: {
   const [goal, setGoal] = useState('');
   const [ticket, setTicket] = useState('');
   const [ticketRequired, setTicketRequired] = useState(false);
+  const [preset, setPreset] = useState<Preset>('strict');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,6 +63,7 @@ export function StartRunForm(props: {
       base_branch: base.trim() === '' ? 'main' : base.trim(),
       goal,
       ...(trimmedTicket !== '' ? { ticket: trimmedTicket } : {}),
+      ...(preset !== 'strict' ? { preset } : {}),
     };
     const key = keyRef.current ?? newKey();
     try {
@@ -126,6 +129,19 @@ export function StartRunForm(props: {
             onChange={(e) => setTicket(e.target.value)}
           />
         </div>
+      </div>
+      <div style={{ marginTop: 10 }}>
+        <label htmlFor="start-run-preset">Permissions</label>
+        <select
+          id="start-run-preset"
+          data-testid="start-run-preset"
+          value={preset}
+          onChange={(e) => setPreset(e.target.value as Preset)}
+        >
+          <option value="strict">{PRESETS.strict.label}: deny anything not listed</option>
+          <option value="standard">{PRESETS.standard.label}: also the project&apos;s test, lint and build scripts and lockfile installs</option>
+          <option value="open" disabled>{PRESETS.open.label}: coming soon, once containers are built</option>
+        </select>
       </div>
       {ticketRequired ? (
         <p className="muted" data-testid="start-run-ticket-required">A ticket is required for this repository</p>

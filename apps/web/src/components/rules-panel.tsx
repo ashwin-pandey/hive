@@ -1,25 +1,14 @@
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Profile } from '../api/types';
+import { PRESETS, PRESET_ORDER } from '../lib/presets';
+import type { PresetKey } from '../lib/presets';
 import { roleCoverage } from '../lib/role-coverage';
-
-const ALLOWED = [
-  'Read: any file in the task worktree',
-  'Edit and Write: only files inside the task scope',
-  'Edit and Write: .orch/out/** for the result file',
-  'Bash: git status, git diff, git diff --stat, git diff --name-only',
-  'Bash: the check commands listed in the task contract',
-  'Bash: git merge of the run branch, inside the task worktree only',
-];
-const DENIED = [
-  'Network: curl, wget, ssh, scp, nc, gh',
-  'git push, commit, add, remote, config, reset, checkout, rebase',
-  'Read and Edit: .env files, .git, .claude',
-  'Edit outside the task scope',
-  'Shells, sudo, rm, chmod, chown',
-];
 
 export function RulesPanel(props: { profiles: Profile[] }): ReactElement {
   const { qaNeedsOtherProfile } = roleCoverage(props.profiles);
+  const [view, setView] = useState<PresetKey>('strict');
+  const preset = PRESETS[view];
   return (
     <div className="stack" data-testid="rules-panel">
       <div className="card">
@@ -74,20 +63,33 @@ export function RulesPanel(props: { profiles: Profile[] }): ReactElement {
           <h2>Permissions for unattended sessions</h2>
           <span className="sp" />
           <div className="seg" role="group" aria-label="Preset">
-            <button type="button" aria-pressed="true">Strict</button>
+            {PRESET_ORDER.map((key) => (
+              <button
+                key={key}
+                type="button"
+                data-testid={'rules-preset-' + key}
+                aria-pressed={view === key}
+                disabled={!PRESETS[key].available}
+                title={PRESETS[key].available ? undefined : 'Coming soon, once containers are built'}
+                onClick={() => setView(key)}
+              >
+                {PRESETS[key].label}
+                {PRESETS[key].available ? '' : ' (coming soon)'}
+              </button>
+            ))}
           </div>
         </div>
-        <p className="muted" style={{ margin: '8px 0' }}>
-          Mode: deny anything not listed. The only preset in version 1, and the one every run uses.
+        <p className="muted" style={{ margin: '8px 0' }} data-testid="rules-preset-mode">
+          {preset.mode} You choose the preset for each run when you start it; Strict is the default.
         </p>
         <div className="two">
           <div>
             <b>Allowed without asking</b>
-            <ul>{ALLOWED.map((x) => <li key={x}>{x}</li>)}</ul>
+            <ul>{preset.allowed.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
           <div>
             <b>Always denied</b>
-            <ul>{DENIED.map((x) => <li key={x}>{x}</li>)}</ul>
+            <ul>{preset.denied.map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
         </div>
         <p className="muted" style={{ fontSize: 12.5, margin: '10px 0 0' }}>

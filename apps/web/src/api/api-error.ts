@@ -18,6 +18,12 @@ export function isApiError(e: unknown): e is ApiError {
   return e instanceof ApiError;
 }
 
+/** The most specific message: the first field problem (for example why a command was refused), else the general detail. */
+export function errorDetail(e: unknown): string {
+  if (e instanceof ApiError) return e.problem.fields?.[0]?.message ?? e.problem.detail;
+  return errorMessage(e);
+}
+
 export function errorMessage(e: unknown): string {
   if (e instanceof ApiError) return e.problem.detail;
   if (e instanceof Error) return e.message;

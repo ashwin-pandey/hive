@@ -106,7 +106,7 @@ describe('createPolicyOps().generatePolicy', () => {
   });
 
   it('throws the right code for each bad input', () => {
-    expect(codeOf(() => ops.generatePolicy(contract(), 'standard' as 'strict', RUN, TASK, 'builder'))).toBe('unknown_preset');
+    expect(codeOf(() => ops.generatePolicy(contract(), 'open' as 'strict', RUN, TASK, 'builder'))).toBe('unknown_preset');
     expect(codeOf(() => ops.generatePolicy(contract(), 'strict', RUN, TASK, 'admin' as 'builder'))).toBe('invalid_role');
     expect(codeOf(() => ops.generatePolicy(contract(), 'strict', RUN, 'r-aaaaaa.t1' as TaskId, 'builder'))).toBe('invalid_id');
     expect(codeOf(() => ops.generatePolicy(contract(), 'strict', RUN, null, 'builder'))).toBe('invalid_id');

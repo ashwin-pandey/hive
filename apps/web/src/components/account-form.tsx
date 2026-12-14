@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
-import { errorMessage } from '../api/api-error';
+import { errorDetail } from '../api/api-error';
 import { useApi } from '../api/use-api';
 import type { Account, Provider } from '../api/types';
 import { parseCommand } from '../lib/command';
@@ -48,7 +48,7 @@ export function AccountForm(props: { onCreated: (account: Account) => void }): R
       setError(null);
       setCreated(account);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(errorDetail(err));
     }
   }
 
@@ -113,8 +113,10 @@ export function AccountForm(props: { onCreated: (account: Account) => void }): R
           />
           <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
             Leave empty to use the default <code>{info.defaultCommand}</code>. Set it when this login uses another
-            executable, for example <code>{info.defaultCommand}-work</code>. A name on your PATH or an absolute path.
-            It must be an executable file; a shell alias or function is not found.
+            executable, for example <code>{info.defaultCommand}-work</code>. It can be a name on your PATH, an absolute
+            path, or a plain shell alias. Hive reads an alias from your shell once and runs the program it stands for,
+            so an alias such as <code>VAR=value {info.defaultCommand}</code> keeps using that login. An alias that
+            chains commands or needs a shell is refused when you save.
           </p>
         </>
       ) : null}

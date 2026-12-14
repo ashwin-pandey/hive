@@ -39,7 +39,7 @@ CREATE TABLE run (
   state          TEXT NOT NULL CHECK (state IN ('planning', 'awaiting_approval', 'running', 'paused', 'finishing', 'done', 'failed', 'cancelled')),
   pause_reason   TEXT CHECK (pause_reason IS NULL OR pause_reason IN ('user', 'budget', 'limit', 'final_check_failed')),
   ticket         TEXT,
-  preset         TEXT NOT NULL DEFAULT 'strict' CHECK (preset IN ('strict')),
+  preset         TEXT NOT NULL DEFAULT 'strict' CHECK (preset IN ('strict', 'standard')),
   session_budget INTEGER CHECK (session_budget IS NULL OR session_budget >= 0),
   fast_test      TEXT CHECK (fast_test IS NULL OR (json_valid(fast_test) AND json_type(fast_test) = 'array')),
   fix_rounds     INTEGER NOT NULL DEFAULT 0 CHECK (fix_rounds >= 0),

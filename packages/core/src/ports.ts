@@ -345,6 +345,9 @@ export interface RunRequest {
   /** account.command: run this executable instead of the adapter's default claude binary. null or absent = default. */
   /** account.command: run this executable instead of the provider's default binary. null or absent = default. (Name kept from the Claude-only version.) */
   claudeCommand?: string | null;
+  /** Set when the custom command was an alias: arguments that go before the adapter's own, and environment variables that win over the adapter's. */
+  commandArgs?: string[];
+  commandEnv?: Record<string, string>;
   accountConfigDir: string;                // account.config_dir -> CLAUDE_CONFIG_DIR (the account's own config folder; loaded through --setting-sources user)
   /** Git identity for the session (builder only): GIT_AUTHOR_* and GIT_COMMITTER_* so a clean `git merge orch/<runId>/run` can create its merge commit. null = none. */
   gitIdentity: { name: string; email: string } | null;
@@ -385,7 +388,7 @@ export interface AgentRun {
   getDeadlineMono(): number;
   setDeadlineMono(v: number): void;
 }
-export interface ProbeRequest { accountConfigDir: string; model?: ModelAlias; /** account.command */ command?: string | null }
+export interface ProbeRequest { accountConfigDir: string; model?: ModelAlias; /** account.command */ command?: string | null; commandArgs?: string[]; commandEnv?: Record<string, string> }
 export type ProbeResult =
   | { ok: true; version: string; model: string; rate: RateLimitEvent | null }
   | { ok: false; code: 'not_installed' | 'not_logged_in' | 'timeout' | 'error'; message: string };

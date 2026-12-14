@@ -67,9 +67,9 @@ export class ClaudeRun implements AgentRun {
     let child: ChildProcess;
     try {
       dialect.prepare?.(req, cfg);
-      child = spawn(dialect.bin(cfg, req), dialect.argv(req, cfg), {
+      child = spawn(dialect.bin(cfg, req), [...(req.commandArgs ?? []), ...dialect.argv(req, cfg)], {
         cwd: req.workdir,
-        env: dialect.env(req, cfg),
+        env: { ...dialect.env(req, cfg), ...(req.commandEnv ?? {}) },
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
       });

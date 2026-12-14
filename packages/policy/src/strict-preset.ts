@@ -16,6 +16,20 @@ export interface StrictPreset {
   max_brace_groups: number;
 }
 
+/**
+ * What the Standard preset adds on top of Strict, for builder and qa sessions: the project's own test, lint and build
+ * scripts, and installs that follow the lockfile exactly. Everything else of Strict (reads, scope-only edits, the deny lists,
+ * no git writes) is unchanged. Version 1 does not enforce network limits, so an install can reach the package registry.
+ */
+export const STANDARD_EXTRA_ALLOW: string[] = [
+  'Bash(npm test*)', 'Bash(npm run test*)', 'Bash(npm run build*)', 'Bash(npm run lint*)', 'Bash(npm run typecheck*)', 'Bash(npm run check*)',
+  'Bash(pnpm test*)', 'Bash(pnpm run test*)', 'Bash(pnpm run build*)', 'Bash(pnpm run lint*)', 'Bash(pnpm run typecheck*)', 'Bash(pnpm run check*)',
+  'Bash(yarn test*)', 'Bash(yarn run test*)', 'Bash(yarn run build*)', 'Bash(yarn run lint*)', 'Bash(yarn run typecheck*)', 'Bash(yarn run check*)',
+  'Bash(npm ci)', 'Bash(pnpm install --frozen-lockfile)', 'Bash(yarn install --frozen-lockfile)',
+  'Bash(pip install -r requirements.txt)', 'Bash(python -m pytest*)', 'Bash(pytest*)',
+  'Bash(go test*)', 'Bash(go build*)', 'Bash(cargo test*)', 'Bash(cargo build*)', 'Bash(make test)', 'Bash(make build)',
+];
+
 export const STRICT_PRESET: StrictPreset = {
   name: 'strict',
   version: 1,

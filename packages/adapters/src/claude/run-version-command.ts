@@ -11,14 +11,15 @@ export function runVersionCommand(
   cfg: ClaudeAdapterConfig,
   accountConfigDir: string,
   timeoutMs: number = VERSION_TIMEOUT_MS,
+  command: { bin?: string | null; args?: string[]; env?: Record<string, string> } = {},
 ): Promise<VersionResult> {
   return new Promise<VersionResult>((resolve) => {
     try {
       const env = buildEnv({ env: {}, accountConfigDir, gitIdentity: null } as unknown as RunRequest, cfg);
       execFile(
-        cfg.claudeBin,
-        ['--version'],
-        { env, cwd: cfg.scratchDir, timeout: timeoutMs, killSignal: 'SIGKILL' },
+        command.bin ?? cfg.claudeBin,
+        [...(command.args ?? []), '--version'],
+        { env: { ...env, ...(command.env ?? {}) }, cwd: cfg.scratchDir, timeout: timeoutMs, killSignal: 'SIGKILL' },
         (error, stdout, stderr) => {
           try {
             const out = String(stdout ?? '');

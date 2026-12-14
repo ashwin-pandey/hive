@@ -9,6 +9,7 @@ import { prepareSessionDir } from './prepare-session-dir';
 import { buildSessionVars } from './prompt-vars/build-session-vars';
 import { buildRunRequest } from './build-run-request';
 import { applyRateLimit } from './apply-rate-limit';
+import { resolveCommandCached } from './resolve-command-cached';
 import { createEventSink, type EventSink, type SinkHolder } from './session-event-sink';
 import { readSessionFiles } from './read-session-files';
 import { computeLimitMessage } from './limit-message';
@@ -60,11 +61,17 @@ export async function launchSession(ctx: EngineCtx, h: SessionHandle): Promise<v
 
     const policy =
       taskRole && task
-        ? policyOps.generatePolicy(JSON.parse(task.contract_json), 'strict', run.id, task.id, role)
-        : policyOps.generatePolicy(null, 'strict', run.id, null, 'planner');
+        ? policyOps.generatePolicy(JSON.parse(task.contract_json), run.preset, run.id, task.id, role)
+        : policyOps.generatePolicy(null, run.preset, run.id, null, 'planner');
     await writePolicyFile(fs, policy);
 
-    const req = await buildRunRequest(ctx, h, { workdir, prompt, policy });
+    let req = await buildRunRequest(ctx, h, { workdir, prompt, policy });
+    if (account.command !== null && account.provider !== 'fake') {
+      // A custom command may be a shell alias: start the program it stands for, directly, with its variables.
+      const resolved = await resolveCommandCached(ctx, account.command);
+      if (!resolved.ok) throw new Error(resolved.error);
+      req = { ...req, claudeCommand: resolved.value.bin, commandArgs: resolved.value.args, commandEnv: resolved.value.env };
+    }
     await installProviderPolicy(fs, account.provider, req);
 
     const holder: SinkHolder = { buffer: [], flushTimer: null };

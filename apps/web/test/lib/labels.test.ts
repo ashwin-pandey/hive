@@ -21,7 +21,7 @@ describe('needsYouText', () => {
     expect(needsYouText('conflicts_exhausted')).toBe('Could not resolve merge conflicts');
     expect(needsYouText('blocked')).toBe('The agent reported it is blocked');
     expect(needsYouText('needs_input')).toBe('The agent needs your input');
-    expect(needsYouText('permission_blocked')).toBe('A needed action was blocked by the Strict preset');
+    expect(needsYouText('permission_blocked')).toBe('A needed action was blocked by the permission preset');
   });
 });
 

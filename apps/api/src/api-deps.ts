@@ -30,6 +30,8 @@ export interface PlannerPromptView { text: string; default_text: string; is_defa
 export interface ApiDeps {
   /** Planner prompt editor; absent in tests that do not need it. */
   plannerPrompt?: PlannerPromptStore;
+  /** Checks a custom command (an executable or a shell alias); absent in tests that do not need it. */
+  resolveCommand?: (name: string) => Promise<{ ok: true } | { ok: false; error: string }>;
   db: Db; engine: EngineApi; clock: Clock; rng: Rng; fs: Fs; log: Logger; timers: Timers; intervals: Intervals;
   config: Config; paths: OrchPaths; graph: PlanGraphOps; broadcaster: Broadcaster;
   /** The per-process token (43 characters). */

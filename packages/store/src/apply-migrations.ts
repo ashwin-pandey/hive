@@ -28,6 +28,8 @@ const OLD_PROVIDER_CHECK = "CHECK (provider IN ('claude_code', 'fake'))";
 const NEW_PROVIDER_CHECK = "CHECK (provider IN ('claude_code', 'antigravity', 'codex', 'fake'))";
 const OLD_MODEL_CHECK = "CHECK (model IN ('sonnet', 'haiku', 'opus'))";
 const NEW_MODEL_CHECK = 'CHECK (length(model) BETWEEN 1 AND 80)';
+const OLD_PRESET_CHECK = "CHECK (preset IN ('strict'))";
+const NEW_PRESET_CHECK = "CHECK (preset IN ('strict', 'standard'))";
 
 /**
  * Databases created before Antigravity and Codex carry the narrow CHECK constraints
@@ -36,10 +38,10 @@ const NEW_MODEL_CHECK = 'CHECK (length(model) BETWEEN 1 AND 80)';
  * foreign keys off, create new, copy, drop, rename, recreate indexes). Rows are kept.
  */
 function loosenProviderAndModelChecks(raw: Database.Database): void {
-  const rows = raw.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name IN ('account', 'profile')").all() as Array<{ name: string; sql: string }>;
+  const rows = raw.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name IN ('account', 'profile', 'run')").all() as Array<{ name: string; sql: string }>;
   const todo: Array<{ name: string; sql: string; indexes: string[] }> = [];
   for (const r of rows) {
-    const next = r.sql.replace(OLD_PROVIDER_CHECK, NEW_PROVIDER_CHECK).replace(OLD_MODEL_CHECK, NEW_MODEL_CHECK);
+    const next = r.sql.replace(OLD_PROVIDER_CHECK, NEW_PROVIDER_CHECK).replace(OLD_MODEL_CHECK, NEW_MODEL_CHECK).replace(OLD_PRESET_CHECK, NEW_PRESET_CHECK);
     if (next === r.sql) continue;
     const indexes = (raw.prepare("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL").all(r.name) as Array<{ sql: string }>).map((i) => i.sql);
     todo.push({ name: r.name, sql: next, indexes });
@@ -57,7 +59,7 @@ function loosenProviderAndModelChecks(raw: Database.Database): void {
         for (const idx of t.indexes) raw.exec(idx);
       }
       const bad = raw.pragma('foreign_key_check') as unknown[];
-      if (bad.length > 0) throw new Error('foreign key check failed after rebuilding account and profile');
+      if (bad.length > 0) throw new Error('foreign key check failed after rebuilding the account, profile and run tables');
     })();
   } finally {
     raw.pragma('foreign_keys = ON');

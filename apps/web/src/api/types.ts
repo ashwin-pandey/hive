@@ -9,6 +9,7 @@ export type SessionExitReason = 'exited' | 'timeout' | 'signal' | 'spawn_failed'
 export type ResultStatus = 'done' | 'blocked' | 'needs_input';
 export type Role = 'planner' | 'builder' | 'qa';
 /** Claude: sonnet, haiku or opus. Antigravity and Codex: the model id their CLI lists. */
+export type Preset = 'strict' | 'standard';
 export interface PlannerPrompt { text: string; default_text: string; is_default: boolean; placeholders: string[] }
 export type ModelAlias = string;
 export type Provider = 'claude_code' | 'antigravity' | 'codex' | 'fake';
@@ -42,7 +43,7 @@ export interface ExitContract { scope: ScopeRule; protected: string[]; creates: 
 
 export interface Run {
   id: string; repo: string; base_branch: string; run_branch: string; goal: string; project_kind: 'existing';
-  state: RunState; pause_reason: RunPauseReason | null; ticket: string | null; preset: 'strict';
+  state: RunState; pause_reason: RunPauseReason | null; ticket: string | null; preset: Preset;
   session_budget: number | null; fast_test: string[] | null; fix_rounds: number; pr_url: string | null;
   created_at: string; updated_at: string; approved_at: string | null; finished_at: string | null;
   task_counts: TaskCounts; sessions_used: number;
@@ -103,7 +104,7 @@ export interface EventRow {
 }
 export interface EventHistory { items: EventRow[]; newest_id: number }
 
-export interface CreateRunRequest { repo: string; base_branch?: string; goal: string; ticket?: string | null }
+export interface CreateRunRequest { repo: string; base_branch?: string; goal: string; ticket?: string | null; preset?: Preset }
 export interface CreateAccountRequest { provider: Provider; label: string; max_sessions_per_5h?: number | null; command?: string | null }
 export interface PatchAccountRequest { label?: string; state?: AccountState; max_sessions_per_5h?: number | null; command?: string | null }
 export interface CreateProfileRequest { label: string; model: ModelAlias; roles: Role[]; max_parallel?: number }

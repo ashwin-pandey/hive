@@ -90,4 +90,19 @@ describe('buildAllowList', () => {
   it('builder with a null contract throws invalid_id', () => {
     expect(errorOf(() => buildAllowList(null, 'builder', RUN))?.code).toBe('invalid_id');
   });
+
+  it('standard adds the project test, lint and build scripts and lockfile installs for builder and qa, and nothing for the planner', () => {
+    const c = contract(['src/**']);
+    const strict = buildAllowList(c, 'builder', RUN, 'strict');
+    const standard = buildAllowList(c, 'builder', RUN, 'standard');
+    expect(strict).not.toContain('Bash(npm ci)');
+    for (const rule of ['Bash(npm ci)', 'Bash(pnpm test*)', 'Bash(npm run build*)', 'Bash(pnpm install --frozen-lockfile)', 'Bash(go test*)']) expect(standard).toContain(rule);
+    expect(standard.slice(0, strict.length - 1)).toEqual(strict.slice(0, strict.length - 1));
+    expect(buildAllowList(c, 'qa', RUN, 'standard')).toContain('Bash(npm ci)');
+    expect(buildAllowList(null, 'planner', RUN, 'standard')).toEqual(buildAllowList(null, 'planner', RUN, 'strict'));
+  });
+  it('standard never allows a plain install, a push or a shell', () => {
+    const standard = buildAllowList(contract(['src/**']), 'builder', RUN, 'standard').join('\n');
+    expect(standard).not.toMatch(/Bash\((npm install|pnpm install\*|pnpm add|yarn add|git push|sh|bash|zsh)/);
+  });
 });
