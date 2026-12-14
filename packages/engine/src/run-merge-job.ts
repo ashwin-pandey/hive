@@ -4,6 +4,8 @@ import { MERGE_ERROR_RETRY_MS } from './engine-constants';
 import { verifyMerged } from './effects/verify-merged';
 import { applyTaskWithEvent } from './apply-task-with-event';
 import { tailLines } from './tail-lines';
+import { isBootstrapFastTest } from './prompt-vars/resolve-fast-test';
+import { upgradeBootstrapFastTest } from './upgrade-bootstrap-fast-test';
 
 type MergeOutcome = { event: string; params: Record<string, unknown>; payload: Record<string, unknown>; sha: string | null; error: boolean };
 
@@ -25,7 +27,8 @@ export async function runMergeJob(ctx: EngineCtx, runId: RunId): Promise<void> {
     if (run.fast_test === null) throw new Error('fast_test missing');
     if (task.branch === null) throw new Error('task branch missing');
     const branch = task.branch;
-    const res = await git.mergeTask(runId, branch, run.fast_test);
+    const fastTest = isBootstrapFastTest(run.fast_test) ? await upgradeBootstrapFastTest(ctx, run, 'refs/heads/' + branch) : run.fast_test;
+    const res = await git.mergeTask(runId, branch, fastTest);
     if (res.kind === 'merged') {
       if (!(await verifyMerged(ctx, runId, branch))) throw new Error('merged branch is not contained in the run branch');
       out = {

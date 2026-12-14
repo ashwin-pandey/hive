@@ -36,7 +36,8 @@ export function SettingsPanel(props: { settings: Settings }): ReactElement {
   }
 
   return (
-    <section className="card stack" data-testid="settings-panel">
+    <section className="card stack" style={{ gap: 12 }} data-testid="settings-panel">
+      <h2>Limits and parallelism</h2>
       <label htmlFor="setting-global-max-parallel">Global max parallel sessions</label>
       <input
         id="setting-global-max-parallel"
@@ -50,7 +51,7 @@ export function SettingsPanel(props: { settings: Settings }): ReactElement {
         onBlur={() => saveMaxParallel()}
       />
 
-      <label>
+      <label style={{ display: 'flex', gap: 6, alignItems: 'center', color: 'var(--ink)', fontSize: 13 }}>
         <input
           id="setting-pause-on-limit"
           data-testid="setting-pause-on-limit"

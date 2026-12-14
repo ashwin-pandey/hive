@@ -20,7 +20,7 @@ describe('createProfileRepo', () => {
 
   it('insertProfile throws for an unknown model, empty roles, an unknown account and a duplicate (account, label)', () => {
     const { repo } = setup();
-    expect(() => repo.insertProfile(makeProfile({ model: 'gpt' as never }))).toThrow();
+    expect(() => repo.insertProfile(makeProfile({ model: '' as never }))).toThrow();
     expect(() => repo.insertProfile(makeProfile({ roles: [] }))).toThrow();
     expect(() => repo.insertProfile(makeProfile({ account_id: 'a_zzzzzz' as never }))).toThrow();
     repo.insertProfile(makeProfile());

@@ -18,13 +18,17 @@ describe('matchRoute', () => {
     expect(matchRoute('/runs/')).toEqual({ name: 'runs', state: null });
   });
   it('matches a run with optional task and phase', () => {
-    expect(matchRoute('/runs/r-4kx9m2')).toEqual({ name: 'run', runId: 'r-4kx9m2', taskId: null, phase: 'all' });
+    expect(matchRoute('/runs/r-4kx9m2')).toEqual({ name: 'run', runId: 'r-4kx9m2', taskId: null, phase: 'all', tab: null });
     expect(matchRoute('/runs/r-4kx9m2?task=r-4kx9m2.t2&phase=backend')).toEqual({
-      name: 'run', runId: 'r-4kx9m2', taskId: 'r-4kx9m2.t2', phase: 'backend',
+      name: 'run', runId: 'r-4kx9m2', taskId: 'r-4kx9m2.t2', phase: 'backend', tab: null,
     });
   });
+  it('reads a known tab and ignores an unknown one', () => {
+    expect(matchRoute('/runs/r-4kx9m2?tab=memory')).toEqual({ name: 'run', runId: 'r-4kx9m2', taskId: null, phase: 'all', tab: 'memory' });
+    expect(matchRoute('/runs/r-4kx9m2?tab=nope')).toEqual({ name: 'run', runId: 'r-4kx9m2', taskId: null, phase: 'all', tab: null });
+  });
   it('ignores a malformed task id', () => {
-    expect(matchRoute('/runs/r-4kx9m2?task=nope')).toEqual({ name: 'run', runId: 'r-4kx9m2', taskId: null, phase: 'all' });
+    expect(matchRoute('/runs/r-4kx9m2?task=nope')).toEqual({ name: 'run', runId: 'r-4kx9m2', taskId: null, phase: 'all', tab: null });
   });
   it('matches plan and accounts', () => {
     expect(matchRoute('/runs/r-4kx9m2/plan')).toEqual({ name: 'plan', runId: 'r-4kx9m2' });

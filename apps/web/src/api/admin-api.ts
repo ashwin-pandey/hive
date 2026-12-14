@@ -1,6 +1,6 @@
 import type { Requester } from './request';
 import type { Account, CreateAccountRequest, CreateProfileRequest, EventHistory, GithubStatus, Page, PatchAccountRequest,
-  PatchProfileRequest, PatchSettingsRequest, Profile, RepoPolicy, Settings } from './types';
+  PatchProfileRequest, PatchSettingsRequest, PlannerPrompt, Profile, RepoPolicy, Settings } from './types';
 
 export interface AdminApi {
   listEvents(q: { limit: number; after?: number; run_id?: string }): Promise<EventHistory>;
@@ -15,6 +15,9 @@ export interface AdminApi {
   createProfile(accountId: string, body: CreateProfileRequest): Promise<Profile>;
   patchProfile(profileId: string, body: PatchProfileRequest): Promise<Profile>;
   deleteProfile(profileId: string): Promise<void>;
+  getPlannerPrompt(): Promise<PlannerPrompt>;
+  putPlannerPrompt(text: string): Promise<PlannerPrompt>;
+  resetPlannerPrompt(): Promise<PlannerPrompt>;
   getRepoPolicy(owner: string, repo: string): Promise<RepoPolicy>;
   putRepoPolicy(owner: string, repo: string, body: { require_ticket: boolean; test_argv: string[] | null }): Promise<RepoPolicy>;
 }
@@ -36,6 +39,9 @@ export function createAdminApi(request: Requester): AdminApi {
     createProfile: (accountId, body) => request<Profile>('POST', `/accounts/${accountId}/profiles`, { body }),
     patchProfile: (profileId, body) => request<Profile>('PATCH', `/profiles/${profileId}`, { body }),
     deleteProfile: (profileId) => request<void>('DELETE', `/profiles/${profileId}`),
+    getPlannerPrompt: () => request<PlannerPrompt>('GET', '/prompts/planner'),
+    putPlannerPrompt: (text) => request<PlannerPrompt>('PUT', '/prompts/planner', { body: { text } }),
+    resetPlannerPrompt: () => request<PlannerPrompt>('DELETE', '/prompts/planner'),
     getRepoPolicy: (owner, repo) => request<RepoPolicy>('GET', `/repo-policies/${owner}/${repo}`),
     putRepoPolicy: (owner, repo, body) => request<RepoPolicy>('PUT', `/repo-policies/${owner}/${repo}`, { body }),
   };

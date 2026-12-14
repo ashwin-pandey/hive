@@ -17,10 +17,10 @@ function parseJsonObject(text: string): object | null {
   }
 }
 
-/** Reads the file list, README and package.json of the run's base branch from the bare mirror. */
-export async function readRepoInfo(ctx: EngineCtx, run: Run): Promise<RepoInfo> {
+/** Reads the file list, README and package.json of the run's base branch (or of `refOverride`) from the bare mirror. */
+export async function readRepoInfo(ctx: EngineCtx, run: Run, refOverride?: string): Promise<RepoInfo> {
   const { mirrorPath } = await ctx.deps.git.ensureBare(run.repo);
-  const ref = 'refs/remotes/origin/' + run.base_branch;
+  const ref = refOverride ?? 'refs/remotes/origin/' + run.base_branch;
   const env = buildOrchEnv({ processEnv: process.env });
   const gitCall = (args: string[]) =>
     ctx.deps.exec.run(['git', '-C', mirrorPath, ...args], { env, timeoutMs: GIT_TIMEOUT_MS });

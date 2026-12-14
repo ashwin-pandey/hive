@@ -342,6 +342,9 @@ export interface RunRequest {
   system: string;                          // PromptOps.renderPrompt(...).system ('' allowed)
   limits: { maxTurns: number; timeoutMs: number };
   policy: AdapterPolicy;                   // settingsPath '' only for probe()
+  /** account.command: run this executable instead of the adapter's default claude binary. null or absent = default. */
+  /** account.command: run this executable instead of the provider's default binary. null or absent = default. (Name kept from the Claude-only version.) */
+  claudeCommand?: string | null;
   accountConfigDir: string;                // account.config_dir -> CLAUDE_CONFIG_DIR (the account's own config folder; loaded through --setting-sources user)
   /** Git identity for the session (builder only): GIT_AUTHOR_* and GIT_COMMITTER_* so a clean `git merge orch/<runId>/run` can create its merge commit. null = none. */
   gitIdentity: { name: string; email: string } | null;
@@ -382,7 +385,7 @@ export interface AgentRun {
   getDeadlineMono(): number;
   setDeadlineMono(v: number): void;
 }
-export interface ProbeRequest { accountConfigDir: string; model?: ModelAlias }
+export interface ProbeRequest { accountConfigDir: string; model?: ModelAlias; /** account.command */ command?: string | null }
 export type ProbeResult =
   | { ok: true; version: string; model: string; rate: RateLimitEvent | null }
   | { ok: false; code: 'not_installed' | 'not_logged_in' | 'timeout' | 'error'; message: string };
@@ -397,7 +400,11 @@ export interface AdapterDeps {
   sleep(ms: number): Promise<void>;
   every(ms: number, fn: () => void): { stop(): void };
 }
-export interface ClaudeAdapterConfig { claudeBin: string; path: string; home: string; scratchDir: string; killGraceMs: number }
+export interface ClaudeAdapterConfig {
+  claudeBin: string; path: string; home: string; scratchDir: string; killGraceMs: number;
+  /** Default executables of the other providers (a bare name is looked up on PATH). */
+  antigravityBin?: string; codexBin?: string;
+}
 export interface FileState { state: 'valid' | 'missing' | 'invalid'; result_status: ResultStatus | null; verdict: VerdictValue | null }
 export interface ClassifyInput {
   role: Role; now: EpochMs; spawn_failed: boolean; cancel_reason: CancelReason | null; exit_code: number | null; signal: string | null;
@@ -411,6 +418,8 @@ export interface ClassifyResult {
   limit: { resets_at: EpochMs } | null; rule: string;
 }
 export declare function createClaudeAdapter(cfg: ClaudeAdapterConfig, deps: AdapterDeps): AgentAdapter;   // adapters/claude
+export declare function createAntigravityAdapter(cfg: ClaudeAdapterConfig, deps: AdapterDeps): AgentAdapter;   // adapters/antigravity
+export declare function createCodexAdapter(cfg: ClaudeAdapterConfig, deps: AdapterDeps): AgentAdapter;   // adapters/codex
 export declare function createFakeAdapter(cfg: { scenariosDir: string }, deps: AdapterDeps): AgentAdapter; // adapters/fake
 export declare function buildArgv(req: RunRequest): Argv;                                                  // adapters/claude (args after the executable)
 export declare function buildEnv(req: RunRequest, cfg: Pick<ClaudeAdapterConfig, 'path' | 'home'>): Record<string, string>;   // adapters/claude

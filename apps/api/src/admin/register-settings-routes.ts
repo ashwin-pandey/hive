@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { ZodType } from 'zod';
-import { ModelAlias, SettingKey } from '@orch/core/enums';
+import { MODEL_ID_PATTERN, SettingKey } from '@orch/core/enums';
 import type { ApiDeps } from '../api-deps';
 import { ApiError } from '../errors/api-error';
 
@@ -19,7 +19,7 @@ function parseBody<T>(schema: ZodType<T>, value: unknown): T {
 
 const argv = z.array(z.string()).min(1);
 const patchSettingsSchema = z.strictObject({
-  disallowed_models: z.array(z.enum(ModelAlias)).optional(),
+  disallowed_models: z.array(z.string().regex(MODEL_ID_PATTERN)).optional(),
   global_max_parallel: z.number().int().min(1).max(32).optional(),
   pause_run_on_limit: z.boolean().optional(),
   park_threshold: z.number().min(0.1).max(1).optional(),

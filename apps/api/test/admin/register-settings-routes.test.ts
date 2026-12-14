@@ -49,7 +49,7 @@ describe('PUT /v1/settings', () => {
     const { deps, app } = await setup();
     for (const p of [{}, { park_threshold: 0.05 }, { park_threshold: 1.1 }, { global_max_parallel: 0 }, { global_max_parallel: 33 }, { memory_last_n: 201 },
       { retention_days: 0 }, { run_budget_base: -1 }, { fast_test: [] }, { fast_test: 'pnpm test' }, { git_user_email: 'ab' }, { git_user_name: '' },
-      { disallowed_models: ['gpt'] }, { nonsense: 1 }]) {
+      { disallowed_models: ['bad model!'] }, { nonsense: 1 }]) {
       expect((await put(app, p)).statusCode).toBe(422);
     }
     expect(deps.db.state.events).toEqual([]);

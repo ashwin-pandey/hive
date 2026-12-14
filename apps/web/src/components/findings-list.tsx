@@ -30,7 +30,7 @@ export function FindingsList(props: { findings: Finding[] | undefined }): ReactE
   }
 
   return (
-    <section data-testid="task-findings" className="stack">
+    <section data-testid="task-findings" className="dsec">
       <h3>Findings</h3>
       {body}
     </section>

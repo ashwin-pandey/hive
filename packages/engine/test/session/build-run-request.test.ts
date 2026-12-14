@@ -12,7 +12,7 @@ describe('buildRunRequest', () => {
     const env = createTestEnv();
     seedWorld(env.db); seedRun(env.db); seedTask(env.db, { n: 1, state: 'building' }); seedSession(env.db, { state: 'starting' });
     const req = await buildRunRequest(env.ctx, makeHandle(env, 's_00000001'), { workdir: '/work/wt', prompt, policy });
-    expect(req).toEqual({ sessionId: 's_00000001', runId: 'r-000001', taskId: 'r-000001.t1', role: 'builder', model: 'haiku', workdir: '/work/wt', prompt: 'USR', system: 'SYS', limits: { maxTurns: 60, timeoutMs: 1200000 }, policy: { allowedTools: ['Read', 'Edit'], disallowedTools: ['Bash(git push*)'], settingsPath: policy.settingsPath }, accountConfigDir: '/home/orch/accounts/a_000001/claude', gitIdentity: { name: 'orchestrator', email: 'orchestrator@localhost' }, env: {}, rawLogPath: '/home/orch/logs/r-000001/s_00000001.raw.jsonl' });
+    expect(req).toEqual({ sessionId: 's_00000001', runId: 'r-000001', taskId: 'r-000001.t1', role: 'builder', model: 'haiku', workdir: '/work/wt', prompt: 'USR', system: 'SYS', limits: { maxTurns: 60, timeoutMs: 1200000 }, policy: { allowedTools: ['Read', 'Edit'], disallowedTools: ['Bash(git push*)'], settingsPath: policy.settingsPath }, claudeCommand: null, accountConfigDir: '/home/orch/accounts/a_000001/claude', gitIdentity: { name: 'orchestrator', email: 'orchestrator@localhost' }, env: {}, rawLogPath: '/home/orch/logs/r-000001/s_00000001.raw.jsonl' });
   });
   it('qa and planner requests have no git identity and their own limits; git settings come from the database', async () => {
     const env = createTestEnv();

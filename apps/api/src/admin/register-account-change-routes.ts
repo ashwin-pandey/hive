@@ -10,11 +10,13 @@ import { parseIdParam } from '../util/parse-id-param';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { parseWith } from '../util/parse-with';
 import { toApiAccount } from '../views/admin-views';
+import { commandSchema } from './command-schema';
 
 const patchAccountSchema = z.strictObject({
   label: z.string().min(1).max(64).optional(),
   state: z.enum(AccountState).optional(),
   max_sessions_per_5h: z.number().int().min(1).nullable().optional(),
+  command: commandSchema.nullable().optional(),
 }).refine((b) => Object.keys(b).length > 0, { message: 'Send at least one property.' });
 
 function loadAccount(deps: Pick<ApiDeps, 'db'>, raw: unknown): Account {
@@ -35,6 +37,7 @@ export function registerAccountChangeRoutes(app: FastifyInstance, deps: Pick<Api
     if (body.label !== undefined) patch.label = body.label;
     if (body.state !== undefined) patch.state = body.state;
     if (body.max_sessions_per_5h !== undefined) patch.max_sessions_per_5h = body.max_sessions_per_5h;
+    if (body.command !== undefined) patch.command = body.command;
     deps.db.tx((t) => {
       t.updateAccount(account.id, patch);
       t.insertEvent({ run_id: null, task_id: null, session_id: null, ts: deps.clock.now(), kind: 'account.changed', payload: { account_id: account.id, change: 'updated' } });

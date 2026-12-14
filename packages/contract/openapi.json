@@ -3954,6 +3954,205 @@
           }
         }
       }
+    },
+    "/prompts/planner": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "getPlannerPrompt",
+        "summary": "The planner prompt in use",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerPrompt"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "unauthorized"
+            ]
+          },
+          "403": {
+            "description": "forbidden_origin",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "forbidden_origin"
+            ]
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "internal_error"
+            ]
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "putPlannerPrompt",
+        "summary": "Save an edited planner prompt (applies to the next planner session)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutPlannerPromptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerPrompt"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "unauthorized"
+            ]
+          },
+          "403": {
+            "description": "forbidden_origin",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "forbidden_origin"
+            ]
+          },
+          "422": {
+            "description": "validation_failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "validation_failed"
+            ]
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "internal_error"
+            ]
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "settings"
+        ],
+        "operationId": "resetPlannerPrompt",
+        "summary": "Go back to the packaged planner prompt",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerPrompt"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "unauthorized"
+            ]
+          },
+          "403": {
+            "description": "forbidden_origin",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "forbidden_origin"
+            ]
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "x-error-codes": [
+              "internal_error"
+            ]
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4080,11 +4279,8 @@
       },
       "ModelAlias": {
         "type": "string",
-        "enum": [
-          "sonnet",
-          "haiku",
-          "opus"
-        ]
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$",
+        "description": "The model as the provider's CLI takes it. Claude Code: sonnet, haiku or opus. Antigravity and Codex: the model id the CLI lists, for example gemini-4-carbon-high or gpt-5-codex."
       },
       "Preset": {
         "type": "string",
@@ -4096,6 +4292,8 @@
         "type": "string",
         "enum": [
           "claude_code",
+          "antigravity",
+          "codex",
           "fake"
         ]
       },
@@ -5597,6 +5795,20 @@
             "type": "string",
             "format": "date-time",
             "description": "ISO 8601 UTC"
+          },
+          "command": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_@%+=,./~-]+$",
+                "description": "Optional executable to run instead of the default claude binary: a name on PATH or an absolute path. Started directly, never through a shell."
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -5613,7 +5825,8 @@
           "seven_day_resets_at",
           "rate_status",
           "rate_updated_at",
-          "created_at"
+          "created_at",
+          "command"
         ],
         "additionalProperties": false
       },
@@ -5633,6 +5846,20 @@
               {
                 "type": "integer",
                 "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "command": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_@%+=,./~-]+$",
+                "description": "Optional executable to run instead of the default claude binary: a name on PATH or an absolute path. Started directly, never through a shell."
               },
               {
                 "type": "null"
@@ -5662,6 +5889,20 @@
               {
                 "type": "integer",
                 "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "command": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_@%+=,./~-]+$",
+                "description": "Optional executable to run instead of the default claude binary: a name on PATH or an absolute path. Started directly, never through a shell."
               },
               {
                 "type": "null"
@@ -6408,6 +6649,46 @@
         },
         "required": [],
         "additionalProperties": false
+      },
+      "PlannerPrompt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "default_text",
+          "is_default",
+          "placeholders"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "default_text": {
+            "type": "string"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "placeholders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PutPlannerPromptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 60000
+          }
+        }
       }
     }
   }

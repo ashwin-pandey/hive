@@ -55,6 +55,7 @@ export async function buildRunRequest(ctx: EngineCtx, h: SessionHandle, a: Reque
       disallowedTools: a.policy.disallowedTools,
       settingsPath: a.policy.settingsPath,
     },
+    claudeCommand: account.command,
     accountConfigDir: account.config_dir,
     gitIdentity,
     env,

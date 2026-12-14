@@ -5,6 +5,7 @@ import { STDERR_LINE_MAX } from '../constants';
 import { LineFramer } from './line-framer';
 import { newSummary } from './new-summary';
 import { finalizeSummary } from './finalize-summary';
+import { ingestEvent } from './ingest-event';
 import { normalizeLine } from './normalize-line';
 import { truncate } from './truncate';
 
@@ -13,6 +14,8 @@ export interface StdoutProcessorOptions {
   raw: Pick<RawCapture, 'write'>;
   log: Logger;
   maxLineBytes?: number;                  // passed to LineFramer
+  /** Provider-specific line parser; defaults to the Claude Code stream-json parser. */
+  normalize?: (parsed: unknown, acc: SummaryAccumulator) => SessionEvent[];
 }
 
 function errorMessage(err: unknown): string {
@@ -53,6 +56,18 @@ export class StdoutProcessor {
     }
   }
 
+  /** Adds events produced outside stdout (for example a usage lookup after the process ended): folds them into the summary and emits them. */
+  inject(events: SessionEvent[]): void {
+    for (const e of events) {
+      try {
+        ingestEvent(this.acc, e);
+      } catch (err) {
+        this.logSafe('inject ingest failed', errorMessage(err));
+      }
+      this.emit(e);
+    }
+  }
+
   get summary(): StreamSummary {
     try {
       return finalizeSummary(this.acc);
@@ -86,7 +101,7 @@ export class StdoutProcessor {
       return;
     }
 
-    for (const e of normalizeLine(parsed, this.acc)) this.emit(e);
+    for (const e of (this.opts.normalize ?? normalizeLine)(parsed, this.acc)) this.emit(e);
   }
 
   private emit(e: SessionEvent): void {

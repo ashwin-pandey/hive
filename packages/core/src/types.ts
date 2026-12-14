@@ -78,6 +78,7 @@ export interface Task {
 export interface TaskDep { task_id: TaskId; depends_on: TaskId }
 export interface Account {
   id: AccountId; provider: Provider; label: string; config_dir: string; state: AccountState;
+  command: string | null;                   // optional executable to run instead of the default claude binary (a name on PATH or an absolute path); null = default
   max_sessions_per_5h: number | null;       // manual cap; null = no manual cap
   limit_until: EpochMs | null;              // set when the provider reported a limit hit; epoch ms of resetsAt
   five_hour_utilization: number | null;     // 0..1 from rate_limit_event unifiedWindows.five_hour

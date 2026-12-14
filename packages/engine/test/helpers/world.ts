@@ -130,7 +130,7 @@ export async function createWorld(opts: WorldOptions = {}): Promise<World> {
   }
   const depRows: TaskDep[] = depPairs.map(([n, m]) => ({ task_id: taskId(n), depends_on: taskId(m) }));
   const account = (id: string, label: string): Account => ({
-    id: id as Account['id'], provider: 'fake', label, config_dir: configDir(id), state: 'connected',
+    id: id as Account['id'], provider: 'fake', label, config_dir: configDir(id), command: null, state: 'connected',
     max_sessions_per_5h: null, limit_until: null, five_hour_utilization: null, five_hour_resets_at: null,
     seven_day_utilization: null, seven_day_resets_at: null, rate_status: null, rate_updated_at: null, created_at: T0,
   });

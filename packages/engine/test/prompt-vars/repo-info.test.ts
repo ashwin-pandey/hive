@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createTestEnv } from '../../src/testing/test-env';
 import { seedRun } from '../../src/testing/seed';
 import { readRepoInfo } from '../../src/prompt-vars/read-repo-info';
-import { resolveFastTest } from '../../src/prompt-vars/resolve-fast-test';
+import { BOOTSTRAP_FAST_TEST, isBootstrapFastTest, isNewProject, resolveFastTest } from '../../src/prompt-vars/resolve-fast-test';
 
 const MIRROR = '/mirror.git';
 const REF = 'refs/remotes/origin/main';
@@ -65,8 +65,23 @@ describe('resolveFastTest', () => {
     const env = createTestEnv();
     const run = seedRun(env.db, { fast_test: null });
     env.db.tables.repoPolicies.set('acme/app', { repo: 'acme/app', require_ticket: true, test_argv: null, updated_at: 1 });
-    const r = resolveFastTest(env.ctx, run, { files: ['README.md'], readme: null, package_json: null });
+    const r = resolveFastTest(env.ctx, run, { files: ['README.md', 'src/app.js'], readme: null, package_json: null });
     expect(r.ok).toBe(false);
     expect(!r.ok && r.error).toMatch(/^No test command found\. Looked for:/);
+  });
+  it('an empty repository or one with only docs gets the placeholder fast test', () => {
+    const env = createTestEnv();
+    const run = seedRun(env.db, { fast_test: null });
+    for (const files of [[], ['README.md'], ['README.md', 'LICENSE', '.gitignore', 'docs/notes.md']]) {
+      expect(resolveFastTest(env.ctx, run, { files, readme: null, package_json: null })).toEqual({ ok: true, argv: BOOTSTRAP_FAST_TEST, source: 'bootstrap' });
+    }
+  });
+  it('isNewProject is false as soon as there is source or a manifest; isBootstrapFastTest matches only the placeholder', () => {
+    expect(isNewProject(['README.md', 'src/main.py'])).toBe(false);
+    expect(isNewProject(['package.json'])).toBe(false);
+    expect(isNewProject([])).toBe(true);
+    expect(isBootstrapFastTest(BOOTSTRAP_FAST_TEST)).toBe(true);
+    expect(isBootstrapFastTest(['git', 'diff'])).toBe(false);
+    expect(isBootstrapFastTest(null)).toBe(false);
   });
 });

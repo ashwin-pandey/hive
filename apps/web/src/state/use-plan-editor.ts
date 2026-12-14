@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { PlanBody, PlanDetail } from '../api/types';
 
 export interface PlanEditorState {
@@ -20,13 +20,12 @@ export function usePlanEditor(detail: PlanDetail | undefined): PlanEditorState {
   const planId = detail?.plan.id;
   const etag = detail?.etag;
 
-  const [text, setText] = useState<string>(base);
-
-  // A newly loaded plan version (new id or etag) replaces the text and drops the edit.
-  useEffect(() => {
-    setText(base);
-    // `base` is derived from the same detail; the id/etag pair identifies when it changes.
-  }, [planId, etag]);
+  // An edit belongs to the plan version it was typed against. A newly loaded version (new id or
+  // etag) shows its own text again, so the edit is dropped without a flash of empty text.
+  const key = `${planId ?? ''}:${etag ?? ''}`;
+  const [edit, setEdit] = useState<{ key: string; text: string } | null>(null);
+  const text = edit !== null && edit.key === key ? edit.text : base;
+  const setText = (next: string): void => setEdit({ key, text: next });
 
   let parsed: PlanBody | null = null;
   if (text !== '') {

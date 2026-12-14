@@ -12,7 +12,7 @@ describe('index.html', () => {
     expect(html).toMatch(/^<!doctype html>/i);
     expect(html).toContain('<div id="root"></div>');
     expect(html).toContain('<script type="module" src="/src/main.tsx"></script>');
-    expect(html).toContain('<title>SolarSquare Orchestrator</title>');
+    expect(html).toContain('<title>Hive</title>');
     expect(html).toContain('<html lang="en">');
   });
   it('links the Google Fonts for Noto Sans and Geist Mono', () => {
@@ -24,9 +24,10 @@ describe('index.html', () => {
 
 describe('main.tsx', () => {
   const src = existsSync(resolve(root, 'src/main.tsx')) ? read('src/main.tsx') : '';
-  it('imports the two style files', () => {
+  it('imports the style files, theme last', () => {
     expect(src).toContain("import './styles/tokens.css'");
     expect(src).toContain("import './styles/base.css'");
+    expect(src).toContain("import './styles/theme.css'");
   });
   it('mounts App inside ApiProvider and StoreProvider with a same-origin requester', () => {
     expect(src).toContain('createRoot');
@@ -38,20 +39,5 @@ describe('main.tsx', () => {
   });
   it('has no default export', () => {
     expect(src).not.toMatch(/export default/);
-  });
-});
-
-describe('solarsquare-logo.svg', () => {
-  const svg = existsSync(resolve(root, 'public/solarsquare-logo.svg')) ? read('public/solarsquare-logo.svg') : '';
-  it('is an svg with an accessible SolarSquare title and a 24 px design height', () => {
-    expect(svg).toContain('<svg');
-    expect(svg).toContain('xmlns="http://www.w3.org/2000/svg"');
-    expect(svg).toContain('<title>SolarSquare</title>');
-    expect(svg).toContain('viewBox=');
-    expect(svg).toContain('SolarSquare</text>');
-  });
-  it('uses the brand colours', () => {
-    expect(svg).toContain('#FFC11F');
-    expect(svg).toContain('#0E0D0B');
   });
 });

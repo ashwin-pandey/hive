@@ -10,8 +10,8 @@ import type {
   SessionEvent,
 } from '@orch/core/ports';
 import { spawnFailedFinish } from '../spawn-failed-finish';
-import { buildArgv } from './build-argv';
-import { buildEnv } from './build-env';
+import { claudeDialect } from './claude-dialect';
+import type { RunDialect } from '../run-dialect';
 import { DeadlineWatch } from './deadline-watch';
 import { killProcessGroup } from './kill-process-group';
 import { RawCapture } from './raw-capture';
@@ -27,7 +27,7 @@ function errMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-/** One `claude` process: spawn, stream, cancel and finish. */
+/** One agent CLI process (Claude Code unless another dialect is given): spawn, stream, cancel and finish. */
 export class ClaudeRun implements AgentRun {
   readonly pid: number | null = null;
   readonly finished: Promise<RunFinish>;
@@ -42,7 +42,10 @@ export class ClaudeRun implements AgentRun {
   private cancelReason: CancelReason | null = null;
   private failedDone = false;
 
-  constructor(cfg: ClaudeAdapterConfig, deps: AdapterDeps, req: RunRequest, onEvent: (e: SessionEvent) => void) {
+  private readonly dialect: RunDialect;
+
+  constructor(cfg: ClaudeAdapterConfig, deps: AdapterDeps, req: RunRequest, onEvent: (e: SessionEvent) => void, dialect: RunDialect = claudeDialect) {
+    this.dialect = dialect;
     this.cfg = cfg;
     this.deps = deps;
     this.start = deps.clock.mono();
@@ -63,9 +66,10 @@ export class ClaudeRun implements AgentRun {
 
     let child: ChildProcess;
     try {
-      child = spawn(cfg.claudeBin, buildArgv(req), {
+      dialect.prepare?.(req, cfg);
+      child = spawn(dialect.bin(cfg, req), dialect.argv(req, cfg), {
         cwd: req.workdir,
-        env: buildEnv(req, cfg),
+        env: dialect.env(req, cfg),
         stdio: ['ignore', 'pipe', 'pipe'],
         detached: true,
       });
@@ -92,7 +96,7 @@ export class ClaudeRun implements AgentRun {
     this.pid = pid;
 
     const raw = new RawCapture(deps.fs, deps.log, req.rawLogPath);
-    const stdout = new StdoutProcessor({ onEvent: this.emit, raw, log: deps.log });
+    const stdout = new StdoutProcessor({ onEvent: this.emit, raw, log: deps.log, normalize: dialect.createNormalizer(req) });
     const stderr = new StderrCollector();
 
     this.deadline = new DeadlineWatch(deps.clock, deps.every, req.limits.timeoutMs, () => {
@@ -114,6 +118,17 @@ export class ClaudeRun implements AgentRun {
         for (const e of stderr.end()) this.emit(e);
         this.deadline?.stop();
         killProcessGroup(pid, 'SIGKILL');
+        if (dialect.afterRun !== undefined) {
+          try {
+            stdout.inject(await dialect.afterRun(req, cfg, deps));
+          } catch (error) {
+            try {
+              deps.log.warn('afterRun failed', { error: errMessage(error) });
+            } catch {
+              // ignore
+            }
+          }
+        }
         await raw.flush();
         this.resolveFinished({
           exit_code: code,

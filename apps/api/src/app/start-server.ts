@@ -8,7 +8,7 @@ export interface ListenableApp {
 }
 export interface StartServerArgs {
   app: ListenableApp;
-  deps: Pick<ApiDeps, 'config' | 'token' | 'engine' | 'intervals' | 'db' | 'clock'>;
+  deps: Pick<ApiDeps, 'config' | 'token' | 'tokenRequired' | 'engine' | 'intervals' | 'db' | 'clock'>;
   print(line: string): void;
 }
 
@@ -20,7 +20,11 @@ export async function startServer(a: StartServerArgs): Promise<{ port: number; s
   const purge = a.deps.intervals.setInterval(() => {
     purgeIdempotency(a.deps);
   }, 3600000);
-  a.print(`Orchestrator ready: http://127.0.0.1:${port}/?t=${a.deps.token}`);
+  a.print(
+    a.deps.tokenRequired === false
+      ? `Orchestrator ready: http://127.0.0.1:${port}/`
+      : `Orchestrator ready: http://127.0.0.1:${port}/?t=${a.deps.token}`,
+  );
   return {
     port,
     async stop(): Promise<void> {

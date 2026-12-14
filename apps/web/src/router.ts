@@ -3,10 +3,14 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 export type Route =
   | { name: 'redirect' }
   | { name: 'runs'; state: string | null }
-  | { name: 'run'; runId: string; taskId: string | null; phase: string }
+  | { name: 'run'; runId: string; taskId: string | null; phase: string; tab: RunTab | null }
   | { name: 'plan'; runId: string }
   | { name: 'accounts' }
+  | { name: 'settings' }
   | { name: 'not_found' };
+
+export type RunTab = 'timeline' | 'plan' | 'branches' | 'memory';
+export const RUN_TABS: readonly RunTab[] = ['timeline', 'plan', 'branches', 'memory'];
 
 const RUN_STATES: ReadonlySet<string> = new Set([
   'planning',
@@ -41,6 +45,9 @@ export function matchRoute(url: string): Route {
   if (pathname === '/settings/accounts') {
     return { name: 'accounts' };
   }
+  if (pathname === '/settings') {
+    return { name: 'settings' };
+  }
 
   const segments = pathname.split('/');
   // segments[0] is '' because pathname starts with '/'
@@ -48,11 +55,13 @@ export function matchRoute(url: string): Route {
     const runId = segments[2] ?? '';
     const task = params.get('task');
     const phase = params.get('phase');
+    const tab = params.get('tab');
     return {
       name: 'run',
       runId,
       taskId: task !== null && TASK_ID_RE.test(task) ? task : null,
       phase: phase !== null && phase !== '' ? phase : 'all',
+      tab: RUN_TABS.find((t) => t === tab) ?? null,
     };
   }
   if (

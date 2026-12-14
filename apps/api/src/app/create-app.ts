@@ -29,6 +29,7 @@ import { registerAccountChangeRoutes } from '../admin/register-account-change-ro
 import { registerProfileRoutes } from '../admin/register-profile-routes';
 import { registerProfileChangeRoutes } from '../admin/register-profile-change-routes';
 import { registerSettingsRoutes } from '../admin/register-settings-routes';
+import { registerPromptRoutes } from '../admin/register-prompt-routes';
 import { registerRepoPolicyRoutes } from '../admin/register-repo-policy-routes';
 import { registerStreamRoute } from '../sse/register-stream-route';
 
@@ -55,7 +56,7 @@ export async function createApp(deps: ApiDeps): Promise<FastifyInstance> {
   app.setErrorHandler(createErrorHandler(deps.log));
   registerNotFound(app);
   registerJsonParser(app);
-  registerAuthGuard(app, { token: deps.token, getPort: deps.getPort });
+  registerAuthGuard(app, { token: deps.token, getPort: deps.getPort, tokenRequired: deps.tokenRequired !== false });
 
   registerHealthRoutes(app, deps);
   registerRunReadRoutes(app, deps);
@@ -75,6 +76,7 @@ export async function createApp(deps: ApiDeps): Promise<FastifyInstance> {
   registerProfileRoutes(app, deps);
   registerProfileChangeRoutes(app, deps);
   registerSettingsRoutes(app, deps);
+  registerPromptRoutes(app, deps);
   registerRepoPolicyRoutes(app, deps);
 
   const streams = registerStreamRoute(app, deps);

@@ -104,9 +104,10 @@ CREATE INDEX task_dep_depends_on_idx ON task_dep (depends_on);
 
 CREATE TABLE account (
   id                     TEXT PRIMARY KEY CHECK (id GLOB 'a_*'),
-  provider               TEXT NOT NULL CHECK (provider IN ('claude_code', 'fake')),
+  provider               TEXT NOT NULL CHECK (provider IN ('claude_code', 'antigravity', 'codex', 'fake')),
   label                  TEXT NOT NULL UNIQUE,
   config_dir             TEXT NOT NULL,
+  command                TEXT,
   state                  TEXT NOT NULL CHECK (state IN ('connected', 'disconnected', 'disabled')),
   max_sessions_per_5h    INTEGER CHECK (max_sessions_per_5h IS NULL OR max_sessions_per_5h >= 1),
   limit_until            INTEGER,
@@ -123,7 +124,7 @@ CREATE TABLE profile (
   id           TEXT PRIMARY KEY CHECK (id GLOB 'pf_*'),
   account_id   TEXT NOT NULL REFERENCES account (id),
   label        TEXT NOT NULL,
-  model        TEXT NOT NULL CHECK (model IN ('sonnet', 'haiku', 'opus')),
+  model        TEXT NOT NULL CHECK (length(model) BETWEEN 1 AND 80),
   roles        TEXT NOT NULL CHECK (json_valid(roles) AND json_type(roles) = 'array' AND json_array_length(roles) >= 1),
   max_parallel INTEGER NOT NULL DEFAULT 1 CHECK (max_parallel >= 1),
   state        TEXT NOT NULL DEFAULT 'active' CHECK (state IN ('active', 'disabled')),

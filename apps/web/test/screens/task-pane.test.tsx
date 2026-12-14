@@ -39,7 +39,7 @@ describe('TaskPane content', () => {
     expect(screen.getByTestId('task-pane-state').textContent).toBe('Needs you');
     expect(screen.getByTestId('task-pane-needs-reason').textContent).toBe('Out of attempts');
     expect(screen.getByTestId('task-pane-last-failure').textContent).toContain('Unit tests failed');
-    expect(screen.getByTestId('task-pane-last-failure').className).toContain('mono');
+    expect(screen.getByTestId('task-pane-last-failure').className).toContain('pre');
     expect(screen.getByTestId('task-pane-description').textContent).toBe(t2.description);
   });
   it('omits needs-reason and last-failure when there are none', () => {

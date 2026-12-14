@@ -7,6 +7,7 @@ import { validateRepo } from '../validate/validate-repo';
 import { validateSha } from '../validate/validate-sha';
 import type { GitContext } from './git-context';
 import { runGit } from './run-git';
+import { seedEmptyBase } from './seed-empty-base';
 
 export async function fetchBase(ctx: GitContext, repo: string, base: string): Promise<{ sha: string }> {
   validateRepo(repo);
@@ -17,7 +18,13 @@ export async function fetchBase(ctx: GitContext, repo: string, base: string): Pr
     if (check.exitCode === 1) {
       throw new GitError('invalid_input', `invalid base branch name: ${base}`);
     }
-    await runGit(ctx, fetchBaseArgv(mirror, base), { timeoutMs: 120000 });
+    try {
+      await runGit(ctx, fetchBaseArgv(mirror, base), { timeoutMs: 120000 });
+    } catch (e) {
+      // An empty repository has no base branch yet: create it with an empty initial commit, then fetch again.
+      if (!(e instanceof GitError) || e.kind !== 'ref_missing' || !(await seedEmptyBase(ctx, mirror, base))) throw e;
+      await runGit(ctx, fetchBaseArgv(mirror, base), { timeoutMs: 120000 });
+    }
     ctx.fault('fetch.afterFetch');
     const resolved = await runGit(ctx, resolveBaseArgv(mirror, base));
     const sha = resolved.stdout.trim();

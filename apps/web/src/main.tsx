@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/theme.css';
 import { createApi } from './api/create-api';
 import { createRequester } from './api/request';
 import { ApiProvider } from './api/use-api';

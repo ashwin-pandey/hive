@@ -12,11 +12,13 @@ import { parsePage } from '../util/parse-page';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports
 import { parseWith } from '../util/parse-with';
 import { toApiAccount } from '../views/admin-views';
+import { commandSchema } from './command-schema';
 
 const createAccountSchema = z.strictObject({
   provider: z.enum(Provider),
   label: z.string().min(1).max(64),
   max_sessions_per_5h: z.number().int().min(1).nullable().optional(),
+  command: commandSchema.nullable().optional(),
 });
 
 export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock' | 'rng' | 'fs' | 'paths' | 'config'>): void {
@@ -31,7 +33,9 @@ export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 
       throw new ApiError('conflict_state', `An account labelled "${body.label}" already exists.`);
     }
     const id = makeId('a_', 6, deps.rng, (c) => deps.db.read.getAccount(c as AccountId) !== null) as AccountId;
-    const configDir = deps.paths.accountConfigDir(id);
+    // The folder name says which CLI's login lives in it. Claude and the fake provider keep the original `claude`.
+    const folder = body.provider === 'antigravity' || body.provider === 'codex' ? body.provider : null;
+    const configDir = folder === null ? deps.paths.accountConfigDir(id) : deps.paths.accountConfigDir(id).replace(/\/claude$/, '/' + folder);
     await deps.fs.mkdir(configDir, { recursive: true });
     const now = deps.clock.now();
     const account: Account = {
@@ -39,6 +43,7 @@ export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 
       provider: body.provider,
       label: body.label,
       config_dir: configDir,
+      command: body.command ?? null,
       state: 'connected',
       max_sessions_per_5h: body.max_sessions_per_5h ?? deps.config.accounts.default_max_sessions_per_5h,
       limit_until: null,

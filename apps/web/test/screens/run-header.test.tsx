@@ -18,7 +18,6 @@ describe('RunHeader content', () => {
     expect(screen.getByTestId('run-goal').textContent).toBe('Add pagination to the tickets endpoint');
     expect(screen.getByTestId('run-repo').textContent).toBe('solarsquare/itt-api');
     expect(screen.getByTestId('run-branch').textContent).toBe('orch/r-4kx9m2/run');
-    expect(screen.getByTestId('run-branch').className).toContain('mono');
     expect(screen.getByTestId('run-ticket').textContent).toBe('ITT-412');
     expect(screen.getByTestId('run-state').textContent).toBe('Running');
     expect(screen.getByTestId('run-budget').textContent).toBe('3 of 22 sessions');

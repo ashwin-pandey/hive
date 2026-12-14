@@ -1,62 +1,77 @@
 import type { ReactElement } from 'react';
-import type { Task } from '../api/types';
+import type { Session, Task } from '../api/types';
 import { StatusBadge } from './status-badge';
 import { taskBadge } from '../lib/task-badge';
 import { waitChipText } from '../lib/wait-chip-text';
 import { depsLabel } from '../lib/deps-label';
+import { GATE_COLOR, GATE_NAMES, GATE_WORD, taskGates } from '../lib/task-gates';
 
-export function TaskTable(props: { tasks: Task[]; selectedId: string | null; onSelect: (taskId: string) => void }): ReactElement {
+export function TaskTable(props: {
+  tasks: Task[];
+  selectedId: string | null;
+  onSelect: (taskId: string) => void;
+  sessions?: Session[];
+}): ReactElement {
+  const sessions = props.sessions ?? [];
   return (
-    <table className="table" data-testid="task-table">
-      <thead>
-        <tr>
-          <th>Task</th>
-          <th>#</th>
-          <th>Phase</th>
-          <th>State</th>
-          <th>Wait</th>
-          <th>Attempts</th>
-          <th>Depends on</th>
-        </tr>
-      </thead>
-      <tbody>
-        {props.tasks.map((task) => (
-          <tr
+    <div role="table" aria-label="Tasks" data-testid="task-table">
+      <div className="trow-head" role="row">
+        <span role="columnheader">Task</span>
+        <span role="columnheader">Wait</span>
+        {GATE_NAMES.map((g) => (
+          <span key={g} role="columnheader">{g}</span>
+        ))}
+        <span role="columnheader">Try</span>
+        <span role="columnheader">Status</span>
+      </div>
+      {props.tasks.map((task) => {
+        const gates = taskGates(task, sessions);
+        return (
+          <div
             key={task.id}
+            className="trow"
+            role="row"
             data-testid={'task-row-' + task.id}
             aria-selected={task.id === props.selectedId ? 'true' : 'false'}
           >
-            <td>
+            <span className="tt" role="cell">
+              <span className="mono muted" style={{ fontSize: 11 }}>t{task.n}</span>{' '}
               <button
                 type="button"
-                className="btn btn-secondary"
+                className="name"
                 data-testid={'task-select-' + task.id}
                 onClick={() => props.onSelect(task.id)}
               >
                 {task.title}
               </button>
-            </td>
-            <td>t{task.n}</td>
-            <td>{task.phase}</td>
-            <td>
-              <span data-testid={'task-state-' + task.id}>
-                <StatusBadge {...taskBadge(task.state)} />
+              <br />
+              <span className="muted" style={{ fontSize: 12 }}>
+                {task.phase !== '' ? task.phase + ' · ' : ''}
+                {depsLabel(task)}
               </span>
-            </td>
-            <td>
+            </span>
+            <span role="cell">
               {task.wait_reason !== null ? (
                 <span className="chip" data-testid={'task-wait-' + task.id}>
                   {waitChipText(task.wait_reason)}
                 </span>
               ) : null}
-            </td>
-            <td>
-              <span data-testid={'task-attempt-' + task.id}>{task.attempt} of 3 attempts</span>
-            </td>
-            <td>{depsLabel(task)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+            </span>
+            {gates.map((gate, i) => (
+              <span key={GATE_NAMES[i]} role="cell">
+                <span className="g" style={{ background: GATE_COLOR[gate] }} aria-hidden="true" />
+                <span className="sr-only">{GATE_NAMES[i]} {GATE_WORD[gate]}</span>
+              </span>
+            ))}
+            <span className="mono" role="cell" data-testid={'task-attempt-' + task.id}>
+              {task.attempt} of 3 attempts
+            </span>
+            <span role="cell" data-testid={'task-state-' + task.id}>
+              <StatusBadge {...taskBadge(task.state)} />
+            </span>
+          </div>
+        );
+      })}
+    </div>
   );
 }

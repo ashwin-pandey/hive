@@ -8,8 +8,10 @@ export type SessionOutcome = 'done' | 'incomplete' | 'failed' | 'limit_hit' | 'c
 export type SessionExitReason = 'exited' | 'timeout' | 'signal' | 'spawn_failed' | 'reaped' | 'killed_cancel' | 'killed_skip' | 'killed_run_cancel';
 export type ResultStatus = 'done' | 'blocked' | 'needs_input';
 export type Role = 'planner' | 'builder' | 'qa';
-export type ModelAlias = 'sonnet' | 'haiku' | 'opus';
-export type Provider = 'claude_code' | 'fake';
+/** Claude: sonnet, haiku or opus. Antigravity and Codex: the model id their CLI lists. */
+export interface PlannerPrompt { text: string; default_text: string; is_default: boolean; placeholders: string[] }
+export type ModelAlias = string;
+export type Provider = 'claude_code' | 'antigravity' | 'codex' | 'fake';
 export type FindingSeverity = 'info' | 'low' | 'medium' | 'high';
 export type Verdict = 'pass' | 'fail';
 export type CheckStatus = 'pass' | 'fail' | 'error' | 'timeout' | 'skipped';
@@ -71,7 +73,7 @@ export interface Finding {
 }
 export interface MemoryNote { seq: number; session_id: string; task_id: string | null; text: string; created_at: string }
 export interface Account {
-  id: string; provider: Provider; label: string; config_dir: string; state: AccountState;
+  id: string; provider: Provider; label: string; config_dir: string; command: string | null; state: AccountState;
   max_sessions_per_5h: number | null; limit_until: string | null;
   five_hour_utilization: number | null; five_hour_resets_at: string | null;
   seven_day_utilization: number | null; seven_day_resets_at: string | null;
@@ -102,8 +104,8 @@ export interface EventRow {
 export interface EventHistory { items: EventRow[]; newest_id: number }
 
 export interface CreateRunRequest { repo: string; base_branch?: string; goal: string; ticket?: string | null }
-export interface CreateAccountRequest { provider: Provider; label: string; max_sessions_per_5h?: number | null }
-export interface PatchAccountRequest { label?: string; state?: AccountState; max_sessions_per_5h?: number | null }
+export interface CreateAccountRequest { provider: Provider; label: string; max_sessions_per_5h?: number | null; command?: string | null }
+export interface PatchAccountRequest { label?: string; state?: AccountState; max_sessions_per_5h?: number | null; command?: string | null }
 export interface CreateProfileRequest { label: string; model: ModelAlias; roles: Role[]; max_parallel?: number }
 export interface PatchProfileRequest { label?: string; model?: ModelAlias; roles?: Role[]; max_parallel?: number; state?: ProfileState }
 export type PatchSettingsRequest = Partial<Settings>;

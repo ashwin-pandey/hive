@@ -198,6 +198,7 @@
             "provider": "claude_code",
             "label": "work",
             "config_dir": "/Users/me/.orch/accounts/a_4kx9m2",
+            "command": null,
             "state": "connected",
             "max_sessions_per_5h": null,
             "limit_until": null,

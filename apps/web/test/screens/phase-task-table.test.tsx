@@ -44,7 +44,7 @@ describe('PhaseTabs', () => {
 describe('TaskTable', () => {
   it('renders a row per task with title button, number, phase, state and attempts', () => {
     render(<TaskTable tasks={tasksOf('running')} selectedId={null} onSelect={() => undefined} />);
-    expect(screen.getByTestId('task-table').tagName).toBe('TABLE');
+    expect(screen.getByTestId('task-table').getAttribute('role')).toBe('table');
     expect(screen.getByTestId('task-select-r-4kx9m2.t2').textContent).toBe('Paginate the query');
     expect(screen.getByTestId('task-select-r-4kx9m2.t2').tagName).toBe('BUTTON');
     expect(screen.getByTestId('task-row-r-4kx9m2.t2').textContent).toContain('t2');

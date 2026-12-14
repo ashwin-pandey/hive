@@ -21,13 +21,17 @@ function signal(ctx: EngineCtx, pid: number, sig: 'SIGTERM' | 'SIGKILL'): void {
   }
 }
 
-/** True when the pid exists and its command line looks like one of our claude stream-json sessions. */
+/** True when the pid exists and its command line looks like one of our agent sessions (Claude or Antigravity stream-json, or `codex exec --json`). */
 export async function isAliveAndOurs(ctx: EngineCtx, pid: number): Promise<boolean> {
   if (!pidExists(ctx, pid)) return false;
   const res = await ctx.deps.exec.run(['ps', '-o', 'command=', '-p', String(pid)]);
   if (res.exitCode !== 0) return false;
   const bin = ctx.deps.claudeBin.slice(ctx.deps.claudeBin.lastIndexOf('/') + 1);
-  return res.stdout.includes('stream-json') && res.stdout.includes(bin);
+  const out = res.stdout;
+  const claudeOurs = out.includes('stream-json') && out.includes(bin);
+  const agyOurs = out.includes('--output-format stream-json') && /(^|[\s/])agy(\s|$)/.test(out);
+  const codexOurs = /(^|[\s/])codex(\s|$)/.test(out) && /\sexec\s/.test(out) && out.includes('--json');
+  return claudeOurs || agyOurs || codexOurs;
 }
 
 /** Stops a leftover agent process (only if ours) and ends its session row. */

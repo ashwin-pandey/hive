@@ -99,3 +99,26 @@ describe('registerAuthGuard: 401 for browser pages', () => {
     expect(res.statusCode).toBe(200);
   });
 });
+
+describe('registerAuthGuard: token not required (ORCH_NO_TOKEN=1)', () => {
+  async function buildOpen() {
+    const app = Fastify({ genReqId: () => 'req-o' });
+    app.setErrorHandler(createErrorHandler(log));
+    registerAuthGuard(app, { token: TOKEN, getPort: () => PORT, tokenRequired: false });
+    app.get('/v1/secret', async () => ({ secret: true }));
+    app.post('/v1/secret', async () => ({ posted: true }));
+    await app.ready();
+    return app;
+  }
+  it('lets a request without a token through', async () => {
+    const app = await buildOpen();
+    expect((await app.inject({ url: '/v1/secret', headers: { host: HOST } })).statusCode).toBe(200);
+  });
+  it('still rejects a wrong Host or a foreign Origin (DNS rebinding and cross-site posts)', async () => {
+    const app = await buildOpen();
+    const bad = await app.inject({ url: '/v1/secret', headers: { host: 'evil.example:8787' } });
+    expect(bad.statusCode).toBe(403);
+    const cross = await app.inject({ method: 'POST', url: '/v1/secret', headers: { host: HOST, origin: 'https://evil.example' }, payload: {} });
+    expect(cross.statusCode).toBe(403);
+  });
+});

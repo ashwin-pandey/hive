@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { ACCOUNT_ID_PATTERN, ModelAlias, Role } from '@orch/core/enums';
+import { ACCOUNT_ID_PATTERN, MODEL_ID_PATTERN, Role, isModelForProvider } from '@orch/core/enums';
 import type { AccountId, Profile, ProfileId } from '@orch/core/types';
 import type { ApiDeps } from '../api-deps';
 import { ApiError } from '../errors/api-error';
@@ -17,7 +17,7 @@ import { toApiProfile } from '../views/admin-views';
 
 const createProfileSchema = z.strictObject({
   label: z.string().min(1).max(64),
-  model: z.enum(ModelAlias),
+  model: z.string().regex(MODEL_ID_PATTERN),
   roles: z.array(z.enum(Role)).min(1).refine((r) => new Set(r).size === r.length, { message: 'roles must be unique' }),
   max_parallel: z.number().int().min(1).optional(),
 });
@@ -38,6 +38,12 @@ export function registerProfileRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 
   app.post('/v1/accounts/:accountId/profiles', async (request, reply) => {
     const body = parseWith(createProfileSchema, request.body);
     const accountId = loadAccountId((request.params as Record<string, unknown>).accountId);
+    const provider = deps.db.read.getAccount(accountId)!.provider;
+    if (!isModelForProvider(provider, body.model)) {
+      throw new ApiError('validation_failed', 'The request is invalid.', {
+        fields: [{ field: 'model', message: `${body.model} is not a model for provider ${provider}` }],
+      });
+    }
     if (deps.db.read.getSettings().disallowed_models.includes(body.model)) {
       throw new ApiError('disallowed_model', `The model ${body.model} is disallowed.`, {
         fields: [{ field: 'model', message: `${body.model} is listed in disallowed_models` }],

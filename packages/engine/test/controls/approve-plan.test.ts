@@ -56,7 +56,7 @@ describe('approvePlan', () => {
     const e2 = createTestEnv();
     seedWorld(e2.db); seedRun(e2.db, { state: 'awaiting_approval', fast_test: null });
     e2.db.tables.plans.set('r-000001.v1', { id: 'r-000001.v1', run_id: 'r-000001', version: 1, body: body as never, created_at: 1, approved_at: null });
-    e2.exec.on((a) => a.includes('ls-tree'), { stdout: 'README.md\n' });
+    e2.exec.on((a) => a.includes('ls-tree'), { stdout: 'README.md\nsrc/app.js\n' });
     e2.exec.on((a) => a.includes('show'), { exitCode: 128 });
     const r = await approvePlan(e2.ctx, 'r-000001', 'r-000001.v1');
     expect(r).toMatchObject({ ok: false, code: 'no_test_command' });

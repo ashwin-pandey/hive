@@ -19,7 +19,9 @@ describe('App routing', () => {
     open('/runs');
     expect(screen.getByTestId('app-shell')).toBeTruthy();
     expect(screen.getByTestId('app-header')).toBeTruthy();
-    expect(screen.getByTestId('brand-logo').getAttribute('src')).toBe('/solarsquare-logo.svg');
+    expect(screen.getByTestId('brand-logo').getAttribute('alt')).toBe('Hive');
+    expect(screen.getByTestId('app-topbar')).toBeTruthy();
+    expect(screen.queryByText(/Built for/i)).toBeNull();
     expect(screen.getByTestId('banner-region')).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('runs-table')).toBeTruthy());
   });

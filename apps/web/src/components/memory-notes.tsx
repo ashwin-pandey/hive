@@ -8,7 +8,7 @@ function bySeq(a: MemoryNote, b: MemoryNote): number {
 export function MemoryNotes(props: { notes: MemoryNote[]; taskId: string | null }): ReactElement {
   const { notes, taskId } = props;
   const section = (body: ReactElement): ReactElement => (
-    <section data-testid="task-memory" className="stack">
+    <section data-testid="task-memory" className="dsec">
       <h3>Run memory (untrusted notes from earlier sessions)</h3>
       {body}
     </section>

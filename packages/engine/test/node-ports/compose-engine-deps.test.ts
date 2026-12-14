@@ -35,10 +35,12 @@ describe('composeEngineDeps', () => {
     expect(deps.config.home).toBe('/h/orch');
     expect(Object.keys(deps).sort()).toEqual(['adapters', 'claudeBin', 'clock', 'config', 'db', 'exec', 'exit', 'fs', 'git', 'log', 'memory', 'paths', 'policy', 'prompts', 'rng', 'timers', 'universalDefault', 'usage']);
   });
-  it('builds both adapters: claude_code and fake', () => {
+  it('builds an adapter for every provider', () => {
     const { deps } = build();
-    expect(Object.keys(deps.adapters).sort()).toEqual(['claude_code', 'fake']);
+    expect(Object.keys(deps.adapters).sort()).toEqual(['antigravity', 'claude_code', 'codex', 'fake']);
     expect(deps.adapters.claude_code.provider).toBe('claude_code');
+    expect(deps.adapters.antigravity.provider).toBe('antigravity');
+    expect(deps.adapters.codex.provider).toBe('codex');
     expect(deps.adapters.fake.provider).toBe('fake');
   });
   it('builds the ops: every method named in ports.ts is a function', () => {

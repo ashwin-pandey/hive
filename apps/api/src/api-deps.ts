@@ -19,11 +19,23 @@ export interface Broadcaster {
   count(): number;
 }
 
+/** The editable planner prompt (implemented by the engine package, injected here). */
+export interface PlannerPromptStore {
+  get(): PlannerPromptView;
+  set(text: string): Promise<PlannerPromptView>;
+  reset(): Promise<PlannerPromptView>;
+}
+export interface PlannerPromptView { text: string; default_text: string; is_default: boolean; placeholders: string[] }
+
 export interface ApiDeps {
+  /** Planner prompt editor; absent in tests that do not need it. */
+  plannerPrompt?: PlannerPromptStore;
   db: Db; engine: EngineApi; clock: Clock; rng: Rng; fs: Fs; log: Logger; timers: Timers; intervals: Intervals;
   config: Config; paths: OrchPaths; graph: PlanGraphOps; broadcaster: Broadcaster;
   /** The per-process token (43 characters). */
   token: string;
+  /** false (ORCH_NO_TOKEN=1): the launch token is not required. Host and Origin checks still apply. Default true. */
+  tokenRequired?: boolean;
   /** Actual listening port, read on every request by the Host check. */
   getPort(): number;
   /** Directory holding the built console (index.html and assets/); null when there is none. */

@@ -16,15 +16,33 @@ const settings = s.settings!;
 const A = 'a_4kx9m2';
 
 describe('ProfilesList', () => {
-  it('renders a row per profile with label, model, roles and max parallel', () => {
+  it('renders an editable row per profile: label, model select, role pills and max parallel', () => {
     renderScreen(<ProfilesList accountId={A} profiles={profiles} />, { fixture: 'running' });
     expect(screen.getByTestId('profiles-a_4kx9m2')).toBeTruthy();
-    const r = screen.getByTestId('profile-row-pf_7bq2zc').textContent ?? '';
-    expect(r).toContain('planner-build');
-    expect(r).toContain('sonnet');
-    expect(r).toContain('planner, builder');
-    expect(r).toContain('Max parallel: 1');
-    expect(screen.getByTestId('profile-row-pf_9c3dxe').textContent).toContain('haiku');
+    expect(screen.getByTestId('profile-label-pf_7bq2zc').textContent).toContain('planner-build');
+    expect((screen.getByTestId('profile-model-pf_7bq2zc') as HTMLSelectElement).value).toBe('sonnet');
+    expect(screen.getByTestId('profile-role-pf_7bq2zc-planner').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('profile-role-pf_7bq2zc-builder').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('profile-role-pf_7bq2zc-qa').getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByTestId('profile-max-pf_7bq2zc').textContent).toBe('max 1');
+    expect((screen.getByTestId('profile-model-pf_9c3dxe') as HTMLSelectElement).value).toBe('haiku');
+  });
+  it('patches the model, a role, and the max parallel of a profile', async () => {
+    const updated = { ...profiles[0]! };
+    const view = renderScreen(<ProfilesList accountId={A} profiles={profiles} />, { fixture: 'running', extra: { 'PATCH /v1/profiles/pf_7bq2zc': { status: 200, body: updated } } });
+    await userEvent.selectOptions(screen.getByTestId('profile-model-pf_7bq2zc'), 'opus');
+    await userEvent.click(screen.getByTestId('profile-role-pf_7bq2zc-qa'));
+    await userEvent.click(screen.getByTestId('profile-max-inc-pf_7bq2zc'));
+    await waitFor(() => expect(view.fake.calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([
+      { model: 'opus' }, { roles: ['planner', 'builder', 'qa'] }, { max_parallel: 2 },
+    ]));
+  });
+  it('refuses to remove the last role and keeps max parallel at 1 or more', async () => {
+    const view = renderScreen(<ProfilesList accountId={A} profiles={profiles} />, { fixture: 'running' });
+    await userEvent.click(screen.getByTestId('profile-role-pf_9c3dxe-qa'));
+    expect(screen.getByTestId('profile-error-pf_9c3dxe').textContent).toContain('at least one role');
+    expect((screen.getByTestId('profile-max-dec-pf_9c3dxe') as HTMLButtonElement).disabled).toBe(true);
+    expect(view.fake.calls.some((c) => c.method === 'PATCH')).toBe(false);
   });
   it('shows only the profiles of the given account', () => {
     const other = { ...profiles[0]!, id: 'pf_zzzzzz', account_id: 'a_other1' };
@@ -112,5 +130,37 @@ describe('ProfileForm', () => {
   it('works while settings are not loaded yet', () => {
     renderScreen(<ProfileForm accountId={A} settings={null} />, { fixture: 'running' });
     expect((screen.getByTestId('profile-model') as HTMLSelectElement).options).toHaveLength(3);
+  });
+});
+
+
+describe('profiles for Antigravity and Codex accounts take model ids', () => {
+  it('the add form shows a text input with suggestions, starts at the first suggestion, and posts the typed id', async () => {
+    const view = renderScreen(<ProfileForm accountId={A} settings={null} provider="antigravity" />, { fixture: 'running', extra: { 'POST /v1/accounts/a_4kx9m2/profiles': { status: 201, body: profiles[0]! } } });
+    const input = screen.getByTestId('profile-model') as HTMLInputElement;
+    expect(input.tagName).toBe('INPUT');
+    expect(input.value).toBe('gemini-4-carbon-high');
+    await userEvent.type(screen.getByTestId('profile-label'), 'g');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'gemini-4-neon-high');
+    await userEvent.click(screen.getByTestId('profile-role-builder'));
+    await userEvent.click(screen.getByTestId('profile-submit'));
+    await waitFor(() => expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ label: 'g', model: 'gemini-4-neon-high', roles: ['builder'] }));
+  });
+  it('Codex starts at gpt-5-codex', () => {
+    renderScreen(<ProfileForm accountId={A} settings={null} provider="codex" />, { fixture: 'running' });
+    expect((screen.getByTestId('profile-model') as HTMLInputElement).value).toBe('gpt-5-codex');
+  });
+  it('a row shows the model as editable text and patches it on blur', async () => {
+    const view = renderScreen(<ProfilesList accountId={A} profiles={profiles.map((p) => ({ ...p, model: 'gemini-4-carbon-high' }))} provider="antigravity" />, { fixture: 'running', extra: { 'PATCH /v1/profiles/pf_7bq2zc': { status: 200, body: profiles[0]! } } });
+    const input = screen.getByTestId('profile-model-pf_7bq2zc') as HTMLInputElement;
+    expect(input.value).toBe('gemini-4-carbon-high');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'gemini-4-neon-high{Enter}');
+    await waitFor(() => expect(view.fake.calls.find((c) => c.method === 'PATCH')?.body).toEqual({ model: 'gemini-4-neon-high' }));
+  });
+  it('Claude accounts keep the fixed model list', () => {
+    renderScreen(<ProfileForm accountId={A} settings={null} />, { fixture: 'running' });
+    expect((screen.getByTestId('profile-model') as HTMLSelectElement).tagName).toBe('SELECT');
   });
 });

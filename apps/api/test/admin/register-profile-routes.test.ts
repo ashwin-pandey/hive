@@ -68,3 +68,31 @@ describe('POST /v1/accounts/:accountId/profiles', () => {
     expect((await create(app, { label: 'x', model: 'haiku', roles: ['qa'] }, 'a_zzzzzz')).statusCode).toBe(404);
   });
 });
+
+describe('model validation per provider', () => {
+  const withAccounts = async () => {
+    const db = createFakeDb({ accounts: [makeAccount(), makeAccount({ id: 'a_agy111', label: 'g', provider: 'antigravity' }), makeAccount({ id: 'a_cdx111', label: 'c', provider: 'codex' })], profiles: [] });
+    const deps = makeDeps({ db });
+    return makeRouteApp(deps, registerProfileRoutes);
+  };
+  it('Antigravity and Codex accept their own model ids', async () => {
+    const app = await withAccounts();
+    expect((await create(app, { label: 'p', model: 'gemini-4-carbon-high', roles: ['builder'] }, 'a_agy111')).statusCode).toBe(201);
+    const res = await create(app, { label: 'p', model: 'gpt-5-codex', roles: ['qa'] }, 'a_cdx111');
+    expect(res.statusCode).toBe(201);
+    expect(res.json().model).toBe('gpt-5-codex');
+  });
+  it('Claude accounts only accept the Claude aliases', async () => {
+    const app = await withAccounts();
+    const res = await create(app, { label: 'p', model: 'gemini-4-carbon-high', roles: ['builder'] });
+    expect(res.statusCode).toBe(422);
+    expect(JSON.stringify(res.json())).toContain('not a model for provider claude_code');
+    expect((await create(app, { label: 'p', model: 'sonnet', roles: ['builder'] })).statusCode).toBe(201);
+  });
+  it('rejects a model id with spaces or shell characters', async () => {
+    const app = await withAccounts();
+    for (const model of ['gpt 5', 'x;rm', '', '-flag']) {
+      expect((await create(app, { label: 'p', model, roles: ['builder'] }, 'a_cdx111')).statusCode).toBe(422);
+    }
+  });
+});

@@ -52,7 +52,7 @@ export function makeTask(n: number, over: Partial<Task> = {}): Task {
 
 export function makeAccount(over: Partial<Account> = {}): Account {
   return {
-    id: 'a_abc123', provider: 'claude_code', label: 'main', config_dir: '/x', state: 'connected',
+    id: 'a_abc123', provider: 'claude_code', label: 'main', config_dir: '/x', command: null, state: 'connected',
     max_sessions_per_5h: null, limit_until: null, five_hour_utilization: null, five_hour_resets_at: null,
     seven_day_utilization: null, seven_day_resets_at: null, rate_status: null, rate_updated_at: null,
     created_at: 1000, ...over,

@@ -29,6 +29,17 @@ Size budgets and rules:
 9. `allow_empty` is true only for a task that may legitimately change no file.
 10. Order tasks so foundations come first. Use the same `phase` label for tasks of one phase.
 
+New project rule. When the repository file list is empty or holds only a README, license, ignore files or docs (no source code and no project manifest), this is a NEW PROJECT and the repository fast test above is only a placeholder. Then:
+1. Choose the language and stack that best fit the goal, and keep it as simple as the goal allows. Record the choice in the description of task 1.
+2. Task 1 (phase "Foundation", no deps) creates a proper boilerplate for that stack: the project manifest, the folder layout, an entry point that runs, a test runner with one passing smoke test, a `.gitignore`, and `docs/PLAN.md`. The manifest must define a real test command that the orchestrator can detect: for JavaScript a `package.json` with a real `scripts.test`; for Python a `pytest.ini` or `pyproject.toml` plus a `tests/test_*.py` file; for Go a `go.mod` plus a `*_test.go` file; or a `Makefile` with a `test` target.
+3. `docs/PLAN.md` holds the plan for the people who will read the repository: the goal, the chosen stack and why, how to run and test it, your assumptions, and the numbered list of the later tasks with one line each. Put that content in the description of task 1 (short, inside the size budget).
+4. Every later task depends on task 1, directly or through other tasks.
+5. Task 1 owns `package.json` and the lock file when the stack has them, in `owns_shared`.
+6. Task 1's checks run the new test command and run the entry point or build once.
+7. Task 1 also creates `README.md` with the project name and a one-paragraph description (the final task finishes it).
+
+README rule (every plan). The last task (it depends on every other task, phase "Docs") creates or updates `README.md` so it describes the finished project professionally: title, one-paragraph summary, features, tech stack, getting started (prerequisites and install), how to run, how to test, a short project layout, and a link to `docs/PLAN.md` when it exists. Write it from the files the earlier tasks created, with no placeholder text and no claims about things that were not built. Its scope allows only `README.md` (and `docs/PLAN.md` when it exists), and its check confirms `README.md` exists and is not empty, for example `["test","-s","README.md"]` with `expect.exit` 0.
+
 Shape (illustrative):
 ```json
 {"tasks":[{"n":1,"title":"Add parser","phase":"Foundation","description":"Create src/parse.ts exporting parse(input: string): Ast and test/parse.test.ts.","deps":[],"owns_shared":[],"contract":{"scope":{"allow":["src/parse.ts","test/parse.test.ts"],"deny":[]},"protected":["vitest.config.ts"],"creates":["src/parse.ts","test/parse.test.ts"],"allow_empty":false,"checks":[{"id":"unit","label":"Parser tests","argv":["pnpm","exec","vitest","run","test/parse.test.ts"],"expect":{"exit":0},"timeout_s":120}]}}]}

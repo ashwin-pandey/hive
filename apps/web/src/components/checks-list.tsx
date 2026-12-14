@@ -57,7 +57,7 @@ export function ChecksList(props: { checks: CheckResult[] | undefined; error: bo
   }
 
   return (
-    <section data-testid="task-checks" className="stack">
+    <section data-testid="task-checks" className="dsec">
       <h3>Checks</h3>
       {body}
     </section>

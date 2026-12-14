@@ -112,6 +112,7 @@ export function seedWorld(db: FakeDb): void {
       label,
       config_dir: `/home/orch/accounts/${id}/claude`,
       state: 'connected',
+      command: null,
       max_sessions_per_5h: null,
       limit_until: null,
       five_hour_utilization: null,

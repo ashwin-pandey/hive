@@ -6,7 +6,9 @@ import { createPolicyOps } from '@orch/policy/generate-policy';
 import { createMemoryOps } from '@orch/memory/create-memory-ops';
 import { createUsageOps } from '@orch/usage/create-usage-ops';
 import { createPromptOps } from '@orch/core/prompts/create-prompt-ops';
+import { createAntigravityAdapter } from '@orch/adapters/antigravity/create-antigravity-adapter';
 import { createClaudeAdapter } from '@orch/adapters/claude/create-claude-adapter';
+import { createCodexAdapter } from '@orch/adapters/codex/create-codex-adapter';
 import { createFakeAdapter } from '@orch/adapters/fake/create-fake-adapter';
 import type { NodeTimers } from './create-node-timers';
 import type { PromptAssets } from './load-prompt-data';
@@ -23,6 +25,9 @@ export interface ComposeArgs {
   config: Config;
   paths: OrchPaths;
   claudeBin: string;
+  /** Default executables of the other providers (a bare name is looked up on PATH). */
+  antigravityBin?: string;
+  codexBin?: string;
   scenariosDir: string;
   scratchDir: string;
   processEnv: Record<string, string | undefined>;
@@ -92,17 +97,19 @@ export function composeEngineDeps(a: ComposeArgs): EngineDeps {
     },
   };
 
+  const adapterCfg = {
+    claudeBin,
+    path: processEnv.PATH ?? '',
+    home: processEnv.HOME ?? '',
+    scratchDir: a.scratchDir,
+    killGraceMs: config.scheduler.kill_grace_ms,
+    ...(a.antigravityBin !== undefined ? { antigravityBin: a.antigravityBin } : {}),
+    ...(a.codexBin !== undefined ? { codexBin: a.codexBin } : {}),
+  };
   const adapters = {
-    claude_code: createClaudeAdapter(
-      {
-        claudeBin,
-        path: processEnv.PATH ?? '',
-        home: processEnv.HOME ?? '',
-        scratchDir: a.scratchDir,
-        killGraceMs: config.scheduler.kill_grace_ms,
-      },
-      ad,
-    ),
+    claude_code: createClaudeAdapter(adapterCfg, ad),
+    antigravity: createAntigravityAdapter(adapterCfg, ad),
+    codex: createCodexAdapter(adapterCfg, ad),
     fake: createFakeAdapter({ scenariosDir: a.scenariosDir }, ad),
   };
 

@@ -24,7 +24,7 @@ Output contract (reviewer):
 
 Size budgets and rules:
 1. At most 20 gaps, each at most 300 characters, each naming the task numbers it concerns and saying what is wrong or missing.
-2. Look for: parts of the goal no task covers; tasks too large for a small model (more than 5 files or about 150 lines); checks that would pass without the behavior working; checks that run nothing meaningful; wrong or missing dependencies; scopes wider than needed; tests or files a check needs that no task creates; risky commands.
+2. Look for: parts of the goal no task covers; tasks too large for a small model (more than 5 files or about 150 lines); checks that would pass without the behavior working; checks that run nothing meaningful; wrong or missing dependencies; scopes wider than needed; tests or files a check needs that no task creates; risky commands; for a NEW PROJECT (repository file list empty or only README, license, ignore files and docs): no task 1 that creates a boilerplate with a detectable test command and `docs/PLAN.md`, or a later task that does not depend on it. For every plan: no last task that creates or updates a professional `README.md`.
 3. Do not comment on style, naming or wording. Do not praise. Do not rewrite the plan.
 4. If you find nothing, reply `{"gaps": [], "ok": true}`.
 === USER ===

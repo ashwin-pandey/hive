@@ -82,8 +82,18 @@ describe('buildSessionVars', () => {
     seedWorld(env.db);
     seedRun(env.db, { state: 'planning', fast_test: null });
     seedSession(env.db, { role: 'planner', task_id: null, profile_id: 'pf_000003', state: 'starting' });
-    env.exec.on((a) => a.includes('ls-tree'), { stdout: 'README.md\n' });
+    env.exec.on((a) => a.includes('ls-tree'), { stdout: 'README.md\nsrc/app.js\n' });
     env.exec.on((a) => a.includes('show'), { exitCode: 128 });
     await expect(buildSessionVars(env.ctx, makeHandle(env, 's_00000001'))).rejects.toThrow('no_test_command');
+  });
+  it('a new project (only README) gets the placeholder fast test in the planner variables', async () => {
+    const env = createTestEnv();
+    seedWorld(env.db);
+    seedRun(env.db, { state: 'planning', fast_test: null });
+    seedSession(env.db, { role: 'planner', task_id: null, profile_id: 'pf_000003', state: 'starting' });
+    env.exec.on((a) => a.includes('ls-tree'), { stdout: 'README.md\n' });
+    env.exec.on((a) => a.includes('show'), { exitCode: 128 });
+    const vars = await buildSessionVars(env.ctx, makeHandle(env, 's_00000001'));
+    expect(vars.fast_test).toBe('["git","diff","--check"]');
   });
 });

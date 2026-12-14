@@ -49,13 +49,27 @@ describe('RunsListScreen', () => {
     });
     await waitFor(() => expect(screen.getByTestId('run-state-r-4kx9m2').textContent).toBe('Paused'));
     expect(view.fake.calls.some((c) => c.url === '/v1/runs?limit=50&offset=0&state=paused')).toBe(true);
-    expect((screen.getByTestId('runs-filter-state') as HTMLSelectElement).value).toBe('paused');
+    expect(screen.getByTestId('runs-state-filter').textContent).toContain('Paused');
   });
-  it('changing the filter navigates to ?state=', async () => {
-    renderScreen(<RunsListScreen stateFilter={null} />, { fixture: 'running' });
+  it('clearing the state chip goes back to /runs', async () => {
+    const body = fixtureBody('limit-banner', 'listRuns');
+    renderScreen(<RunsListScreen stateFilter="paused" />, {
+      fixture: 'limit-banner', path: '/runs?state=paused',
+      extra: { 'GET /v1/runs?limit=50&offset=0&state=paused': { status: 200, body } },
+    });
     await waitFor(() => expect(screen.getByTestId('runs-table')).toBeTruthy());
-    await userEvent.selectOptions(screen.getByTestId('runs-filter-state'), 'paused');
-    expect(window.location.pathname + window.location.search).toBe('/runs?state=paused');
+    await userEvent.click(screen.getByTestId('runs-state-filter-clear'));
+    expect(window.location.pathname + window.location.search).toBe('/runs');
+  });
+  it('the view pills filter the loaded runs without a request', async () => {
+    const view = renderScreen(<RunsListScreen stateFilter={null} />, { fixture: 'running' });
+    await waitFor(() => expect(screen.getByTestId('runs-table')).toBeTruthy());
+    const before = view.fake.calls.length;
+    await userEvent.click(screen.getByTestId('runs-filter-done'));
+    expect(screen.queryByTestId('run-row-r-4kx9m2')).toBeNull();
+    await userEvent.click(screen.getByTestId('runs-filter-active'));
+    expect(screen.getByTestId('run-row-r-4kx9m2')).toBeTruthy();
+    expect(view.fake.calls.length).toBe(before);
   });
   it('load more fetches the next page by offset and appends the runs', async () => {
     const first = fixtureBody('running', 'listRuns');

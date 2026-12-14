@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
 import { applyMigrations } from '../src/apply-migrations';
-import { makeRun, seed } from './helpers/fixtures';
+import { makeAccount, makeProfile, makeRun, seed } from './helpers/fixtures';
 
 const TABLES = ['schema_version', 'repo_policy', 'run', 'plan', 'task', 'task_dep', 'account', 'profile', 'session', 'check_result', 'finding', 'event', 'setting', 'idempotency'];
 
@@ -65,11 +66,33 @@ describe('applyMigrations', () => {
     expect(() => raw.prepare("INSERT INTO event (ts, kind) VALUES (1, 'limit_hit')").run()).toThrow();
     expect(() => raw.prepare("INSERT INTO setting (key, value, updated_at) VALUES ('nope', '1', 1)").run()).toThrow();
   });
-});
 
-function mismatchedTask(): Record<string, unknown> {
-  return {
-    id: 'r-4kx9m2.t1', run_id: 'r-4kx9m2', n: 2, title: 't', phase: '', description: '', contract_json: '{}', state: 'ready',
-    attempt: 0, infra_attempt: 0, conflict_rounds: 0, format_retries: 0, created_at: 1, updated_at: 1,
-  };
-}
+  it('adds the optional account.command column to a database created before it existed', () => {
+    const raw = new Database(':memory:');
+    raw.exec("CREATE TABLE schema_version (version INTEGER NOT NULL); CREATE TABLE account (id TEXT PRIMARY KEY, label TEXT)");
+    raw.exec("INSERT INTO account (id, label) VALUES ('a_abc123', 'old')");
+    applyMigrations(raw);
+    const cols = raw.prepare('PRAGMA table_info(account)').all().map((c) => (c as { name: string }).name);
+    expect(cols).toContain('command');
+    expect(raw.prepare('SELECT command FROM account').get()).toEqual({ command: null });
+    expect(() => applyMigrations(raw)).not.toThrow();
+  });
+
+  it('loosens the old provider and model CHECK constraints on an existing database, keeping its rows', () => {
+    const raw = new Database(':memory:');
+    raw.exec(readFileSync(new URL('../migrations/001_init.sql', import.meta.url), 'utf8')
+      .replace("CHECK (provider IN ('claude_code', 'antigravity', 'codex', 'fake'))", "CHECK (provider IN ('claude_code', 'fake'))")
+      .replace('CHECK (length(model) BETWEEN 1 AND 80)', "CHECK (model IN ('sonnet', 'haiku', 'opus'))"));
+    seed(raw, 'account', makeAccount());
+    seed(raw, 'profile', makeProfile());
+    expect(() => seed(raw, 'account', makeAccount({ id: 'a_abc124' as never, label: 'ag', provider: 'antigravity' as never }))).toThrow();
+    applyMigrations(raw);
+    expect(() => seed(raw, 'account', makeAccount({ id: 'a_abc124' as never, label: 'ag', provider: 'antigravity' as never }))).not.toThrow();
+    expect(() => seed(raw, 'account', makeAccount({ id: 'a_abc125' as never, label: 'cx', provider: 'codex' as never }))).not.toThrow();
+    expect(() => seed(raw, 'account', makeAccount({ id: 'a_abc126' as never, label: 'bad', provider: 'gpt' as never }))).toThrow();
+    expect(() => seed(raw, 'profile', makeProfile({ id: 'pf_abc124' as never, account_id: 'a_abc124' as never, label: 'g', model: 'gemini-4-carbon-high' as never }))).not.toThrow();
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM account').get()).toEqual({ n: 3 });
+    expect(raw.pragma('integrity_check', { simple: true })).toBe('ok');
+    expect(() => applyMigrations(raw)).not.toThrow();
+  });
+});

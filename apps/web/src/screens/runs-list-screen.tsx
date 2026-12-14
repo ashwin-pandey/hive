@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { runBadge } from '../lib/run-badge';
+import { navigate } from '../router';
 import type { ReactElement } from 'react';
 import type { Run, RunState } from '../api/types';
 import { useApi } from '../api/use-api';
 import { StartRunForm } from '../components/start-run-form';
-import { RunsFilter } from '../components/runs-filter';
+import { RunsFilter, inView } from '../components/runs-filter';
+import type { RunsView } from '../components/runs-filter';
 import { RunsTable } from '../components/runs-table';
 import { LoadingBlock } from '../components/loading-block';
 import { ErrorBlock } from '../components/error-block';
@@ -12,7 +15,6 @@ import { useSnapshotLoad } from '../state/use-snapshot-load';
 import { loadSnapshot } from '../state/load-snapshot';
 import { useStore } from '../state/use-store';
 import { useNow } from '../state/use-now';
-import { navigate } from '../router';
 
 const PAGE_SIZE = 50;
 
@@ -28,6 +30,7 @@ export function RunsListScreen(props: { stateFilter: RunState | null }): ReactEl
   const { state, dispatch } = useStore();
   const nowMs = useNow();
   const [loadingMore, setLoadingMore] = useState(false);
+  const [view, setView] = useState<RunsView>('all');
 
   const { status, error, reload } = useSnapshotLoad(
     async (client) => {
@@ -52,6 +55,7 @@ export function RunsListScreen(props: { stateFilter: RunState | null }): ReactEl
     const run = state.runs[id];
     if (run === undefined) continue;
     if (stateFilter !== null && run.state !== stateFilter) continue;
+    if (!inView(run, view)) continue;
     shown.push(run);
   }
 
@@ -77,27 +81,47 @@ export function RunsListScreen(props: { stateFilter: RunState | null }): ReactEl
   }
 
   return (
-    <div data-testid="screen-runs" className="stack">
+    <div data-testid="screen-runs">
       <h1>Runs</h1>
+      <p className="page-sub" style={{ marginBottom: 16 }}>
+        Point at a GitHub repo, describe the goal, approve the plan, and watch it get built.
+      </p>
       <StartRunForm
         accounts={Object.values(state.accounts)}
         profiles={Object.values(state.profiles)}
         github={state.github}
         onCreated={() => undefined}
       />
-      <RunsFilter
-        value={stateFilter}
-        onChange={(value) => navigate(value === null ? '/runs' : '/runs?state=' + value)}
-      />
-      {status === 'loading' ? (
-        <LoadingBlock testid="runs-loading" />
-      ) : status === 'error' ? (
-        <ErrorBlock testid="runs-error" problem={error as Error} onRetry={reload} />
-      ) : shown.length === 0 ? (
-        <EmptyBlock testid="runs-empty" text="No runs yet. Start one above." />
-      ) : (
-        <RunsTable runs={shown} onOpen={() => undefined} nowMs={nowMs} />
-      )}
+      <div className="card table-card">
+        <div className="row table-head">
+          <h2>All runs</h2>
+          {stateFilter !== null ? (
+            <span className="chip c-info" data-testid="runs-state-filter">
+              State: {runBadge(stateFilter).label}{' '}
+              <button
+                type="button"
+                aria-label="Clear the state filter"
+                data-testid="runs-state-filter-clear"
+                style={{ border: 0, background: 'none', cursor: 'pointer', color: 'inherit', padding: 0 }}
+                onClick={() => navigate('/runs')}
+              >
+                ×
+              </button>
+            </span>
+          ) : null}
+          <span className="sp" />
+          <RunsFilter value={view} onChange={setView} />
+        </div>
+        {status === 'loading' ? (
+          <LoadingBlock testid="runs-loading" />
+        ) : status === 'error' ? (
+          <ErrorBlock testid="runs-error" problem={error as Error} onRetry={reload} />
+        ) : shown.length === 0 ? (
+          <EmptyBlock testid="runs-empty" text="No runs yet. Start one above." />
+        ) : (
+          <RunsTable runs={shown} onOpen={() => undefined} nowMs={nowMs} />
+        )}
+      </div>
       {status === 'ready' && state.runsTotal > state.runOrder.length ? (
         <button
           type="button"

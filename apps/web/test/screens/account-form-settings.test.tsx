@@ -18,22 +18,20 @@ describe('AccountForm', () => {
     expect(screen.getByTestId('account-form')).toBeTruthy();
     expect(screen.getByLabelText('Label')).toBe(screen.getByTestId('account-label'));
     expect((screen.getByTestId('account-label') as HTMLInputElement).required).toBe(true);
-    const provider = screen.getByTestId('account-provider') as HTMLSelectElement;
-    expect([...provider.options].map((o) => o.value)).toEqual(['claude_code', 'fake']);
-    expect(provider.value).toBe('claude_code');
+    expect(screen.getByTestId('account-provider-claude_code').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('account-provider-fake').getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByTestId('account-max-sessions')).toBeTruthy();
     expect(screen.getByTestId('account-submit')).toBeTruthy();
     expect(screen.queryByTestId('account-login-hint')).toBeNull();
   });
   it('posts the account, calls onCreated and shows the login hint with the config dir', async () => {
     const onCreated = vi.fn();
-    const view = renderScreen(<AccountForm onCreated={onCreated} />, { fixture: 'running', extra: { 'POST /v1/accounts': { status: 201, body: created } } });
+    const view = renderScreen(<AccountForm onCreated={onCreated} />, { fixture: 'running', extra: { 'POST /v1/accounts': { status: 201, body: { ...created, provider: 'claude_code' } } } });
     await userEvent.type(screen.getByTestId('account-label'), 'second');
-    await userEvent.selectOptions(screen.getByTestId('account-provider'), 'fake');
     fireEvent.change(screen.getByTestId('account-max-sessions'), { target: { value: '5' } });
     await userEvent.click(screen.getByTestId('account-submit'));
     await waitFor(() => expect(screen.getByTestId('account-login-hint')).toBeTruthy());
-    expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toEqual({ provider: 'fake', label: 'second', max_sessions_per_5h: 5 });
+    expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toEqual({ provider: 'claude_code', label: 'second', max_sessions_per_5h: 5 });
     expect(screen.getByTestId('account-login-hint').textContent).toContain('CLAUDE_CONFIG_DIR=/Users/me/.orch/accounts/a_new123 claude');
     expect(screen.getByTestId('account-login-hint').textContent).toContain('once and log in');
     expect(onCreated).toHaveBeenCalledTimes(1);
@@ -112,5 +110,74 @@ describe('SettingsPanel', () => {
     fireEvent.change(screen.getByTestId('setting-global-max-parallel'), { target: { value: '9' } });
     fireEvent.blur(screen.getByTestId('setting-global-max-parallel'));
     await waitFor(() => expect(screen.getByTestId('settings-error').textContent).toBe('global_max_parallel out of range'));
+  });
+});
+
+describe('AccountForm custom command', () => {
+  it('sends an optional command for claude_code and shows it in the login hint', async () => {
+    const withCmd = { ...created, provider: 'claude_code', command: 'claude-work' };
+    const view = renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running', extra: { 'POST /v1/accounts': { status: 201, body: withCmd } } });
+    await userEvent.type(screen.getByTestId('account-label'), 'personal');
+    await userEvent.type(screen.getByTestId('account-command'), 'claude-work');
+    await userEvent.click(screen.getByTestId('account-submit'));
+    await waitFor(() => expect(screen.getByTestId('account-login-hint')).toBeTruthy());
+    expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toEqual({ provider: 'claude_code', label: 'personal', command: 'claude-work' });
+    expect(screen.getByTestId('account-login-hint').textContent).toContain('claude-work');
+  });
+  it('rejects a command with spaces without calling the API; hides the field for fake', async () => {
+    const view = renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running' });
+    await userEvent.type(screen.getByTestId('account-label'), 'x');
+    await userEvent.type(screen.getByTestId('account-command'), 'claude --bad');
+    await userEvent.click(screen.getByTestId('account-submit'));
+    expect(screen.getByTestId('account-form-error').textContent).toContain('single executable');
+    expect(view.fake.calls.some((c) => c.method === 'POST')).toBe(false);
+    await userEvent.click(screen.getByTestId('account-provider-fake'));
+    expect(screen.queryByTestId('account-command')).toBeNull();
+  });
+});
+
+
+describe('AccountForm providers', () => {
+  it('offers Claude, Gemini (Antigravity), ChatGPT (Codex) and the fake provider', () => {
+    renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running' });
+    expect(screen.getByTestId('account-provider-claude_code').textContent).toBe('Claude');
+    expect(screen.getByTestId('account-provider-antigravity').textContent).toBe('Gemini (Antigravity)');
+    expect(screen.getByTestId('account-provider-codex').textContent).toBe('ChatGPT (Codex)');
+    expect(screen.getByTestId('account-provider-fake').textContent).toBe('Fake (testing)');
+  });
+  for (const [provider, label, hint] of [
+    ['antigravity', 'Antigravity command', 'HOME=/Users/me/.orch/accounts/a_new123/antigravity agy login'],
+    ['codex', 'Codex command', 'CODEX_HOME=/Users/me/.orch/accounts/a_new123/codex codex login'],
+  ] as const) {
+    it(`${provider}: posts the provider, labels the command field and shows its own login command`, async () => {
+      const body = { ...created, provider, config_dir: `/Users/me/.orch/accounts/a_new123/${provider}` };
+      const view = renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running', extra: { 'POST /v1/accounts': { status: 201, body } } });
+      await userEvent.click(screen.getByTestId(`account-provider-${provider}`));
+      expect(screen.getByText(new RegExp(label))).toBeTruthy();
+      expect((screen.getByTestId('account-command') as HTMLInputElement).placeholder).toBe(provider === 'codex' ? 'codex' : 'agy');
+      await userEvent.type(screen.getByTestId('account-label'), 'second');
+      await userEvent.click(screen.getByTestId('account-submit'));
+      await waitFor(() => expect(screen.getByTestId('account-login-hint')).toBeTruthy());
+      expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toEqual({ provider, label: 'second' });
+      expect(screen.getByTestId('account-login-hint').textContent).toContain(hint);
+    });
+  }
+  it('a custom command replaces the default in the login command', async () => {
+    const body = { ...created, provider: 'codex', command: 'codex-work', config_dir: '/x/codex' };
+    renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running', extra: { 'POST /v1/accounts': { status: 201, body } } });
+    await userEvent.click(screen.getByTestId('account-provider-codex'));
+    await userEvent.type(screen.getByTestId('account-label'), 'second');
+    await userEvent.type(screen.getByTestId('account-command'), 'codex-work');
+    await userEvent.click(screen.getByTestId('account-submit'));
+    await waitFor(() => expect(screen.getByTestId('account-login-hint').textContent).toContain('CODEX_HOME=/x/codex codex-work login'));
+  });
+  it('the fake provider has no command field and no login hint', async () => {
+    renderScreen(<AccountForm onCreated={() => undefined} />, { fixture: 'running', extra: { 'POST /v1/accounts': { status: 201, body: created } } });
+    await userEvent.click(screen.getByTestId('account-provider-fake'));
+    expect(screen.queryByTestId('account-command')).toBeNull();
+    await userEvent.type(screen.getByTestId('account-label'), 'second');
+    await userEvent.click(screen.getByTestId('account-submit'));
+    await waitFor(() => expect(screen.getByTestId('account-label')).toBeTruthy());
+    expect(screen.queryByTestId('account-login-hint')).toBeNull();
   });
 });

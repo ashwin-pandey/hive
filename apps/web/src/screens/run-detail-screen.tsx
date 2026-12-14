@@ -7,8 +7,16 @@ import { useStore } from '../state/use-store';
 import { useSnapshotLoad } from '../state/use-snapshot-load';
 import { useNow } from '../state/use-now';
 import { navigate } from '../router';
+import type { RunTab } from '../router';
+import { RunTiles } from '../components/run-tiles';
+import { TaskBoard } from '../components/task-board';
+import { SessionSwimlane } from '../components/session-swimlane';
+import { BranchesTab } from '../components/branches-tab';
+import { MemoryTab } from '../components/memory-tab';
+import { PlanReviewScreen } from './plan-review-screen';
 import { filterByPhase } from '../lib/filter-by-phase';
 import { phasesOf } from '../lib/phases-of';
+import { phaseSlug } from '../lib/format';
 import { RunHeader } from '../components/run-header';
 import { PhaseTabs } from '../components/phase-tabs';
 import { TaskTable } from '../components/task-table';
@@ -29,7 +37,9 @@ function byId<T extends { id: string }>(items: T[]): Record<string, T> {
   return out;
 }
 
-export function RunDetailScreen(props: { runId: string; taskId: string | null; phase: string; nowMs?: number }): ReactElement {
+export function RunDetailScreen(props: {
+  runId: string; taskId: string | null; phase: string; tab?: RunTab | null; nowMs?: number;
+}): ReactElement {
   const { runId, taskId, phase } = props;
   const { state, dispatch } = useStore();
   const api = useApi();
@@ -98,16 +108,22 @@ export function RunDetailScreen(props: { runId: string; taskId: string | null; p
     void onResume().catch(() => undefined);
   };
 
-  const onSelectTask = (selected: string): void => {
-    navigate('/runs/' + runId + '?task=' + selected + (phase !== 'all' ? '&phase=' + phase : ''));
-  };
+  const tab: RunTab = props.tab ?? (run !== undefined && (run.state === 'planning' || run.state === 'awaiting_approval') ? 'plan' : 'timeline');
 
-  const onSelectPhase = (slug: string): void => {
+  const hrefFor = (next: { task?: string | null; phase?: string; tab?: RunTab }): string => {
+    const t = next.task === undefined ? taskId : next.task;
+    const ph = next.phase ?? phase;
+    const tb = next.tab ?? props.tab ?? null;
     const parts: string[] = [];
-    if (taskId !== null) parts.push('task=' + taskId);
-    if (slug !== 'all') parts.push('phase=' + slug);
-    navigate('/runs/' + runId + (taskId !== null || slug !== 'all' ? '?' : '') + parts.join('&'));
+    if (t !== null) parts.push('task=' + t);
+    if (ph !== 'all') parts.push('phase=' + ph);
+    if (tb !== null && tb !== 'timeline') parts.push('tab=' + tb);
+    return '/runs/' + runId + (parts.length > 0 ? '?' + parts.join('&') : '');
   };
+  const onSelectTask = (selected: string): void => navigate(hrefFor({ task: selected, tab: 'timeline' }));
+  const onSelectPhase = (slug: string): void => navigate(hrefFor({ phase: slug }));
+  const onSelectTab = (next: RunTab): void => navigate(hrefFor({ tab: next, task: next === 'timeline' ? taskId : null }));
+  const onCloseTask = (): void => navigate(hrefFor({ task: null }));
 
   let content: ReactElement;
   // A reload with a run already on screen (e.g. after a 409 from RunHeader) keeps the content mounted,
@@ -125,7 +141,20 @@ export function RunDetailScreen(props: { runId: string; taskId: string | null; p
     content = <LoadingBlock testid="run-loading" />;
   } else {
     const task = taskId !== null ? state.tasks[taskId] ?? null : null;
-    const sessions = taskId !== null ? Object.values(state.sessions).filter((s) => s.task_id === taskId) : [];
+    const runSessions = Object.values(state.sessions).filter((x) => x.run_id === runId);
+    const sessions = taskId !== null ? runSessions.filter((x) => x.task_id === taskId) : [];
+    const accounts = Object.values(state.accounts);
+    const mergedByPhase: Record<string, number> = {};
+    for (const t of runTasks) {
+      const slug = phaseSlug(t.phase);
+      mergedByPhase[slug] = (mergedByPhase[slug] ?? 0) + (t.state === 'merged' ? 1 : 0);
+    }
+    const TABS: Array<[RunTab, string]> = [
+      ['timeline', 'Timeline'],
+      ['plan', 'Plan'],
+      ['branches', 'Branches'],
+      ['memory', 'Memory'],
+    ];
     content = (
       <>
         <RunHeader
@@ -136,31 +165,100 @@ export function RunDetailScreen(props: { runId: string; taskId: string | null; p
           onConflict={runLoad.reload}
         />
         <NeedsYouBanner run={run} tasks={runTasks} />
-        <LimitBanner accounts={Object.values(state.accounts)} run={run} nowMs={nowMs} onResume={resumeQuiet} />
+        <LimitBanner accounts={accounts} run={run} nowMs={nowMs} onResume={resumeQuiet} />
         <BudgetBanner run={run} onResume={resumeQuiet} />
         <FinalCheckBanner run={run} onResume={resumeQuiet} />
         <AwaitingPlanBanner run={run} />
-        <PhaseTabs phases={phasesOf(runTasks)} active={phase} onSelect={onSelectPhase} />
-        {runTasks.length === 0 ? (
-          <EmptyBlock testid="task-table-empty" text="No tasks yet. Approve the plan to create them." />
-        ) : (
-          <TaskTable tasks={filterByPhase(runTasks, phase)} selectedId={taskId} onSelect={onSelectTask} />
-        )}
-        <TaskPane
-          task={task}
-          run={run}
-          sessions={sessions}
-          checks={taskId !== null ? state.checks[taskId] : undefined}
-          findings={taskId !== null ? state.findings[taskId] : undefined}
-          notes={state.memory[runId] ?? []}
-          detailError={detailLoad.status === 'error'}
-        />
+        <div className="tabs" role="tablist" aria-label="Run views" data-testid="run-tabs">
+          {TABS.map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              className="tab"
+              id={'run-tab-' + k}
+              aria-selected={tab === k ? 'true' : 'false'}
+              data-testid={'run-tab-' + k}
+              onClick={() => onSelectTab(k)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab === 'timeline' ? (
+          <div className="stack" role="tabpanel" aria-labelledby="run-tab-timeline">
+            <RunTiles run={run} tasks={runTasks} sessions={runSessions} accounts={accounts} />
+            {runTasks.length > 0 ? (
+              <div className="card">
+                <div className="section-head">
+                  <h2>Task pipeline</h2>
+                  <span className="hint-inline">This run only. Click a card to inspect it.</span>
+                </div>
+                <TaskBoard tasks={runTasks} selectedId={taskId} onSelect={onSelectTask} />
+              </div>
+            ) : null}
+            <SessionSwimlane
+              sessions={runSessions}
+              tasks={runTasks}
+              profiles={Object.values(state.profiles)}
+              accounts={accounts}
+              nowMs={nowMs}
+              onSelect={(id) => {
+                if (id !== null) onSelectTask(id);
+              }}
+            />
+            <div className="card" style={{ padding: '0 0 8px' }}>
+              <PhaseTabs
+                phases={phasesOf(runTasks)}
+                active={phase}
+                onSelect={onSelectPhase}
+                merged={mergedByPhase}
+              />
+              {runTasks.length === 0 ? (
+                <EmptyBlock testid="task-table-empty" text="No tasks yet. Approve the plan to create them." />
+              ) : (
+                <TaskTable
+                  tasks={filterByPhase(runTasks, phase)}
+                  selectedId={taskId}
+                  onSelect={onSelectTask}
+                  sessions={runSessions}
+                />
+              )}
+            </div>
+            <TaskPane
+              task={task}
+              run={run}
+              sessions={sessions}
+              checks={taskId !== null ? state.checks[taskId] : undefined}
+              findings={taskId !== null ? state.findings[taskId] : undefined}
+              notes={state.memory[runId] ?? []}
+              detailError={detailLoad.status === 'error'}
+              allTasks={runTasks}
+              onClose={onCloseTask}
+            />
+          </div>
+        ) : null}
+        {tab === 'plan' ? (
+          <div role="tabpanel" aria-labelledby="run-tab-plan">
+            <PlanReviewScreen runId={runId} />
+          </div>
+        ) : null}
+        {tab === 'branches' ? (
+          <div role="tabpanel" aria-labelledby="run-tab-branches">
+            <BranchesTab run={run} tasks={runTasks} sessions={runSessions} />
+          </div>
+        ) : null}
+        {tab === 'memory' ? (
+          <div role="tabpanel" aria-labelledby="run-tab-memory">
+            <MemoryTab run={run} tasks={runTasks} notes={state.memory[runId] ?? []} />
+          </div>
+        ) : null}
       </>
     );
   }
 
   return (
-    <div data-testid="screen-run" className="stack">
+    <div data-testid="screen-run">
       {content}
     </div>
   );

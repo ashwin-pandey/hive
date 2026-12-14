@@ -7,7 +7,7 @@ export type AccountRepo =
   Pick<Reads, 'getAccount' | 'listAccounts' | 'pageAccounts'> & Pick<Tx, 'insertAccount' | 'updateAccount' | 'deleteAccount'>;
 
 const COLS = [
-  'id', 'provider', 'label', 'config_dir', 'state', 'max_sessions_per_5h', 'limit_until',
+  'id', 'provider', 'label', 'config_dir', 'command', 'state', 'max_sessions_per_5h', 'limit_until',
   'five_hour_utilization', 'five_hour_resets_at', 'seven_day_utilization', 'seven_day_resets_at',
   'rate_status', 'rate_updated_at', 'created_at',
 ] as const;

@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { ModelAlias } from '@orch/core/enums';
+import { MODEL_ID_PATTERN } from '@orch/core/enums';
 import type { SettingKey } from '@orch/core/enums';
 
 const uniqueModels = z
-  .array(z.enum(ModelAlias))
+  .array(z.string().regex(MODEL_ID_PATTERN))
   .refine((models) => new Set(models).size === models.length, { message: 'duplicate models' });
 
 const schemas: Record<SettingKey, z.ZodTypeAny> = {

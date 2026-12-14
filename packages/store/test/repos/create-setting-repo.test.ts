@@ -33,7 +33,7 @@ describe('createSettingRepo', () => {
   it('upsertSetting throws "invalid value for setting <key>" and stores nothing for a bad value', () => {
     const { raw, repo } = setup();
     expect(() => repo.upsertSetting('park_threshold', 2, 5000)).toThrow('invalid value for setting park_threshold');
-    expect(() => repo.upsertSetting('disallowed_models', ['gpt'], 5000)).toThrow('invalid value for setting disallowed_models');
+    expect(() => repo.upsertSetting('disallowed_models', ['bad model!'], 5000)).toThrow('invalid value for setting disallowed_models');
     expect(raw.prepare('SELECT COUNT(*) AS c FROM setting').get()).toEqual({ c: 0 });
   });
 

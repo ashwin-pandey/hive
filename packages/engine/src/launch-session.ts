@@ -1,3 +1,4 @@
+import { installProviderPolicy, removeProviderPolicy } from './install-provider-policy';
 import type { AgentRun, RunFinish } from '@orch/core/ports';
 import { dirname } from 'node:path';
 import type { Fs, Policy } from '@orch/core/ports';
@@ -64,6 +65,7 @@ export async function launchSession(ctx: EngineCtx, h: SessionHandle): Promise<v
     await writePolicyFile(fs, policy);
 
     const req = await buildRunRequest(ctx, h, { workdir, prompt, policy });
+    await installProviderPolicy(fs, account.provider, req);
 
     const holder: SinkHolder = { buffer: [], flushTimer: null };
     sink = createEventSink(
@@ -106,6 +108,7 @@ export async function launchSession(ctx: EngineCtx, h: SessionHandle): Promise<v
 
   try {
     finish = await agentRun!.finished;
+    await removeProviderPolicy(fs, account.provider, { accountConfigDir: account.config_dir, workdir });
     sink!.stop();
     await sink!.flush();
     state.live.delete(id);

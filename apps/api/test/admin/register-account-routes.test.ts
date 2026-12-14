@@ -32,7 +32,7 @@ describe('POST /v1/accounts', () => {
     expect(res.statusCode).toBe(201);
     expect(res.headers.location).toBe('/v1/accounts/a_012345');
     expect(res.json()).toEqual({
-      id: 'a_012345', provider: 'claude_code', label: 'work', config_dir: '/home/.orch/accounts/a_012345/claude', state: 'connected',
+      id: 'a_012345', provider: 'claude_code', label: 'work', config_dir: '/home/.orch/accounts/a_012345/claude', command: null, state: 'connected',
       max_sessions_per_5h: 40, limit_until: null, five_hour_utilization: null, five_hour_resets_at: null, seven_day_utilization: null,
       seven_day_resets_at: null, rate_status: null, rate_updated_at: null, created_at: '2026-12-13T09:15:30.000Z',
     });
@@ -43,6 +43,29 @@ describe('POST /v1/accounts', () => {
   it('max_sessions_per_5h defaults to config accounts.default_max_sessions_per_5h (null)', async () => {
     const { app } = await setup();
     expect((await create(app, { provider: 'fake', label: 'f' })).json().max_sessions_per_5h).toBeNull();
+  });
+  it('creates Antigravity and Codex accounts, each with its own login folder name', async () => {
+    const { deps, app } = await setup();
+    const a = (await create(app, { provider: 'antigravity', label: 'g' })).json();
+    const c = (await create(app, { provider: 'codex', label: 'c', command: 'codex-work' })).json();
+    expect(a.provider).toBe('antigravity');
+    expect(a.config_dir).toMatch(/\/antigravity$/);
+    expect(c.provider).toBe('codex');
+    expect(c.config_dir).toMatch(/\/codex$/);
+    expect(c.command).toBe('codex-work');
+    expect(deps.test.mkdirs.length).toBe(2);
+  });
+  it('stores an optional custom command, as a name or an absolute path', async () => {
+    const { deps, app } = await setup();
+    expect((await create(app, { provider: 'claude_code', label: 'personal', command: 'claude-work' })).json().command).toBe('claude-work');
+    expect((await create(app, { provider: 'claude_code', label: 'p2', command: '/Users/me/.local/bin/claude-work' })).json().command).toBe('/Users/me/.local/bin/claude-work');
+    expect(deps.db.state.accounts[0]!.command).toBe('claude-work');
+  });
+  it('422 for a command with spaces, quotes or shell syntax', async () => {
+    const { app } = await setup();
+    for (const command of ['claude --dangerous', 'claude; rm -rf /', '$(evil)', '"claude"', '', 'a b']) {
+      expect((await create(app, { provider: 'claude_code', label: 'x', command })).statusCode).toBe(422);
+    }
   });
   it('409 conflict_state when the label is already used; nothing is created', async () => {
     const { deps, app } = await setup([makeAccount({ label: 'work' })]);

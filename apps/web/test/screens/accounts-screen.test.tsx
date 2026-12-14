@@ -20,17 +20,37 @@ describe('AccountsScreen', () => {
     expect(screen.queryByTestId('accounts-loading')).toBeNull();
     expect(screen.getByTestId('account-row-a_4kx9m2')).toBeTruthy();
     expect(screen.getByTestId('account-usage-a_4kx9m2').textContent).toBe('5-hour window 42%');
+    expect(screen.getByTestId('roles-coverage').textContent).toContain('Planner, builder and QA are covered');
+    expect(screen.getByTestId('roles-coverage').textContent).toContain('Session capacity');
+    // Profile editing lives in the expanded account card.
+    expect(screen.queryByTestId('profile-row-pf_7bq2zc')).toBeNull();
+    await userEvent.click(screen.getByTestId('account-edit-a_4kx9m2'));
     expect(screen.getByTestId('profile-row-pf_7bq2zc')).toBeTruthy();
     expect(screen.getByTestId('profile-row-pf_9c3dxe')).toBeTruthy();
-    expect(screen.getByTestId('roles-coverage').textContent).toContain('Planner, builder and QA are covered');
-    expect((screen.getByTestId('setting-global-max-parallel') as HTMLInputElement).value).toBe('4');
-    expect(screen.getByTestId('account-form')).toBeTruthy();
     expect(screen.getByTestId('profile-form-a_4kx9m2')).toBeTruthy();
+    // The add-account form opens from Connect account.
+    expect(screen.queryByTestId('account-form')).toBeNull();
+    await userEvent.click(screen.getByTestId('connect-account'));
+    expect(screen.getByTestId('account-form')).toBeTruthy();
+  });
+  it('keeps settings and the strict rules on the Rules tab', async () => {
+    open('running');
+    await waitFor(() => expect(screen.getByTestId('accounts-list')).toBeTruthy());
+    await userEvent.click(screen.getByTestId('agents-tab-rules'));
+    expect((screen.getByTestId('setting-global-max-parallel') as HTMLInputElement).value).toBe('4');
+    expect(screen.getByTestId('rules-permissions').textContent).toContain('Strict');
+    expect(screen.getByTestId('rules-qa')).toBeTruthy();
+    expect(screen.queryByTestId('accounts-list')).toBeNull();
   });
   it('shows the empty text, the add form and all roles missing on a fresh install', async () => {
     open('empty');
     await waitFor(() => expect(screen.getByTestId('accounts-empty').textContent).toBe('No accounts yet. Add one to start a run.'));
+    expect(screen.queryByTestId('connect-drawer')).toBeNull();
+    await userEvent.click(screen.getByTestId('connect-account'));
+    expect(screen.getByTestId('connect-drawer')).toBeTruthy();
     expect(screen.getByTestId('account-form')).toBeTruthy();
+    await userEvent.click(screen.getByTestId('connect-close'));
+    expect(screen.queryByTestId('connect-drawer')).toBeNull();
     expect(screen.getByTestId('roles-coverage').textContent).toContain('Missing roles: Planner, Builder, QA');
   });
   it('shows an error block whose retry reloads', async () => {
@@ -45,6 +65,7 @@ describe('AccountsScreen', () => {
     const created = { ...fixtureBody('running', 'listAccounts').items[0], id: 'a_new123', label: 'second', config_dir: '/Users/me/.orch/accounts/a_new123' };
     open('empty', { 'POST /v1/accounts': { status: 201, body: created } });
     await waitFor(() => expect(screen.getByTestId('accounts-empty')).toBeTruthy());
+    await userEvent.click(screen.getByTestId('connect-account'));
     await userEvent.type(screen.getByTestId('account-label'), 'second');
     await userEvent.click(screen.getByTestId('account-submit'));
     await waitFor(() => expect(screen.getByTestId('account-row-a_new123')).toBeTruthy());

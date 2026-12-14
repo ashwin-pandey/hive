@@ -18,7 +18,7 @@ describe('console production build', () => {
     const html = readFileSync(join(out, 'index.html'), 'utf8');
     expect(html).toContain('<div id="root"></div>');
     expect(html).toMatch(/<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
-    expect(html).toContain('<title>SolarSquare Orchestrator</title>');
+    expect(html).toContain('<title>Hive</title>');
     expect(html).not.toContain('/src/main.tsx');
   });
 
@@ -34,10 +34,6 @@ describe('console production build', () => {
     expect(files.some((f) => f.endsWith('.js'))).toBe(true);
     expect(files.some((f) => f.endsWith('.js.map'))).toBe(true);
     expect(files.some((f) => f.endsWith('.css'))).toBe(true);
-  });
-
-  it('copies public files: the logo is in the output root', () => {
-    expect(existsSync(join(out, 'solarsquare-logo.svg'))).toBe(true);
   });
 
   it('the bundle contains no dev-server or test-only code', () => {

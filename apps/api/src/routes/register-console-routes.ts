@@ -20,7 +20,7 @@ export async function registerConsoleRoutes(app: FastifyInstance, deps: Pick<Api
     return reply.code(302).header('Location', '/').header('Set-Cookie', `orch_token=${deps.token}; HttpOnly; SameSite=Strict; Path=/`)
       .header('Cache-Control', 'no-store').send();
   });
-  for (const path of ['/runs', '/runs/:runId', '/runs/:runId/plan', '/settings/accounts']) {
+  for (const path of ['/runs', '/runs/:runId', '/runs/:runId/plan', '/settings/accounts', '/settings']) {
     app.get(path, async (_request, reply) => sendIndex(reply));
   }
   if (deps.webRoot !== null) await app.register(fastifyStatic, { root: join(deps.webRoot, 'assets'), prefix: '/assets/' });

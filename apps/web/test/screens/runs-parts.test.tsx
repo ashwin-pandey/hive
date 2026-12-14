@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RunsFilter } from '../../src/components/runs-filter';
+import { RunsFilter, inView } from '../../src/components/runs-filter';
 import { RunsTable } from '../../src/components/runs-table';
 import { stateFromFixture } from '../helpers/state-from-fixture';
 
@@ -10,27 +10,26 @@ afterEach(() => cleanup());
 const NOW = Date.parse('2026-12-13T10:00:00.000Z');
 
 describe('RunsFilter', () => {
-  it('is a labelled select with All plus the eight states', () => {
-    render(<RunsFilter value={null} onChange={() => undefined} />);
-    const sel = screen.getByTestId('runs-filter-state') as HTMLSelectElement;
-    expect(sel.tagName).toBe('SELECT');
-    expect(sel.value).toBe('');
-    expect([...sel.options].map((o) => o.value)).toEqual(['', 'planning', 'awaiting_approval', 'running', 'paused', 'finishing', 'done', 'failed', 'cancelled']);
-    expect(sel.options[0]?.textContent).toBe('All');
-    expect(sel.options[2]?.textContent).toBe('Awaiting approval');
-    expect(screen.getByLabelText('State')).toBe(sel);
+  it('is a group of four pills with the current one pressed', () => {
+    render(<RunsFilter value="needs" onChange={() => undefined} />);
+    expect([...screen.getByTestId('runs-filter').querySelectorAll('button')].map((b) => b.textContent)).toEqual(['All', 'Active', 'Needs you', 'Done']);
+    expect(screen.getByTestId('runs-filter-needs').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('runs-filter-all').getAttribute('aria-pressed')).toBe('false');
   });
-  it('shows the current value', () => {
-    render(<RunsFilter value="paused" onChange={() => undefined} />);
-    expect((screen.getByTestId('runs-filter-state') as HTMLSelectElement).value).toBe('paused');
-  });
-  it('reports a state, or null for All', () => {
+  it('reports the clicked view', async () => {
     const onChange = vi.fn();
-    render(<RunsFilter value="paused" onChange={onChange} />);
-    fireEvent.change(screen.getByTestId('runs-filter-state'), { target: { value: 'done' } });
+    render(<RunsFilter value="all" onChange={onChange} />);
+    await userEvent.click(screen.getByTestId('runs-filter-done'));
     expect(onChange).toHaveBeenLastCalledWith('done');
-    fireEvent.change(screen.getByTestId('runs-filter-state'), { target: { value: '' } });
-    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+  it('groups runs: active, needs you and done', () => {
+    const running = stateFromFixture('running').runs['r-4kx9m2']!;
+    const needs = stateFromFixture('needs-you').runs['r-4kx9m2']!;
+    expect(inView(running, 'active')).toBe(true);
+    expect(inView(running, 'done')).toBe(false);
+    expect(inView(needs, 'needs')).toBe(true);
+    expect(inView({ ...running, state: 'cancelled' }, 'done')).toBe(true);
+    expect(inView(running, 'all')).toBe(true);
   });
 });
 

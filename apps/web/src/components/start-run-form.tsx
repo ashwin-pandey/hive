@@ -78,54 +78,69 @@ export function StartRunForm(props: {
   }
 
   return (
-    <form data-testid="start-run-form" className="card stack" onSubmit={(e) => void onSubmit(e)}>
-      <div className="stack">
-        <label htmlFor="start-run-repo">Repository (owner/name)</label>
-        <input
-          id="start-run-repo"
-          data-testid="start-run-repo"
-          type="text"
-          value={repo}
-          pattern={REPO_PATTERN}
-          required
-          onChange={(e) => setRepo(e.target.value)}
-          onBlur={() => void lookupPolicy()}
-        />
+    <form
+      data-testid="start-run-form"
+      className="card start-form"
+      style={{ marginBottom: 16 }}
+      onSubmit={(e) => void onSubmit(e)}
+    >
+      <h2>Start a run</h2>
+      <div className="fields">
+        <div className="wide">
+          <label htmlFor="start-run-repo">Repository (owner/name)</label>
+          <input
+            id="start-run-repo"
+            className="m"
+            data-testid="start-run-repo"
+            type="text"
+            value={repo}
+            pattern={REPO_PATTERN}
+            placeholder="owner/name"
+            required
+            onChange={(e) => setRepo(e.target.value)}
+            onBlur={() => void lookupPolicy()}
+          />
+        </div>
+        <div>
+          <label htmlFor="start-run-base">Base branch</label>
+          <input
+            id="start-run-base"
+            className="m"
+            data-testid="start-run-base"
+            type="text"
+            value={base}
+            onChange={(e) => setBase(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="start-run-ticket">Ticket</label>
+          <input
+            id="start-run-ticket"
+            className="m"
+            data-testid="start-run-ticket"
+            ref={ticketRef}
+            type="text"
+            value={ticket}
+            placeholder={ticketRequired ? 'Required' : 'Optional'}
+            required={ticketRequired}
+            onChange={(e) => setTicket(e.target.value)}
+          />
+        </div>
       </div>
-      <div className="stack">
-        <label htmlFor="start-run-base">Base branch</label>
-        <input
-          id="start-run-base"
-          data-testid="start-run-base"
-          type="text"
-          value={base}
-          onChange={(e) => setBase(e.target.value)}
-        />
-      </div>
-      <div className="stack">
-        <label htmlFor="start-run-goal">Goal</label>
+      {ticketRequired ? (
+        <p className="muted" data-testid="start-run-ticket-required">A ticket is required for this repository</p>
+      ) : null}
+      <div>
+        <label htmlFor="start-run-goal">What should be built, improved or fixed?</label>
         <textarea
           id="start-run-goal"
           data-testid="start-run-goal"
+          rows={3}
           value={goal}
           required
+          placeholder="Describe the goal. The planner reads the repo, writes a plan with an exit contract per task, and waits for your approval."
           onChange={(e) => setGoal(e.target.value)}
         />
-      </div>
-      <div className="stack">
-        <label htmlFor="start-run-ticket">Ticket</label>
-        <input
-          id="start-run-ticket"
-          data-testid="start-run-ticket"
-          ref={ticketRef}
-          type="text"
-          value={ticket}
-          required={ticketRequired}
-          onChange={(e) => setTicket(e.target.value)}
-        />
-        {ticketRequired ? (
-          <p data-testid="start-run-ticket-required">A ticket is required for this repository</p>
-        ) : null}
       </div>
       {error !== null ? (
         <p role="alert" data-testid="start-run-error">
@@ -133,20 +148,32 @@ export function StartRunForm(props: {
         </p>
       ) : null}
       {noAccount ? (
-        <p data-testid="start-run-disabled-hint">
-          Add an account first <Link to="/settings/accounts" data-testid="start-run-add-account">Add an account</Link>
-        </p>
+        <div className="hint" data-testid="start-run-disabled-hint">
+          <span className="hint-title">Add an account first</span>
+          <Link to="/settings/accounts" data-testid="start-run-add-account">
+            Add an account
+          </Link>
+          <span className="hint-text">
+            An account is the Claude Code login Hive runs its agents with. Connect one to start your first run.
+          </span>
+        </div>
       ) : ghBad ? (
-        <p data-testid="start-run-disabled-hint">GitHub is not signed in</p>
+        <p className="muted" data-testid="start-run-disabled-hint">GitHub is not signed in</p>
       ) : null}
-      <button
-        type="submit"
-        className="btn btn-primary"
-        data-testid="start-run-submit"
-        disabled={noAccount || ghBad || submitting}
-      >
-        Start run
-      </button>
+      <div className="foot-row">
+        <span className="muted" style={{ fontSize: 12 }}>
+          Each task gets a sub-branch and is merged back into the run branch when it passes.
+        </span>
+        <span className="sp" />
+        <button
+          type="submit"
+          className="btn btn-blue"
+          data-testid="start-run-submit"
+          disabled={noAccount || ghBad || submitting}
+        >
+          Start run
+        </button>
+      </div>
     </form>
   );
 }

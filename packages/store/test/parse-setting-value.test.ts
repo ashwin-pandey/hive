@@ -14,7 +14,7 @@ const good: Array<[SettingKey, unknown]> = [
 ];
 
 const bad: Array<[SettingKey, unknown]> = [
-  ['disallowed_models', ['gpt']], ['disallowed_models', ['opus', 'opus']], ['disallowed_models', 'opus'],
+  ['disallowed_models', ['bad model!']], ['disallowed_models', ['opus', 'opus']], ['disallowed_models', 'opus'],
   ['global_max_parallel', 0], ['global_max_parallel', 33], ['global_max_parallel', 2.5], ['global_max_parallel', '4'],
   ['pause_run_on_limit', 1], ['pause_run_on_limit', 'true'],
   ['park_threshold', -0.1], ['park_threshold', 1.1], ['park_threshold', '0.9'], ['park_threshold', Number.NaN],

@@ -138,8 +138,21 @@ describe('RunDetailScreen: needs you, limit, plan', () => {
     });
     await waitFor(() => expect(screen.getByTestId('banner-awaiting-plan')).toBeTruthy());
     expect(screen.getByTestId('banner-awaiting-plan-link').getAttribute('href')).toBe('/runs/r-4kx9m2/plan');
-    expect(screen.getByTestId('task-table-empty').textContent).toBe('No tasks yet. Approve the plan to create them.');
     expect(screen.getByTestId('run-plan-link')).toBeTruthy();
+    // A run still being planned opens on the Plan tab; the timeline shows the empty task table.
+    expect(screen.getByTestId('run-tab-plan').getAttribute('aria-selected')).toBe('true');
+    await waitFor(() => expect(screen.getByTestId('screen-plan')).toBeTruthy());
+    await userEvent.click(screen.getByTestId('run-tab-memory'));
+    expect(window.location.search).toContain('tab=memory');
+  });
+  it('awaiting approval: the timeline tab shows the empty task table', async () => {
+    renderScreen(<RunDetailScreen runId="r-4kx9m2" taskId={null} phase="all" tab="timeline" nowMs={NOW} />, {
+      fixture: 'plan-review', path: path(),
+      extra: {
+        'GET /v1/runs/r-4kx9m2/tasks?limit=200': empty(), 'GET /v1/runs/r-4kx9m2/sessions?limit=200': empty(), 'GET /v1/runs/r-4kx9m2/memory?limit=200': empty(),
+      } as never,
+    });
+    await waitFor(() => expect(screen.getByTestId('task-table-empty').textContent).toBe('No tasks yet. Approve the plan to create them.'));
   });
   it('budget pause: banner with a resume that posts', async () => {
     const run = fixtureBody('running', 'getRun');

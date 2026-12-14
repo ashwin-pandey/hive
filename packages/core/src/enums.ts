@@ -30,13 +30,20 @@ export type ResultStatus = typeof ResultStatus[number];
 export const Role = ['planner', 'builder', 'qa'] as const;
 export type Role = typeof Role[number];
 
-export const ModelAlias = ['sonnet', 'haiku', 'opus'] as const;
-export type ModelAlias = typeof ModelAlias[number];
+/** Claude Code accepts these aliases. Other providers take their own model ids (see isModelForProvider). */
+export const CLAUDE_MODELS = ['sonnet', 'haiku', 'opus'] as const;
+/** A model name as the provider's CLI takes it: an alias for Claude, a model id for the others. */
+export type ModelAlias = string;
+export const MODEL_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+export function isModelForProvider(provider: Provider, model: string): boolean {
+  if (provider === 'claude_code' || provider === 'fake') return (CLAUDE_MODELS as readonly string[]).includes(model);
+  return MODEL_ID_PATTERN.test(model);
+}
 
 export const Preset = ['strict'] as const;
 export type Preset = typeof Preset[number];
 
-export const Provider = ['claude_code', 'fake'] as const;
+export const Provider = ['claude_code', 'antigravity', 'codex', 'fake'] as const;
 export type Provider = typeof Provider[number];
 
 export const EventKind = ['run.created', 'run.state_changed', 'plan.saved', 'plan.approved', 'task.state_changed', 'task.wait_changed', 'session.state_changed', 'check.recorded', 'qa.verdict', 'finding.recorded', 'merge.result', 'memory.note_added', 'limit.hit', 'usage.updated', 'budget.exhausted', 'tick.gap', 'setting.changed', 'account.changed', 'profile.changed', 'error'] as const;

@@ -17,10 +17,27 @@ describe('fetchBase', () => {
     expect(h.rx.calls[1]!.opts?.timeoutMs).toBe(120000);
   });
   it('a missing remote branch throws ref_missing and does not resolve', async () => {
-    const h = makeHarness({ routes: [{ when: ' fetch ', reply: { exitCode: 128, stderr: "fatal: couldn't find remote ref refs/heads/zzz" } }] });
+    const h = makeHarness({ routes: [
+      { when: ' fetch ', reply: { exitCode: 128, stderr: "fatal: couldn't find remote ref refs/heads/zzz" } },
+      { when: 'ls-remote', reply: { stdout: SHA_A + '\trefs/heads/main\n' } },
+    ] });
     const e = await fetchBase(h.ctx, 'o/n', 'zzz').catch((x) => x);
     expect(e.kind).toBe('ref_missing');
-    expect(h.argvs()).toHaveLength(2);
+    expect(h.argvs().some((a) => a.includes('push'))).toBe(false);
+  });
+  it('an empty remote gets an empty initial commit on the base branch, then the fetch is retried', async () => {
+    let fetches = 0;
+    const h = makeHarness({ routes: [
+      { when: ' fetch ', reply: () => (++fetches === 1 ? { exitCode: 128, stderr: "fatal: couldn't find remote ref refs/heads/main" } : { exitCode: 0 }) },
+      { when: 'ls-remote', reply: { stdout: '' } },
+      { when: 'commit-tree', reply: { stdout: SHA_A + '\n' } },
+      resolveOk,
+    ] });
+    expect(await fetchBase(h.ctx, 'o/n', 'main')).toEqual({ sha: SHA_A });
+    const joined = h.argvs().map((a) => a.join(' '));
+    expect(joined.some((a) => a.includes('commit-tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904'))).toBe(true);
+    expect(joined.some((a) => a.includes('push --no-verify origin ' + SHA_A + ':refs/heads/main'))).toBe(true);
+    expect(fetches).toBe(2);
   });
   it('rejects "a b" and "-x" with invalid_input before running anything', async () => {
     for (const base of ['a b', '-x', '/x', '']) {

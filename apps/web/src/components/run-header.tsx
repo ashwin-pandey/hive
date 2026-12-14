@@ -42,40 +42,51 @@ export function RunHeader(props: {
   const pauseText = run.state === 'paused' && run.pause_reason !== null ? PAUSE_REASON_TEXT[run.pause_reason] : null;
 
   return (
-    <section className="card stack" data-testid="run-header">
-      <h1 data-testid="run-goal">{run.goal}</h1>
-      <span data-testid="run-repo">{run.repo}</span>
-      <span className="mono" data-testid="run-branch">{run.run_branch}</span>
-      {run.ticket !== null && <span data-testid="run-ticket">{run.ticket}</span>}
-      <span data-testid="run-state"><StatusBadge tone={badge.tone} label={badge.label} /></span>
-      <span data-testid="run-budget">
-        {run.session_budget === null ? 'No budget yet' : `${run.sessions_used} of ${run.session_budget} sessions`}
-      </span>
-      {run.pr_url !== null && (
-        <a data-testid="run-pr-link" href={run.pr_url} target="_blank" rel="noreferrer">Pull request</a>
-      )}
-      {pauseText !== null && <span data-testid="run-pause-reason">{pauseText}</span>}
-
-      {run.state === 'running' && (
-        <button type="button" className="btn btn-secondary" data-testid="run-pause" onClick={() => void attempt(onPause)}>
-          Pause
-        </button>
-      )}
-      {run.state === 'paused' && (
-        <button type="button" className="btn btn-secondary" data-testid="run-resume" onClick={() => void attempt(onResume)}>
-          Resume
-        </button>
-      )}
-      {!isTerminalRun(run.state) && (
-        <button type="button" className="btn btn-destructive" data-testid="run-cancel" onClick={() => setConfirmOpen(true)}>
-          Cancel run
-        </button>
-      )}
-      {(run.state === 'planning' || run.state === 'awaiting_approval') && (
-        <Link to={`/runs/${run.id}/plan`} className="btn btn-secondary" data-testid="run-plan-link">
-          Review plan
-        </Link>
-      )}
+    <section className="run-head" data-testid="run-header">
+      <div className="titles">
+        <div>
+          <h1 data-testid="run-goal">{run.goal}</h1>
+          <span data-testid="run-state"><StatusBadge tone={badge.tone} label={badge.label} /></span>
+          {pauseText !== null && <span className="muted" style={{ marginLeft: 8 }} data-testid="run-pause-reason">{pauseText}</span>}
+        </div>
+        <div className="run-meta mono">
+          <span data-testid="run-repo">{run.repo}</span>
+          <span>from {run.base_branch}</span>
+          <span data-testid="run-branch">{run.run_branch}</span>
+          {run.ticket !== null && <span data-testid="run-ticket">{run.ticket}</span>}
+          <span>Strict permissions</span>
+          <span data-testid="run-budget">
+            {run.session_budget === null ? 'No budget yet' : `${run.sessions_used} of ${run.session_budget} sessions`}
+          </span>
+        </div>
+      </div>
+      <div className="run-actions">
+        {run.pr_url !== null && (
+          <a className="btn btn-secondary" data-testid="run-pr-link" href={run.pr_url} target="_blank" rel="noreferrer">
+            Pull request
+          </a>
+        )}
+        {(run.state === 'planning' || run.state === 'awaiting_approval') && (
+          <Link to={`/runs/${run.id}/plan`} className="btn btn-secondary" data-testid="run-plan-link">
+            Review plan
+          </Link>
+        )}
+        {run.state === 'running' && (
+          <button type="button" className="btn btn-secondary" data-testid="run-pause" onClick={() => void attempt(onPause)}>
+            Pause
+          </button>
+        )}
+        {run.state === 'paused' && (
+          <button type="button" className="btn btn-secondary" data-testid="run-resume" onClick={() => void attempt(onResume)}>
+            Resume
+          </button>
+        )}
+        {!isTerminalRun(run.state) && (
+          <button type="button" className="btn btn-destructive" data-testid="run-cancel" onClick={() => setConfirmOpen(true)}>
+            Cancel
+          </button>
+        )}
+      </div>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -90,7 +101,7 @@ export function RunHeader(props: {
         onCancel={() => setConfirmOpen(false)}
       />
 
-      {error !== null && <p role="alert" data-testid="run-action-error">{error}</p>}
+      {error !== null && <p role="alert" data-testid="run-action-error" style={{ flexBasis: '100%' }}>{error}</p>}
     </section>
   );
 }

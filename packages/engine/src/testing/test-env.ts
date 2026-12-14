@@ -146,7 +146,7 @@ export function createTestEnv(opts?: { alivePids?: number[] }): TestEnv {
     paths: makeOrchPaths(HOME),
     claudeBin: '/usr/local/bin/claude',
     universalDefault: 'UNIVERSAL DEFAULT',
-    adapters: { claude_code: adapter, fake: adapter },
+    adapters: { claude_code: adapter, antigravity: adapter, codex: adapter, fake: adapter },
     git,
     exit,
     policy,

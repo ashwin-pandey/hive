@@ -43,6 +43,11 @@ export async function runMain(a: { env: Record<string, string | undefined>; repo
     config, ...ports, log, processEnv,
     execDir: dirname(process.execPath),
     claudeBin: env.ORCH_CLAUDE_BIN ?? '/usr/local/bin/claude',
+    ...(env.ORCH_ANTIGRAVITY_BIN !== undefined ? { antigravityBin: env.ORCH_ANTIGRAVITY_BIN } : {}),
+    ...(env.ORCH_CODEX_BIN !== undefined ? { codexBin: env.ORCH_CODEX_BIN } : {}),
+    // Local use needs no launch token; real authentication replaces it before deployment.
+    // ORCH_REQUIRE_TOKEN=1 turns the per-process token back on.
+    tokenRequired: env.ORCH_REQUIRE_TOKEN === '1',
     scenariosDir: repoRoot + '/packages/adapters/fixtures/fake-scenarios',
     promptsDir: repoRoot + '/packages/engine/prompts',
     specPath: repoRoot + '/docs/foundation/prompt-spec.md',

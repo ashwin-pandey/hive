@@ -40,7 +40,7 @@ export function SessionLog(props: { sessions: Session[] }): ReactElement {
 
   if (selectedSession === undefined) {
     return (
-      <section data-testid="task-session-log" className="stack">
+      <section data-testid="task-session-log" className="dsec">
         <h3>Session log</h3>
         <p data-testid="task-session-empty">No session yet.</p>
       </section>
@@ -48,7 +48,7 @@ export function SessionLog(props: { sessions: Session[] }): ReactElement {
   }
 
   return (
-    <section data-testid="task-session-log" className="stack">
+    <section data-testid="task-session-log" className="dsec">
       <h3>Session log</h3>
       <label htmlFor="task-session-select">Session</label>
       <select
