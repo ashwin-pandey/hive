@@ -113,7 +113,7 @@ export function RunsListScreen(props: { stateFilter: RunState | null }): ReactEl
           <RunsFilter value={view} onChange={setView} />
         </div>
         {status === 'loading' ? (
-          <LoadingBlock testid="runs-loading" />
+          <LoadingBlock testid="runs-loading" text="Loading your runs…" />
         ) : status === 'error' ? (
           <ErrorBlock testid="runs-error" problem={error as Error} onRetry={reload} />
         ) : shown.length === 0 ? (

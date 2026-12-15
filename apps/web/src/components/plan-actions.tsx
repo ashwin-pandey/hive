@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { Loader } from './loader';
 import type { ProblemField } from '../api/types';
 
 export interface PlanActionsProps {
@@ -42,7 +43,7 @@ export function PlanActions(props: PlanActionsProps): ReactElement {
         disabled={!canSave || saving || approving}
         onClick={onSave}
       >
-        Save edit
+        <Loader active={saving} size={20} label="Saving" />Save edit
       </button>
       {showApprove ? (
       <button
@@ -52,7 +53,7 @@ export function PlanActions(props: PlanActionsProps): ReactElement {
         disabled={!canApprove || saving || approving}
         onClick={onApprove}
       >
-        Approve and start
+        <Loader active={approving} size={20} label="Approving" />Approve and start
       </button>
       ) : null}
       {dirty ? (

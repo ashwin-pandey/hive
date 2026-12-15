@@ -47,7 +47,7 @@ describe('PlanReviewScreen: loading and display', () => {
   });
   it('a planning run with no plan yet shows only the planning note', async () => {
     open({ 'GET /v1/runs/r-4kx9m2': { status: 200, body: { ...run, state: 'planning' } }, 'GET /v1/runs/r-4kx9m2/plan': problem(404, 'not_found', 'No plan') });
-    await waitFor(() => expect(screen.getByTestId('plan-planning').textContent).toContain('The planner is working'));
+    await waitFor(() => expect(screen.getByTestId('plan-planning').textContent).toContain('Planning your run'));
     expect(screen.queryByTestId('plan-editor')).toBeNull();
   });
 });

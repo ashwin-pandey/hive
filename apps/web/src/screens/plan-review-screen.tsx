@@ -7,7 +7,7 @@ import type { SnapshotPatch } from '../state/types';
 import { useStore } from '../state/use-store';
 import { useSnapshotLoad } from '../state/use-snapshot-load';
 import { usePlanEditor } from '../state/use-plan-editor';
-import { Banner } from '../components/banner';
+import { Loader } from '../components/loader';
 import { ErrorBlock } from '../components/error-block';
 import { Link } from '../components/link';
 import { LoadingBlock } from '../components/loading-block';
@@ -66,7 +66,7 @@ export function PlanReviewScreen(props: { runId: string }): ReactElement {
   }
 
   if (status === 'loading' || run === undefined) {
-    return frame(<LoadingBlock testid="plan-loading" />);
+    return frame(<LoadingBlock testid="plan-loading" text="Loading the plan…" />);
   }
 
   const planning = run.state === 'planning';
@@ -74,9 +74,10 @@ export function PlanReviewScreen(props: { runId: string }): ReactElement {
   if (latest === undefined) {
     return frame(
       planning ? (
-        <Banner tone="blue" testid="plan-planning">
-          The planner is working...
-        </Banner>
+        <div data-testid="plan-planning">
+          <LoadingBlock testid="plan-planning-loader" text="Planning your run…" />
+          <p className="muted" style={{ textAlign: 'center', fontSize: 12.5 }}>The planner reads the repository, drafts the tasks, then a reviewer checks the plan. This takes a few minutes.</p>
+        </div>
       ) : (
         <LoadingBlock testid="plan-loading" />
       ),
@@ -173,9 +174,10 @@ export function PlanReviewScreen(props: { runId: string }): ReactElement {
   return frame(
     <>
       {planning ? (
-        <Banner tone="blue" testid="plan-planning">
-          The planner is working...
-        </Banner>
+        <div className="card" data-testid="plan-planning" role="status" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Loader active size={48} label="Revising the plan…" />
+          <span>Revising the plan… the planner and reviewer are working on your change.</span>
+        </div>
       ) : null}
       <PlanHeader
         detail={shown}

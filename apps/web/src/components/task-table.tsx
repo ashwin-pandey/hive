@@ -1,10 +1,13 @@
 import type { ReactElement } from 'react';
+import { Loader } from './loader';
 import type { Session, Task } from '../api/types';
 import { StatusBadge } from './status-badge';
 import { taskBadge } from '../lib/task-badge';
 import { waitChipText } from '../lib/wait-chip-text';
 import { depsLabel } from '../lib/deps-label';
 import { GATE_COLOR, GATE_NAMES, GATE_WORD, taskGates } from '../lib/task-gates';
+
+const RUNNING_GATES: Record<string, string | undefined> = { building: 'Building', checking: 'Checking', qa: 'QA running', merging: 'Merging' };
 
 export function TaskTable(props: {
   tasks: Task[];
@@ -68,6 +71,7 @@ export function TaskTable(props: {
             </span>
             <span role="cell" data-testid={'task-state-' + task.id}>
               <StatusBadge {...taskBadge(task.state)} />
+              <Loader active={RUNNING_GATES[task.state] !== undefined} size={20} label={RUNNING_GATES[task.state] ?? 'Working'} />
             </span>
           </div>
         );

@@ -67,7 +67,7 @@ export function AccountsScreen(props: { nowMs?: number }): ReactElement {
         </button>
       </div>
 
-      {status === 'loading' ? <LoadingBlock testid="accounts-loading" /> : null}
+      {status === 'loading' ? <LoadingBlock testid="accounts-loading" text="Loading agents…" /> : null}
 
       {status === 'error' ? (
         <ErrorBlock testid="accounts-error" problem={error as Error} onRetry={reload} />

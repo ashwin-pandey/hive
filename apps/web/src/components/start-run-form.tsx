@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Loader } from './loader';
 import type { FormEvent, ReactElement } from 'react';
 import { useApi } from '../api/use-api';
 import { errorMessage, isApiError } from '../api/api-error';
@@ -198,7 +199,7 @@ export function StartRunForm(props: {
           data-testid="start-run-submit"
           disabled={noAccount || ghBad || submitting}
         >
-          Start run
+          <Loader active={submitting} size={20} label="Starting the run" />Start run
         </button>
       </div>
     </form>

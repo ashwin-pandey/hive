@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Loader } from './loader';
 import type { ReactElement } from 'react';
 import { errorDetail } from '../api/api-error';
 import { useApi } from '../api/use-api';
@@ -113,6 +114,7 @@ export function PermissionsCard(): ReactElement {
       </div>
       <div className="row wrapf" style={{ gap: 8 }}>
         <button type="button" className="btn btn-blue" data-testid="perm-save" disabled={!dirty || busy} onClick={() => void run(() => api.putPermissions({ disabled_groups: off, custom: customList, default_preset: defaultPreset }))}>
+          <Loader active={busy} size={20} label="Saving" />
           Save permissions
         </button>
         <button type="button" className="btn" data-testid="perm-discard" disabled={!dirty || busy} onClick={() => { adopt(saved); setError(null); }}>

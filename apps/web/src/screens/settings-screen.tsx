@@ -47,7 +47,7 @@ export function SettingsScreen(): ReactElement {
       />
     );
   }
-  if (prompt === null) return <LoadingBlock testid="settings-loading" />;
+  if (prompt === null) return <LoadingBlock testid="settings-loading" text="Loading settings…" />;
 
   const dirty = draft !== prompt.text;
   const used = new Set([...draft.matchAll(/\{\{([a-z][a-z0-9_]*)\}\}/g)].map((m) => m[1]));

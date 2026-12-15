@@ -139,7 +139,7 @@ export function RunDetailScreen(props: {
       <ErrorBlock testid="run-error" problem={error as Error} onRetry={runLoad.reload} />
     );
   } else if (run === undefined) {
-    content = <LoadingBlock testid="run-loading" />;
+    content = <LoadingBlock testid="run-loading" text="Loading the run…" />;
   } else {
     const task = taskId !== null ? state.tasks[taskId] ?? null : null;
     const runSessions = Object.values(state.sessions).filter((x) => x.run_id === runId);

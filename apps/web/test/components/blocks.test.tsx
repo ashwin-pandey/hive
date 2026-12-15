@@ -16,7 +16,7 @@ describe('LoadingBlock', () => {
     render(<LoadingBlock testid="runs-loading" />);
     const el = screen.getByTestId('runs-loading');
     expect(el.getAttribute('role')).toBe('status');
-    expect(el.textContent).toBe('Loading...');
+    expect(el.textContent).toBe('Loading…');
   });
 });
 

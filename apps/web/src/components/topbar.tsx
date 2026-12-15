@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Loader } from './loader';
 import type { ReactElement } from 'react';
 import type { Account, GithubStatus, Profile, Session } from '../api/types';
 import type { Route } from '../router';
@@ -56,6 +57,7 @@ export function Topbar(props: {
         <span className="live" data-state={conn} data-testid="conn-status" title="Live updates connection">
           <i />
           {CONN_TEXT[conn]}
+          <Loader active={conn === 'reconnecting'} size={20} label="Reconnecting" />
         </span>
         {github !== null ? (
           <span className="gh" data-ok={String(github.ok)} data-testid="gh-status">
