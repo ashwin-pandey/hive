@@ -32,7 +32,7 @@ describe('createRunFlow: success', () => {
     const s = deps.db.state;
     expect(deps.db.txCount).toBe(1);
     expect(s.runs[0]).toMatchObject({ id: 'r-012345', state: 'planning', guidance: null, created_at: NOW });
-    expect(s.events).toEqual([{ id: 1, run_id: 'r-012345', task_id: null, session_id: null, ts: NOW, kind: 'run.created', payload: { repo: 'acme/web', base_branch: 'main', goal: 'Add a page', ticket: null } }]);
+    expect(s.events).toEqual([{ id: 1, run_id: 'r-012345', task_id: null, session_id: null, ts: NOW, kind: 'run.created', payload: { repo: 'acme/web', base_branch: 'main', goal: 'Add a page', ticket: null, preset: 'strict' } }]);
     expect(s.idempotency).toEqual([{ key: KEY, request_hash: 'h1', run_id: 'r-012345', response_status: 201, response_body: r.bodyText, created_at: NOW }]);
     expect(deps.engine.calls.map((c: any) => c.method)).toEqual(['githubStatus', 'kick']);
   });

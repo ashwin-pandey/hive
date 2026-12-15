@@ -27,7 +27,17 @@ export interface PlannerPromptStore {
 }
 export interface PlannerPromptView { text: string; default_text: string; is_default: boolean; placeholders: string[] }
 
+/** The Standard preset's switches and custom allow rules (implemented by the engine package, injected here). */
+export interface PermissionsStore {
+  get(): PermissionsView;
+  set(input: { disabled_groups: string[]; custom: string[] }): Promise<PermissionsView>;
+  reset(): Promise<PermissionsView>;
+}
+export interface PermissionsView { groups: { id: string; label: string; description: string; rules: string[]; enabled: boolean }[]; custom: string[] }
+
 export interface ApiDeps {
+  /** Permission switches and custom commands; absent in tests that do not need them. */
+  permissions?: PermissionsStore;
   /** Planner prompt editor; absent in tests that do not need it. */
   plannerPrompt?: PlannerPromptStore;
   /** Checks a custom command (an executable or a shell alias); absent in tests that do not need it. */

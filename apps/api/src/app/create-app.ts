@@ -30,6 +30,7 @@ import { registerProfileRoutes } from '../admin/register-profile-routes';
 import { registerProfileChangeRoutes } from '../admin/register-profile-change-routes';
 import { registerSettingsRoutes } from '../admin/register-settings-routes';
 import { registerPromptRoutes } from '../admin/register-prompt-routes';
+import { registerPermissionsRoutes } from '../admin/register-permissions-routes';
 import { registerRepoPolicyRoutes } from '../admin/register-repo-policy-routes';
 import { registerStreamRoute } from '../sse/register-stream-route';
 
@@ -77,6 +78,7 @@ export async function createApp(deps: ApiDeps): Promise<FastifyInstance> {
   registerProfileChangeRoutes(app, deps);
   registerSettingsRoutes(app, deps);
   registerPromptRoutes(app, deps);
+  registerPermissionsRoutes(app, deps);
   registerRepoPolicyRoutes(app, deps);
 
   const streams = registerStreamRoute(app, deps);

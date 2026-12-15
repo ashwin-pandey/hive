@@ -5,6 +5,7 @@ import { useApi } from '../api/use-api';
 import type { PlannerPrompt } from '../api/types';
 import { ErrorBlock } from '../components/error-block';
 import { LoadingBlock } from '../components/loading-block';
+import { PermissionsCard } from '../components/permissions-card';
 
 /** Settings: the planner prompt, editable. A saved edit applies from the next planner session. */
 export function SettingsScreen(): ReactElement {
@@ -75,6 +76,7 @@ export function SettingsScreen(): ReactElement {
           <p className="muted">How Hive behaves. Changes apply to runs that plan after you save.</p>
         </div>
       </div>
+      <PermissionsCard />
       <section className="card stack" style={{ gap: 12 }} data-testid="planner-prompt-card">
         <div className="row wrapf">
           <h2>Planner prompt</h2>

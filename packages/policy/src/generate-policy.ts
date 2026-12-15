@@ -3,14 +3,15 @@ import { validatePolicyInputs } from './validate-policy-inputs';
 import { buildAllowList } from './build-allow-list';
 import { buildDenyList } from './build-deny-list';
 import { buildCheckPattern } from './build-check-pattern';
+import type { PermissionSettings } from './strict-preset';
 
-export function createPolicyOps(deps: { home: string }): PolicyOps {
+export function createPolicyOps(deps: { home: string; permissions?: () => PermissionSettings }): PolicyOps {
   const home = deps.home.replace(/\/+$/, '');
 
   return {
     generatePolicy(contract, preset, runId, taskId, role): Policy {
       const stem = validatePolicyInputs(contract, preset, runId, taskId, role);
-      const allow = buildAllowList(contract, role, runId, preset);
+      const allow = buildAllowList(contract, role, runId, preset, deps.permissions?.());
       const deny = [...new Set(buildDenyList(contract, role))];
 
       if ((role === 'builder' || role === 'qa') && contract !== null) {

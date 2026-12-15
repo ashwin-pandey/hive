@@ -54,7 +54,7 @@ export function RunHeader(props: {
           <span>from {run.base_branch}</span>
           <span data-testid="run-branch">{run.run_branch}</span>
           {run.ticket !== null && <span data-testid="run-ticket">{run.ticket}</span>}
-          <span>Strict permissions</span>
+          <span data-testid="run-preset">{run.preset === 'standard' ? 'Standard' : 'Strict'} permissions</span>
           <span data-testid="run-budget">
             {run.session_budget === null ? 'No budget yet' : `${run.sessions_used} of ${run.session_budget} sessions`}
           </span>

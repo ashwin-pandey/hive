@@ -55,7 +55,7 @@ export async function createRunFlow(deps: Pick<ApiDeps, 'db' | 'engine' | 'clock
   deps.db.tx((t) => {
     t.deleteIdempotencyBefore(now - retentionMs);
     t.insertRun(run);
-    t.insertEvent({ run_id: id, task_id: null, session_id: null, ts: now, kind: 'run.created', payload: { repo, base_branch: baseBranch, goal, ticket } });
+    t.insertEvent({ run_id: id, task_id: null, session_id: null, ts: now, kind: 'run.created', payload: { repo, base_branch: baseBranch, goal, ticket, preset: run.preset } });
     t.insertIdempotency({ key: input.key, request_hash: input.hash, run_id: id, response_status: 201, response_body: bodyText, created_at: now });
   });
   deps.engine.kick();

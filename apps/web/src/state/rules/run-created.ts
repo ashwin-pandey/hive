@@ -16,7 +16,7 @@ export function runCreated(state: AppState, event: EventRow): AppState {
     state: 'planning',
     pause_reason: null,
     ticket: (p['ticket'] as string | null | undefined) ?? null,
-    preset: 'strict',
+    preset: p['preset'] === 'standard' ? 'standard' : 'strict',
     session_budget: null,
     fast_test: null,
     fix_rounds: 0,

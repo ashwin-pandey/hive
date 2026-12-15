@@ -3,6 +3,7 @@ import type { GitFaultPoint } from '@orch/core/ports';
 import { createGitOps } from '@orch/git/exec/create-git-ops';
 import { createExitOps } from '@orch/exit/create-exit-ops';
 import { createPolicyOps } from '@orch/policy/generate-policy';
+import type { PermissionSettings } from '@orch/policy/strict-preset';
 import { createMemoryOps } from '@orch/memory/create-memory-ops';
 import { createUsageOps } from '@orch/usage/create-usage-ops';
 import { createPromptOps } from '@orch/core/prompts/create-prompt-ops';
@@ -34,6 +35,8 @@ export interface ComposeArgs {
   execDir: string;
   prompts: PromptAssets;
   remoteUrl?(repo: string): string;
+  /** The Standard preset's switches and custom allow rules, read for each new session. */
+  permissions?: () => PermissionSettings;
   fault?(point: GitFaultPoint): void;
 }
 
@@ -72,7 +75,7 @@ export function composeEngineDeps(a: ComposeArgs): EngineDeps {
     maxOutputBytes: config.exit_check.max_output_bytes,
   });
 
-  const policy = createPolicyOps({ home: config.home });
+  const policy = createPolicyOps({ home: config.home, ...(a.permissions !== undefined ? { permissions: a.permissions } : {}) });
   const usage = createUsageOps();
   const memory = createMemoryOps({
     fs,

@@ -9,6 +9,7 @@ import { createEngine } from '@orch/engine/create-engine';
 import { composeEngineDeps } from '@orch/engine/node-ports/compose-engine-deps';
 import { loadPromptData } from '@orch/engine/node-ports/load-prompt-data';
 import { createPlannerPromptStore } from '@orch/engine/planner-prompt-store';
+import { createPermissionsStore } from '@orch/engine/permissions-store';
 import { resolveCommand } from '@orch/engine/resolve-command';
 import type { NodeTimers } from '@orch/engine/node-ports/create-node-timers';
 import type { ApiDeps } from '../api-deps';
@@ -36,7 +37,9 @@ export async function createServices(a: ServicesArgs): Promise<Services> {
     const db = wrapDbWithBroadcast(store, broadcaster);
     const prompts = await loadPromptData({ fs, promptsDir: a.promptsDir, specPath: a.specPath });
     const plannerPrompt = await createPlannerPromptStore({ fs, home: config.home, data: prompts.data, warn: (m) => log.warn('prompt.override_ignored', { message: m }) });
+    const permissions = await createPermissionsStore({ fs, home: config.home, warn: (m) => log.warn('permissions.override_ignored', { message: m }) });
     const engineDeps = composeEngineDeps({
+      permissions: () => permissions.settings(),
       db, clock, rng, fs, exec, log, timers, sleep, config, paths,
       claudeBin: a.claudeBin, ...(a.antigravityBin !== undefined ? { antigravityBin: a.antigravityBin } : {}), ...(a.codexBin !== undefined ? { codexBin: a.codexBin } : {}), scenariosDir: a.scenariosDir, scratchDir: config.home + '/scratch',
       processEnv: a.processEnv, execDir: a.execDir, prompts,
@@ -45,7 +48,7 @@ export async function createServices(a: ServicesArgs): Promise<Services> {
     const token = generateToken();
     let port = config.server.port;
     const deps: ApiDeps = {
-      db, engine, clock, rng, fs, log, timers, intervals: timers, config, paths, plannerPrompt,
+      db, engine, clock, rng, fs, log, timers, intervals: timers, config, paths, plannerPrompt, permissions,
       resolveCommand: async (name) => { const r = await resolveCommand(exec, a.processEnv, name); return r.ok ? { ok: true } : r; },
       graph: { detectCycles, unknownDeps, overlapCheck }, broadcaster, token, tokenRequired: a.tokenRequired !== false,
       getPort: () => port, webRoot: a.webRoot, version: a.version, schemaVersion: 1, startedMono: clock.mono(),

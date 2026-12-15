@@ -16,19 +16,32 @@ export interface StrictPreset {
   max_brace_groups: number;
 }
 
+export interface PermissionGroup { id: string; label: string; description: string; rules: string[] }
+
 /**
- * What the Standard preset adds on top of Strict, for builder and qa sessions: the project's own test, lint and build
- * scripts, and installs that follow the lockfile exactly. Everything else of Strict (reads, scope-only edits, the deny lists,
- * no git writes) is unchanged. Version 1 does not enforce network limits, so an install can reach the package registry.
+ * What the Standard preset adds on top of Strict, for builder and qa sessions, in groups the person can switch off in Settings.
+ * Everything else of Strict (reads, scope-only edits, the deny lists, no git writes) is unchanged. Version 1 does not enforce
+ * network limits, so an install can reach the package registry.
  */
-export const STANDARD_EXTRA_ALLOW: string[] = [
-  'Bash(npm test*)', 'Bash(npm run test*)', 'Bash(npm run build*)', 'Bash(npm run lint*)', 'Bash(npm run typecheck*)', 'Bash(npm run check*)',
-  'Bash(pnpm test*)', 'Bash(pnpm run test*)', 'Bash(pnpm run build*)', 'Bash(pnpm run lint*)', 'Bash(pnpm run typecheck*)', 'Bash(pnpm run check*)',
-  'Bash(yarn test*)', 'Bash(yarn run test*)', 'Bash(yarn run build*)', 'Bash(yarn run lint*)', 'Bash(yarn run typecheck*)', 'Bash(yarn run check*)',
-  'Bash(npm ci)', 'Bash(pnpm install --frozen-lockfile)', 'Bash(yarn install --frozen-lockfile)',
-  'Bash(pip install -r requirements.txt)', 'Bash(python -m pytest*)', 'Bash(pytest*)',
-  'Bash(go test*)', 'Bash(go build*)', 'Bash(cargo test*)', 'Bash(cargo build*)', 'Bash(make test)', 'Bash(make build)',
+export const PERMISSION_GROUPS: PermissionGroup[] = [
+  { id: 'js_scripts', label: 'JavaScript test and build scripts', description: 'npm, pnpm and yarn: test, and run test, build, lint, typecheck or check.', rules: [
+    'Bash(npm test*)', 'Bash(npm run test*)', 'Bash(npm run build*)', 'Bash(npm run lint*)', 'Bash(npm run typecheck*)', 'Bash(npm run check*)',
+    'Bash(pnpm test*)', 'Bash(pnpm run test*)', 'Bash(pnpm run build*)', 'Bash(pnpm run lint*)', 'Bash(pnpm run typecheck*)', 'Bash(pnpm run check*)',
+    'Bash(yarn test*)', 'Bash(yarn run test*)', 'Bash(yarn run build*)', 'Bash(yarn run lint*)', 'Bash(yarn run typecheck*)', 'Bash(yarn run check*)'] },
+  { id: 'installs', label: 'Install from the lockfile', description: 'npm ci, pnpm or yarn install --frozen-lockfile, pip install -r requirements.txt. Reaches the package registry.', rules: [
+    'Bash(npm ci)', 'Bash(pnpm install --frozen-lockfile)', 'Bash(yarn install --frozen-lockfile)', 'Bash(pip install -r requirements.txt)'] },
+  { id: 'node_test', label: 'Node, Bun and Deno test runners', description: 'node --test, bun test, deno test.', rules: ['Bash(node --test*)', 'Bash(bun test*)', 'Bash(deno test*)'] },
+  { id: 'python', label: 'Python tests', description: 'pytest, python -m pytest, python -m unittest.', rules: ['Bash(python -m pytest*)', 'Bash(pytest*)', 'Bash(python -m unittest*)'] },
+  { id: 'go', label: 'Go test and build', description: 'go test, go build.', rules: ['Bash(go test*)', 'Bash(go build*)'] },
+  { id: 'rust', label: 'Cargo test and build', description: 'cargo test, cargo build.', rules: ['Bash(cargo test*)', 'Bash(cargo build*)'] },
+  { id: 'make', label: 'Make targets', description: 'make test, build, lint and check.', rules: ['Bash(make test*)', 'Bash(make build*)', 'Bash(make lint*)', 'Bash(make check*)', 'Bash(make test)', 'Bash(make build)'] },
+  { id: 'look_around', label: 'Look around', description: 'ls and pwd.', rules: ['Bash(ls*)', 'Bash(pwd)'] },
 ];
+
+export const STANDARD_EXTRA_ALLOW: string[] = PERMISSION_GROUPS.flatMap((g) => g.rules);
+
+/** What the person chose in Settings: groups switched off, and extra allow rules of their own. */
+export interface PermissionSettings { disabled_groups: string[]; custom: string[] }
 
 export const STRICT_PRESET: StrictPreset = {
   name: 'strict',
