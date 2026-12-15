@@ -101,6 +101,7 @@ export function composeEngineDeps(a: ComposeArgs): EngineDeps {
     claudeBin,
     path: processEnv.PATH ?? '',
     home: processEnv.HOME ?? '',
+    ...((processEnv.USER ?? processEnv.LOGNAME) !== undefined ? { user: (processEnv.USER ?? processEnv.LOGNAME) as string } : {}),
     scratchDir: a.scratchDir,
     killGraceMs: config.scheduler.kill_grace_ms,
     ...(a.antigravityBin !== undefined ? { antigravityBin: a.antigravityBin } : {}),

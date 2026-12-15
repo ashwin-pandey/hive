@@ -405,6 +405,8 @@ export interface AdapterDeps {
 }
 export interface ClaudeAdapterConfig {
   claudeBin: string; path: string; home: string; scratchDir: string; killGraceMs: number;
+  /** The login user name (USER). Claude Code looks its login up in the macOS Keychain by it, so a child without USER reads "not logged in". */
+  user?: string;
   /** Default executables of the other providers (a bare name is looked up on PATH). */
   antigravityBin?: string; codexBin?: string;
 }

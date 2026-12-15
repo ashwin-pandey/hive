@@ -35,3 +35,12 @@ describe('buildEnv', () => {
     }
   });
 });
+
+describe('buildEnv login user', () => {
+  it('passes USER and LOGNAME when the config has a user, and omits them otherwise', () => {
+    const req = { env: {}, accountConfigDir: '/acct', gitIdentity: null } as never;
+    const base = { path: '/usr/bin', home: '/h' };
+    expect(buildEnv(req, { ...base, user: 'dev' })).toMatchObject({ USER: 'dev', LOGNAME: 'dev' });
+    expect(buildEnv(req, base)).not.toHaveProperty('USER');
+  });
+});

@@ -11,6 +11,7 @@ import type { RunTab } from '../router';
 import { RunTiles } from '../components/run-tiles';
 import { TaskBoard } from '../components/task-board';
 import { SessionSwimlane } from '../components/session-swimlane';
+import { ActivityPanel } from '../components/activity-panel';
 import { BranchesTab } from '../components/branches-tab';
 import { MemoryTab } from '../components/memory-tab';
 import { PlanReviewScreen } from './plan-review-screen';
@@ -169,6 +170,16 @@ export function RunDetailScreen(props: {
         <BudgetBanner run={run} onResume={resumeQuiet} />
         <FinalCheckBanner run={run} onResume={resumeQuiet} />
         <AwaitingPlanBanner run={run} />
+        {run.state === 'planning' || run.state === 'running' || run.state === 'finishing' || runSessions.length > 0 ? (
+          <ActivityPanel
+            run={run}
+            sessions={runSessions}
+            tasks={runTasks}
+            accounts={accounts}
+            profiles={Object.values(state.profiles)}
+            nowMs={nowMs}
+          />
+        ) : null}
         <div className="tabs" role="tablist" aria-label="Run views" data-testid="run-tabs">
           {TABS.map(([k, label]) => (
             <button

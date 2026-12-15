@@ -6,7 +6,7 @@ import { ENV_OVERRIDE_PATTERN } from '../constants';
  * CODEX_HOME is the account's own folder: Codex keeps its ChatGPT login (auth.json), config and
  * rules there, so each Hive account is a separate login.
  */
-export function buildEnv(req: RunRequest, cfg: Pick<ClaudeAdapterConfig, 'path' | 'home'>): Record<string, string> {
+export function buildEnv(req: RunRequest, cfg: Pick<ClaudeAdapterConfig, 'path' | 'home' | 'user'>): Record<string, string> {
   for (const key of Object.keys(req.env)) {
     if (!ENV_OVERRIDE_PATTERN.test(key)) throw new Error('bad_env: ' + key);
   }
@@ -20,6 +20,10 @@ export function buildEnv(req: RunRequest, cfg: Pick<ClaudeAdapterConfig, 'path' 
     GIT_ASKPASS: '/usr/bin/false',
     NO_COLOR: '1',
   };
+  if (cfg.user !== undefined && cfg.user !== '') {
+    env.USER = cfg.user;
+    env.LOGNAME = cfg.user;
+  }
   if (req.gitIdentity) {
     env.GIT_AUTHOR_NAME = req.gitIdentity.name;
     env.GIT_COMMITTER_NAME = req.gitIdentity.name;
