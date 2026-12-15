@@ -51,6 +51,8 @@ export function applyTaskIn(a: ApplyInArgs, taskId: TaskId, event: string, o: Ap
     patch, params, now, post: [], apply: a.nested,
   };
   runTaskEffects(tr.effects, ec, a.reg);
+  // The table forbids a reason outside needs_you (CHECK on the task row). Leaving needs_you by any event, run_cancel and skip included, clears it.
+  if (tr.to !== 'needs_you') patch.needs_reason = null;
   if (!t.updateTask(task.id, task.state, patch as Partial<typeof task>)) throw new CasFailure();
 
   const counter = (name: (typeof COUNTERS)[number]): number => (patch[name] as number | undefined) ?? task[name];

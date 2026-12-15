@@ -28,6 +28,13 @@ describe('cancelRun (scenario 11b)', () => {
     expect(env.git.callsOf('cleanupRun')[0]!.args).toEqual(['r-000001']);
     expect(env.state.cancelling.has('r-000001')).toBe(false);
   });
+  it('clears the needs_you reason of a cancelled task (the task row forbids a reason outside needs_you)', async () => {
+    const env = createTestEnv();
+    seedRun(env.db);
+    seedTask(env.db, { n: 1, state: 'needs_you', needs_reason: 'permission_blocked' });
+    expect(await cancelRun(env.ctx, 'r-000001')).toEqual({ ok: true });
+    expect(env.db.tables.tasks.get('r-000001.t1' as never)).toMatchObject({ state: 'cancelled', needs_reason: null });
+  });
   it('cancelling is set before the transaction and cleared when the run is already finished (conflict_state)', async () => {
     const env = createTestEnv();
     seedRun(env.db, { state: 'done' });
