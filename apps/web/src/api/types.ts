@@ -10,6 +10,8 @@ export type ResultStatus = 'done' | 'blocked' | 'needs_input';
 export type Role = 'planner' | 'builder' | 'qa';
 /** Claude: sonnet, haiku or opus. Antigravity and Codex: the model id their CLI lists. */
 export type Preset = 'strict' | 'standard';
+export interface ModelInfo { id: string; label: string }
+export interface AccountModels { source: 'cli' | 'builtin' | 'unavailable'; models: ModelInfo[]; message: string | null }
 export interface PermissionGroupView { id: string; label: string; description: string; rules: string[]; enabled: boolean }
 export interface Permissions { groups: PermissionGroupView[]; custom: string[] }
 export interface PlannerPrompt { text: string; default_text: string; is_default: boolean; placeholders: string[] }

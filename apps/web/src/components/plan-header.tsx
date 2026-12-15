@@ -1,30 +1,35 @@
 import type { ReactElement } from 'react';
-import type { PlanDetail, Run } from '../api/types';
+import type { PlanDetail } from '../api/types';
 
+/** The bar above a plan: the reminder, the version switch and the Approve button. */
 export function PlanHeader(props: {
-  run: Run;
   detail: PlanDetail;
   onSelectVersion: (version: number) => void;
+  approve?: { enabled: boolean; busy: boolean; onApprove: () => void };
 }): ReactElement {
-  const { run, detail, onSelectVersion } = props;
+  const { detail, onSelectVersion, approve } = props;
+  const latest = Math.max(...detail.versions.map((v) => v.version));
   return (
-    <section className="card stack" data-testid="plan-header">
-      <h1 data-testid="plan-goal">{run.goal}</h1>
-      <label htmlFor="plan-version-select">Plan version</label>
-      <select
-        id="plan-version-select"
-        data-testid="plan-version-select"
-        className="input"
-        value={String(detail.plan.version)}
-        onChange={(e) => onSelectVersion(Number(e.currentTarget.value))}
-      >
+    <section className="card row" style={{ flexWrap: 'wrap' }} data-testid="plan-header">
+      <span className="muted" style={{ flex: '1 1 260px' }}>Nothing is built until you approve. Every task carries its own exit contract.</span>
+      <div className="seg" role="group" aria-label="Plan version" data-testid="plan-versions">
         {detail.versions.map((v) => (
-          <option key={v.id} value={String(v.version)}>
-            {`Version ${v.version}`}
-            {v.approved_at !== null ? ' (approved)' : ''}
-          </option>
+          <button
+            key={v.id}
+            type="button"
+            data-testid={'plan-version-' + v.version}
+            aria-pressed={v.version === detail.plan.version}
+            onClick={() => onSelectVersion(v.version)}
+          >
+            {`v${v.version}`}{v.version === latest && detail.versions.length > 1 ? ' · latest' : ''}{v.approved_at !== null ? ' · approved' : ''}
+          </button>
         ))}
-      </select>
+      </div>
+      {approve !== undefined ? (
+        <button type="button" className="btn blue" data-testid="plan-approve" disabled={!approve.enabled || approve.busy} onClick={approve.onApprove}>
+          Approve and start
+        </button>
+      ) : null}
     </section>
   );
 }

@@ -5,6 +5,8 @@ export interface PlanActionsProps {
   dirty: boolean;
   canSave: boolean;
   canApprove: boolean;
+  /** Show the Approve button here. The plan screen shows it in the bar above the plan instead. Default true. */
+  showApprove?: boolean;
   saving: boolean;
   approving: boolean;
   conflict: boolean;
@@ -20,6 +22,7 @@ export function PlanActions(props: PlanActionsProps): ReactElement {
     dirty,
     canSave,
     canApprove,
+    showApprove = true,
     saving,
     approving,
     conflict,
@@ -41,6 +44,7 @@ export function PlanActions(props: PlanActionsProps): ReactElement {
       >
         Save edit
       </button>
+      {showApprove ? (
       <button
         type="button"
         className="btn btn-primary"
@@ -50,6 +54,7 @@ export function PlanActions(props: PlanActionsProps): ReactElement {
       >
         Approve and start
       </button>
+      ) : null}
       {dirty ? (
         <p data-testid="plan-dirty-hint" className="muted">
           Save or discard your edit first

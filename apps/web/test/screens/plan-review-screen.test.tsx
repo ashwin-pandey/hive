@@ -24,15 +24,15 @@ describe('PlanReviewScreen: loading and display', () => {
     expect(screen.getByTestId('plan-loading')).toBeTruthy();
     await ready();
     expect(screen.queryByTestId('plan-loading')).toBeNull();
-    expect(screen.getByTestId('plan-goal').textContent).toBe('Add pagination to the tickets endpoint');
-    expect(screen.getByTestId('plan-task-1').textContent).toContain('t1 Task 1');
+    expect(screen.getByTestId('plan-sections').textContent).toContain('Add pagination to the tickets endpoint');
+    expect(screen.getByTestId('plan-task-1').textContent).toContain('Task 1');
     expect((screen.getByTestId('plan-editor') as HTMLTextAreaElement).value).toBe(pretty);
     expect((screen.getByTestId('plan-approve') as HTMLButtonElement).disabled).toBe(false);
     expect((screen.getByTestId('plan-save') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByTestId('plan-revise-input')).toBeTruthy();
     expect(screen.queryByTestId('plan-readonly')).toBeNull();
     expect(screen.queryByTestId('plan-planning')).toBeNull();
-    expect((screen.getByTestId('plan-version-select') as HTMLSelectElement).value).toBe('2');
+    expect(screen.getByTestId('plan-version-2').getAttribute('aria-pressed')).toBe('true');
   });
   it('shows an error block whose retry reloads', async () => {
     let n = 0;
@@ -147,12 +147,12 @@ describe('PlanReviewScreen: read-only cases', () => {
     const v1 = { ...detail, plan: { ...detail.plan, id: 'r-4kx9m2.v1', version: 1 } };
     const view = open({ 'GET /v1/runs/r-4kx9m2/plan?version=1': { status: 200, body: v1 } });
     await ready();
-    await userEvent.selectOptions(screen.getByTestId('plan-version-select'), '1');
+    await userEvent.click(screen.getByTestId('plan-version-1'));
     await waitFor(() => expect(screen.getByTestId('plan-readonly')).toBeTruthy());
     expect(view.fake.calls.some((c) => c.url === '/v1/runs/r-4kx9m2/plan?version=1')).toBe(true);
     expect((screen.getByTestId('plan-editor') as HTMLTextAreaElement).readOnly).toBe(true);
     expect((screen.getByTestId('plan-approve') as HTMLButtonElement).disabled).toBe(true);
-    await userEvent.selectOptions(screen.getByTestId('plan-version-select'), '2');
+    await userEvent.click(screen.getByTestId('plan-version-2'));
     await waitFor(() => expect(screen.queryByTestId('plan-readonly')).toBeNull());
   });
   it('a run that is already running shows the plan read-only with a link to the run', async () => {

@@ -5,6 +5,7 @@ import { PROVIDERS } from '../lib/providers';
 import { errorMessage } from '../api/api-error';
 import { useApi } from '../api/use-api';
 import { useStore } from '../state/use-store';
+import { useAccountModels } from '../state/use-account-models';
 
 const ROLE_ORDER: Role[] = ['planner', 'builder', 'qa'];
 const ROLE_LABELS: Record<Role, string> = { planner: 'Planner', builder: 'Builder', qa: 'QA' };
@@ -21,6 +22,7 @@ export function ProfileForm(props: { accountId: string; settings: Settings | nul
   const api = useApi();
   const { state, dispatch } = useStore();
   const disallowed = props.settings?.disallowed_models ?? [];
+  const found = useAccountModels(props.accountId);
 
   const [label, setLabel] = useState('');
   const [model, setModel] = useState<ModelAlias>(() => firstAllowedModel(provider, props.settings));
@@ -72,7 +74,20 @@ export function ProfileForm(props: { accountId: string; settings: Settings | nul
         </div>
         <div style={{ flex: '1 1 160px' }}>
           <label htmlFor="profile-model">Model</label>
-          {info.fixedModels ? (
+          {found.models !== null ? (
+            <select
+              id="profile-model"
+              data-testid="profile-model"
+              value={found.models.some((m) => m.id === model) ? model : found.models[0]!.id}
+              onChange={(e) => setModel(e.target.value as ModelAlias)}
+            >
+              {found.models.map((m) => (
+                <option key={m.id} value={m.id} disabled={disallowed.includes(m.id)}>
+                  {m.label === m.id ? m.id : `${m.label} (${m.id})`}
+                </option>
+              ))}
+            </select>
+          ) : info.fixedModels ? (
             <select
               id="profile-model"
               data-testid="profile-model"

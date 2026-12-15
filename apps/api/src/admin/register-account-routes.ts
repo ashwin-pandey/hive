@@ -21,10 +21,19 @@ const createAccountSchema = z.strictObject({
   command: commandSchema.nullable().optional(),
 });
 
-export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock' | 'rng' | 'fs' | 'paths' | 'config' | 'resolveCommand'>): void {
+export function registerAccountRoutes(app: FastifyInstance, deps: Pick<ApiDeps, 'db' | 'clock' | 'rng' | 'fs' | 'paths' | 'config' | 'resolveCommand' | 'engine'>): void {
   app.get('/v1/accounts', async (request) => {
     const page = deps.db.read.pageAccounts(parsePage(request.query as Record<string, unknown>));
     return { items: page.items.map(toApiAccount), total: page.total, limit: page.limit, offset: page.offset };
+  });
+
+  // The models the account's CLI offers. A CLI that cannot say is not an error: the page falls back to suggestions.
+  app.get('/v1/accounts/:accountId/models', async (request) => {
+    const id = (request.params as { accountId: string }).accountId as AccountId;
+    if (deps.db.read.getAccount(id) === null) throw new ApiError('not_found', 'No such account.');
+    const r = await deps.engine.listAccountModels(id);
+    if (r.ok) return { source: r.source, models: r.models, message: null };
+    return { source: 'unavailable', models: [], message: r.message };
   });
 
   app.post('/v1/accounts', async (request, reply) => {

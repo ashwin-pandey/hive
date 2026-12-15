@@ -16,6 +16,7 @@ import { retryTask } from './controls/retry-task';
 import { openPullRequest } from './controls/open-pull-request';
 import { githubStatus } from './controls/github-status';
 import { listMemoryNotes } from './controls/list-memory-notes';
+import { listAccountModels } from './controls/list-account-models';
 import { readSessionLogTail } from './controls/read-session-log-tail';
 
 export interface EngineOpts {
@@ -55,6 +56,7 @@ export function createEngine(deps: EngineDeps, opts: EngineOpts = {}): EngineApi
     openPullRequest: (runId) => openPullRequest(ctx, runId),
     githubStatus: () => githubStatus(ctx),
     listMemoryNotes: (runId) => listMemoryNotes(ctx, runId),
+    listAccountModels: (accountId) => listAccountModels(ctx, accountId),
     readSessionLogTail: (sessionId, tailLines) => readSessionLogTail(ctx, sessionId, tailLines),
   };
 }

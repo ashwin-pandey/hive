@@ -1,3 +1,4 @@
+import { runTitle } from '../lib/run-title';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { Run, RunPauseReason } from '../api/types';
@@ -45,7 +46,7 @@ export function RunHeader(props: {
     <section className="run-head" data-testid="run-header">
       <div className="titles">
         <div>
-          <h1 data-testid="run-goal">{run.goal}</h1>
+          <h1 data-testid="run-goal" title={run.goal}>{runTitle(run.goal)}</h1>
           <span data-testid="run-state"><StatusBadge tone={badge.tone} label={badge.label} /></span>
           {pauseText !== null && <span className="muted" style={{ marginLeft: 8 }} data-testid="run-pause-reason">{pauseText}</span>}
         </div>

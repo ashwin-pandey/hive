@@ -1,6 +1,6 @@
 import type { Requester } from './request';
 import type { Account, CreateAccountRequest, CreateProfileRequest, EventHistory, GithubStatus, Page, PatchAccountRequest,
-  PatchProfileRequest, PatchSettingsRequest, Permissions, PlannerPrompt, Profile, RepoPolicy, Settings } from './types';
+  PatchProfileRequest, PatchSettingsRequest, AccountModels, Permissions, PlannerPrompt, Profile, RepoPolicy, Settings } from './types';
 
 export interface AdminApi {
   listEvents(q: { limit: number; after?: number; run_id?: string }): Promise<EventHistory>;
@@ -18,6 +18,7 @@ export interface AdminApi {
   getPlannerPrompt(): Promise<PlannerPrompt>;
   putPlannerPrompt(text: string): Promise<PlannerPrompt>;
   resetPlannerPrompt(): Promise<PlannerPrompt>;
+  getAccountModels(accountId: string): Promise<AccountModels>;
   getPermissions(): Promise<Permissions>;
   putPermissions(body: { disabled_groups: string[]; custom: string[] }): Promise<Permissions>;
   resetPermissions(): Promise<Permissions>;
@@ -45,6 +46,7 @@ export function createAdminApi(request: Requester): AdminApi {
     getPlannerPrompt: () => request<PlannerPrompt>('GET', '/prompts/planner'),
     putPlannerPrompt: (text) => request<PlannerPrompt>('PUT', '/prompts/planner', { body: { text } }),
     resetPlannerPrompt: () => request<PlannerPrompt>('DELETE', '/prompts/planner'),
+    getAccountModels: (accountId) => request<AccountModels>('GET', '/accounts/' + encodeURIComponent(accountId) + '/models'),
     getPermissions: () => request<Permissions>('GET', '/permissions'),
     putPermissions: (body) => request<Permissions>('PUT', '/permissions', { body }),
     resetPermissions: () => request<Permissions>('DELETE', '/permissions'),

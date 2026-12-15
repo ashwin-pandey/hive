@@ -4,6 +4,7 @@ import type {
   AgentRun,
   CancelReason,
   ClaudeAdapterConfig,
+  ListModelsResult,
   ProbeRequest,
   ProbeResult,
   RunFinish,
@@ -23,6 +24,7 @@ export function createCliAdapter(
   cfg: ClaudeAdapterConfig,
   deps: AdapterDeps,
   probe: (req: ProbeRequest) => Promise<ProbeResult>,
+  listModels?: (req: ProbeRequest) => Promise<ListModelsResult>,
 ): AgentAdapter {
   const run = (req: RunRequest, onEvent: (e: SessionEvent) => void): AgentRun => {
     const bad = validateRunRequest(req);
@@ -53,5 +55,6 @@ export function createCliAdapter(
       await r.finished;
     },
     probe,
+    ...(listModels !== undefined ? { listModels } : {}),
   } as AgentAdapter;
 }

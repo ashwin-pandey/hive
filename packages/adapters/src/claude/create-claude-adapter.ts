@@ -48,5 +48,7 @@ export function createClaudeAdapter(cfg: ClaudeAdapterConfig, deps: AdapterDeps)
       await r.finished;
     },
     probe: (req) => probeClaude(cfg, run, req),
+    // Claude Code has no command that lists models; it accepts these aliases and resolves each to the latest model of that tier.
+    listModels: async () => ({ ok: true, source: 'builtin', models: [{ id: 'sonnet', label: 'Sonnet (latest)' }, { id: 'haiku', label: 'Haiku (latest)' }] }),
   } as AgentAdapter;
 }

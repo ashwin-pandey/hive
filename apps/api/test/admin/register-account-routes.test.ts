@@ -103,3 +103,25 @@ describe('POST /v1/accounts', () => {
     }
   });
 });
+
+describe('GET /v1/accounts/:id/models', () => {
+  const withEngine = async (result: unknown) => {
+    const { createFakeEngine } = await import('../helpers/fake-engine');
+    const engine = createFakeEngine();
+    engine.results.listAccountModels = result;
+    const deps = makeDeps({ db: createFakeDb({ accounts: [makeAccount({ id: 'a_aaaaaa' })] }), engine } as never);
+    return makeRouteApp(deps, registerAccountRoutes);
+  };
+  it('returns the models the CLI listed', async () => {
+    const app = await withEngine({ ok: true, source: 'cli', models: [{ id: 'm1', label: 'Model 1' }] });
+    expect((await app.inject({ url: '/v1/accounts/a_aaaaaa/models' })).json()).toEqual({ source: 'cli', models: [{ id: 'm1', label: 'Model 1' }], message: null });
+  });
+  it('is 200 with source unavailable and the reason when the CLI cannot say', async () => {
+    const app = await withEngine({ ok: false, code: 'not_logged_in', message: 'sign in first' });
+    expect((await app.inject({ url: '/v1/accounts/a_aaaaaa/models' })).json()).toEqual({ source: 'unavailable', models: [], message: 'sign in first' });
+  });
+  it('404 for an unknown account', async () => {
+    const app = await withEngine({ ok: true, source: 'cli', models: [] });
+    expect((await app.inject({ url: '/v1/accounts/a_zzzzzz/models' })).statusCode).toBe(404);
+  });
+});

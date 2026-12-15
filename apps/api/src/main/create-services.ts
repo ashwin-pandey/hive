@@ -31,6 +31,8 @@ export async function createServices(a: ServicesArgs): Promise<Services> {
   const { config, clock, rng, fs, exec, log, timers, sleep } = a;
   const paths = makeOrchPaths(config.home);
   await fs.mkdir(config.home, { recursive: true });
+  // Adapters run their version, usage and model listings from here; a missing folder makes the spawn fail with ENOENT.
+  await fs.mkdir(config.home + '/scratch', { recursive: true });
   const store = createDb(config.home + '/orch.db');
   try {
     const broadcaster = createBroadcaster();

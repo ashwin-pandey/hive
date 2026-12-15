@@ -5,6 +5,7 @@ import { PROVIDERS } from '../lib/providers';
 import { errorMessage } from '../api/api-error';
 import { useApi } from '../api/use-api';
 import { useStore } from '../state/use-store';
+import { useAccountModels, withCurrent } from '../state/use-account-models';
 
 const MODELS: ModelAlias[] = ['opus', 'sonnet', 'haiku'];
 const MODEL_LABEL: Record<ModelAlias, string> = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku' };
@@ -16,6 +17,7 @@ export function ProfilesList(props: { accountId: string; profiles: Profile[]; pr
   const api = useApi();
   const { state, dispatch } = useStore();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const found = useAccountModels(props.accountId);
 
   const rows = props.profiles.filter((p) => p.account_id === props.accountId);
 
@@ -79,7 +81,20 @@ export function ProfilesList(props: { accountId: string; profiles: Profile[]; pr
             <label htmlFor={'profile-model-' + p.id}>
               Model <span className="muted" style={{ fontWeight: 400 }} data-testid={'profile-label-' + p.id}>· {p.label}</span>
             </label>
-            {info.fixedModels ? (
+            {found.models !== null ? (
+              <select
+                id={'profile-model-' + p.id}
+                data-testid={'profile-model-' + p.id}
+                value={p.model}
+                onChange={(e) => void patch(p, { model: e.target.value as ModelAlias })}
+              >
+                {withCurrent(found.models, p.model).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label === m.id ? m.id : `${m.label} (${m.id})`}
+                  </option>
+                ))}
+              </select>
+            ) : info.fixedModels ? (
               <select
                 id={'profile-model-' + p.id}
                 data-testid={'profile-model-' + p.id}

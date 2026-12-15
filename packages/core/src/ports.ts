@@ -392,9 +392,16 @@ export interface ProbeRequest { accountConfigDir: string; model?: ModelAlias; /*
 export type ProbeResult =
   | { ok: true; version: string; model: string; rate: RateLimitEvent | null }
   | { ok: false; code: 'not_installed' | 'not_logged_in' | 'timeout' | 'error'; message: string };
+export interface ModelInfo { id: string; label: string }
+/** The models an account can use. source 'cli': the CLI listed them. 'builtin': the CLI has no list command, these are the aliases it accepts. */
+export type ListModelsResult =
+  | { ok: true; source: 'cli' | 'builtin'; models: ModelInfo[] }
+  | { ok: false; code: 'not_installed' | 'not_logged_in' | 'timeout' | 'error'; message: string };
 export interface AgentAdapter {
   readonly provider: Provider;
   probe(req: ProbeRequest): Promise<ProbeResult>;          // never throws
+  /** The models this account can use. Absent when the CLI cannot say. Read-only, never spends model quota, never throws. */
+  listModels?(req: ProbeRequest): Promise<ListModelsResult>;
   run(req: RunRequest, onEvent: (e: SessionEvent) => void): AgentRun;   // returns synchronously after the spawn attempt
   cancel(run: AgentRun, reason: CancelReason): Promise<void>;           // idempotent; first reason wins; resolves when run.finished settled
 }
@@ -551,6 +558,8 @@ export interface EngineApi {
   openPullRequest(runId: RunId): Promise<ControlResult & { url?: string }>;
   githubStatus(): Promise<{ ok: boolean; message: string }>;                   // GitOps.ghAuthStatus
   listMemoryNotes(runId: RunId): Promise<MemoryNote[]>;                         // MemoryOps.listNotes
+  /** Models an account can use, from its adapter; cached for a few minutes. */
+  listAccountModels(accountId: AccountId): Promise<ListModelsResult | { ok: false; code: 'unknown_account' | 'unsupported'; message: string }>;
   readSessionLogTail(sessionId: SessionId, tailLines: number): Promise<string>; // last lines of session.log_path, at most 65536 bytes; '' when the file is missing
 }
 export declare function createEngine(deps: EngineDeps): EngineApi;                                      // engine

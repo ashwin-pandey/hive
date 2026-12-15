@@ -14,7 +14,7 @@ import { LoadingBlock } from '../components/loading-block';
 import { PlanActions } from '../components/plan-actions';
 import { PlanEditor } from '../components/plan-editor';
 import { PlanHeader } from '../components/plan-header';
-import { PlanTaskList } from '../components/plan-task-list';
+import { PlanOverview } from '../components/plan-overview';
 import { ReviseBox } from '../components/revise-box';
 import { navigate } from '../router';
 
@@ -178,42 +178,48 @@ export function PlanReviewScreen(props: { runId: string }): ReactElement {
         </Banner>
       ) : null}
       <PlanHeader
-        run={run}
         detail={shown}
         onSelectVersion={(version) => {
           void onSelectVersion(version);
         }}
+        approve={{ enabled: !readOnly && !editor.dirty, busy: saving || approving, onApprove: () => { void onApprove(); } }}
       />
-      <PlanTaskList body={editor.parsed ?? shown.plan.body} />
-      <PlanEditor
-        value={editor.text}
-        readOnly={readOnly}
-        errors={fieldErrors}
-        onChange={editor.setText}
-      />
-      <ReviseBox
-        disabled={readOnly || editor.dirty || planning}
-        onSubmit={(instruction) => {
-          void onRevise(instruction);
-        }}
-      />
-      <PlanActions
-        dirty={editor.dirty}
-        canSave={editor.canSave && !readOnly}
-        canApprove={!readOnly && !editor.dirty}
-        saving={saving}
-        approving={approving}
-        conflict={conflict}
-        saveError={saveError}
-        approveError={approveError}
-        onSave={() => {
-          void onSave();
-        }}
-        onApprove={() => {
-          void onApprove();
-        }}
-        onReload={onReload}
-      />
+      <PlanOverview run={run} body={editor.parsed ?? shown.plan.body} />
+      <details className="card" data-testid="plan-edit-details">
+        <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Edit the plan or ask for a change</summary>
+        <div className="stack" style={{ marginTop: 12 }}>
+            <PlanEditor
+              value={editor.text}
+              readOnly={readOnly}
+              errors={fieldErrors}
+              onChange={editor.setText}
+            />
+            <ReviseBox
+              disabled={readOnly || editor.dirty || planning}
+              onSubmit={(instruction) => {
+                void onRevise(instruction);
+              }}
+            />
+            <PlanActions
+              dirty={editor.dirty}
+              canSave={editor.canSave && !readOnly}
+              canApprove={!readOnly && !editor.dirty}
+              showApprove={false}
+              saving={saving}
+              approving={approving}
+              conflict={conflict}
+              saveError={saveError}
+              approveError={approveError}
+              onSave={() => {
+                void onSave();
+              }}
+              onApprove={() => {
+                void onApprove();
+              }}
+              onReload={onReload}
+            />
+        </div>
+      </details>
       {run.state !== 'awaiting_approval' && !planning ? (
         <Link to={'/runs/' + runId} data-testid="plan-run-link">
           Open run
