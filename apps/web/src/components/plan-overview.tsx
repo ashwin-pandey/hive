@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ReactElement } from 'react';
 import type { PlanBody, PlanTask, Run } from '../api/types';
 
@@ -49,10 +50,18 @@ export function criticalPath(tasks: PlanTask[]): number[] {
   return out;
 }
 
-function contractLine(t: PlanTask): string {
-  const checks = t.contract.checks.map((c) => c.label !== '' ? c.label : c.argv.join(' '));
-  const scope = t.contract.scope.allow.length > 0 ? ['scope ' + t.contract.scope.allow.join(', ')] : [];
-  return [...checks, ...scope].join(' · ');
+/** The first sentence of a task description, clipped, for the phase overview. */
+export function firstSentence(text: string, max = 170): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  const m = /^(.+?[.!?])(\s|$)/.exec(flat);
+  const one = m?.[1] ?? flat;
+  return one.length <= max ? one : one.slice(0, max - 1).trimEnd() + '…';
+}
+
+function checkText(c: PlanTask['contract']['checks'][number]): string {
+  const cmd = c.argv.join(' ');
+  const exp = c.expect.stdout_contains !== undefined ? `, output contains "${c.expect.stdout_contains}"` : c.expect.exit !== undefined ? `, exit ${c.expect.exit}` : '';
+  return `${cmd}${exp}`;
 }
 
 /** What the planner produced, laid out for review: goal and gates, phases, execution order, and each task's exit contract. */
@@ -81,13 +90,17 @@ export function PlanOverview(props: { run: Run; body: PlanBody }): ReactElement 
       </section>
 
       <section className="card" data-testid="plan-phases">
-        <h2 style={{ marginBottom: 6 }}>Phases</h2>
+        <h2 style={{ marginBottom: 6 }}>What will be built</h2>
+        <p className="muted" style={{ margin: '0 0 8px' }}>Phase by phase, in plan order. Each line is one task; open the task below for the full instructions.</p>
         {phases.map((p, i) => (
-          <div key={p} className="row" style={{ padding: '8px 0', borderTop: i === 0 ? 'none' : '1px solid var(--border)' }}>
-            <div style={{ flex: 1 }}>
-              <b>{`Phase ${i + 1} · ${p}`}</b>
-              <div className="muted" style={{ fontSize: 12 }}>{plural(tasks.filter((t) => t.phase === p).length, 'task')}</div>
-            </div>
+          <div key={p} style={{ padding: '8px 0', borderTop: i === 0 ? 'none' : '1px solid var(--border)' }} data-testid={'plan-phase-' + i}>
+            <b>{`Phase ${i + 1} · ${p}`}</b>
+            <span className="muted" style={{ fontSize: 12, marginLeft: 8 }}>{plural(tasks.filter((t) => t.phase === p).length, 'task')}</span>
+            <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+              {tasks.filter((t) => t.phase === p).map((t) => (
+                <li key={t.n} style={{ margin: '3px 0' }}><span className="mono">{T(t.n)}</span> <b>{t.title}</b><span className="muted"> — {firstSentence(t.description)}</span></li>
+              ))}
+            </ul>
           </div>
         ))}
       </section>
@@ -114,19 +127,66 @@ export function PlanOverview(props: { run: Run; body: PlanBody }): ReactElement 
         </p>
       </section>
 
-      <section className="card" data-testid="plan-tasks">
-        <h2 style={{ marginBottom: 6 }}>Tasks and exit contracts</h2>
-        {tasks.map((t) => (
-          <div key={t.n} className="sec3" data-testid={'plan-task-' + t.n}>
-            <span className="mono">{T(t.n)}</span>
-            <div style={{ flex: 1 }}>
-              <b>{t.title}</b>
-              <div className="mono muted" style={{ fontSize: 11.5 }}>{contractLine(t)}</div>
-            </div>
-            <span className="muted" style={{ fontSize: 12 }}>{t.phase}</span>
-          </div>
-        ))}
-      </section>
+      <TaskDetails tasks={tasks} />
     </>
+  );
+}
+
+
+/** Every task with its full instructions, the files it may touch and what must pass before it merges. */
+function TaskDetails(props: { tasks: PlanTask[] }): ReactElement {
+  const { tasks } = props;
+  const [open, setOpen] = useState<boolean>(tasks.length <= 6);
+  const [version, setVersion] = useState(0);
+  const toggle = (next: boolean): void => {
+    setOpen(next);
+    setVersion((v) => v + 1);
+  };
+  return (
+    <section className="card" data-testid="plan-tasks">
+      <div className="row" style={{ marginBottom: 6 }}>
+        <h2>Tasks, instructions and exit contracts</h2>
+        <span className="sp" />
+        <button type="button" className="btn sm" data-testid="plan-tasks-toggle" onClick={() => toggle(!open)}>{open ? 'Collapse all' : 'Expand all'}</button>
+      </div>
+      {tasks.map((t) => (
+        <details key={`${t.n}-${version}`} open={open} className="sec3" style={{ display: 'block' }} data-testid={'plan-task-' + t.n}>
+          <summary style={{ cursor: 'pointer', listStyle: 'none' }}>
+            <span className="mono">{T(t.n)}</span> <b>{t.title}</b>
+            <span className="muted" style={{ fontSize: 12, marginLeft: 8 }}>{t.phase}{t.deps.length > 0 ? ' · after ' + [...t.deps].sort((a, b) => a - b).map(T).join(', ') : ''}</span>
+          </summary>
+          <div style={{ margin: '8px 0 0 0' }} className="stack">
+            <div>
+              <div className="muted" style={{ fontSize: 12 }}>What it does</div>
+              <p style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap' }} data-testid={'plan-task-desc-' + t.n}>{t.description}</p>
+            </div>
+            <div>
+              <div className="muted" style={{ fontSize: 12 }}>Files it may change</div>
+              <div className="mono" style={{ fontSize: 12 }}>{t.contract.scope.allow.length > 0 ? t.contract.scope.allow.join(', ') : 'none'}</div>
+            </div>
+            {t.contract.creates.length > 0 ? (
+              <div>
+                <div className="muted" style={{ fontSize: 12 }}>New files</div>
+                <div className="mono" style={{ fontSize: 12 }}>{t.contract.creates.join(', ')}</div>
+              </div>
+            ) : null}
+            {t.contract.protected.length > 0 ? (
+              <div>
+                <div className="muted" style={{ fontSize: 12 }}>Must stay unchanged</div>
+                <div className="mono" style={{ fontSize: 12 }}>{t.contract.protected.join(', ')}</div>
+              </div>
+            ) : null}
+            <div>
+              <div className="muted" style={{ fontSize: 12 }}>Done when these pass</div>
+              <ul style={{ margin: '2px 0 0', paddingLeft: 18 }}>
+                {t.contract.checks.map((c) => (
+                  <li key={c.id}>{c.label} <span className="mono muted" style={{ fontSize: 11.5 }}>{checkText(c)}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </details>
+      ))}
+    </section>
   );
 }
