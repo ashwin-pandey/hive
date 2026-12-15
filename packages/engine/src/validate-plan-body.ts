@@ -72,6 +72,7 @@ export function validatePlanBody(raw: unknown): { ok: true; body: PlanBody } | {
   const tasks: unknown[] = list;
 
   const errors: string[] = [];
+  if (raw.title !== undefined && (!isNonEmptyString(raw.title) || raw.title.length > 80)) errors.push('$.title: must be a non-empty string of at most 80 characters');
   tasks.forEach((task, i) => checkTask(task, i, errors));
   if (errors.length > 0) return { ok: false, errors };
 

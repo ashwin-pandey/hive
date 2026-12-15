@@ -50,7 +50,7 @@ export interface PlanTask {
   owns_shared: string[];             // shared files (lockfile, package.json) this task alone may edit
   contract: ExitContract;
 }
-export interface PlanBody { tasks: PlanTask[] }
+export interface PlanBody { /** A short name for what the run does, written by the planner. */ title?: string; tasks: PlanTask[] }
 export interface Plan {
   id: PlanId; run_id: RunId; version: number; body: PlanBody; created_at: EpochMs; approved_at: EpochMs | null;
 }

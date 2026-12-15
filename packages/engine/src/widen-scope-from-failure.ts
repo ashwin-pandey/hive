@@ -37,7 +37,7 @@ export function testFilesToWiden(output: string, tracked: string[], contract: Ex
 }
 
 /**
- * After a red post-merge test run: lets the task edit the test files that failed. Saves the wider scope on the task so the next builder
+ * After a red post-merge test run, or when a builder reports it is blocked by tests it may not edit: lets the task edit the test files that failed. Saves the wider scope on the task so the next builder
  * session, its policy and the scope check all use it. Returns the files added; never throws.
  */
 export async function widenScopeFromFailure(ctx: EngineCtx, run: Run, task: Task, output: string): Promise<string[]> {
@@ -52,7 +52,7 @@ export async function widenScopeFromFailure(ctx: EngineCtx, run: Run, task: Task
     if (added.length === 0) return [];
     const next: ExitContract = { ...contract, scope: { ...contract.scope, allow: [...contract.scope.allow, ...added] } };
     ctx.deps.db.tx((t) => {
-      t.updateTask(task.id, 'merging', { contract_json: JSON.stringify(next) });
+      t.updateTask(task.id, task.state, { contract_json: JSON.stringify(next) });
     });
     ctx.deps.log.info('scope.widened', { run: run.id, task: task.id, files: added.join(',') });
     return added;

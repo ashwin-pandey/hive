@@ -35,21 +35,24 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   { id: 'go', label: 'Go test and build', description: 'go test, go build.', rules: ['Bash(go test*)', 'Bash(go build*)'] },
   { id: 'rust', label: 'Cargo test and build', description: 'cargo test, cargo build.', rules: ['Bash(cargo test*)', 'Bash(cargo build*)'] },
   { id: 'make', label: 'Make targets', description: 'make test, build, lint and check.', rules: ['Bash(make test*)', 'Bash(make build*)', 'Bash(make lint*)', 'Bash(make check*)', 'Bash(make test)', 'Bash(make build)'] },
-  { id: 'inspect', label: 'Inspect files and git state', description: 'Read-only: git status, diff, log, show, ls-files, and grep, head, tail, wc, cat, echo. Builders often chain these with && or ;. Output redirection is still blocked.', rules: [
+  { id: 'inspect', label: 'Inspect files and git state', description: 'Read-only: git status, diff, log, show, ls-files, and grep, head, tail, wc, cat, echo. Builders often chain these with && or ;, and create folders with mkdir.', rules: [
     'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git ls-files*)',
-    'Bash(grep *)', 'Bash(head *)', 'Bash(tail *)', 'Bash(wc *)', 'Bash(cat *)', 'Bash(echo *)'] },
+    'Bash(grep *)', 'Bash(head *)', 'Bash(tail *)', 'Bash(wc *)', 'Bash(cat *)', 'Bash(echo *)', 'Bash(mkdir *)'] },
   { id: 'run_scripts', label: 'Run project scripts (broad)', description: 'node, python and make with any arguments, so a builder can run its own test files and quick checks, including inline code such as node -e. This can run any code, so it is as powerful as a shell. Switch it off for tighter control.', rules: [
     'Bash(node *)', 'Bash(python *)', 'Bash(python3 *)', 'Bash(make *)', 'Bash(npm run *)', 'Bash(pnpm run *)', 'Bash(yarn run *)'] },
   { id: 'look_around', label: 'Look around', description: 'ls and pwd.', rules: ['Bash(ls*)', 'Bash(pwd)'] },
 ];
 
-/** Denied under Standard on top of the Strict deny list: a read command must not become a file write that skips the task's scope. */
+/**
+ * Denied under Standard when the broad run-scripts group is off: a read command must not become a file write that skips the task's scope.
+ * With run-scripts on, node and python can write anywhere anyway, so the redirect rules would only make builders fail.
+ */
 export const STANDARD_EXTRA_DENY: string[] = ['Bash(* > *)', 'Bash(* >> *)', 'Bash(cat >*)', 'Bash(cat >>*)', 'Bash(echo >*)', 'Bash(tee *)', 'Bash(sed -i*)'];
 
 export const STANDARD_EXTRA_ALLOW: string[] = PERMISSION_GROUPS.flatMap((g) => g.rules);
 
 /** What the person chose in Settings: groups switched off, and extra allow rules of their own. */
-export interface PermissionSettings { disabled_groups: string[]; custom: string[] }
+export interface PermissionSettings { disabled_groups: string[]; custom: string[]; /** The permission setting a new run starts with when the person does not pick one. */ default_preset?: 'strict' | 'standard' }
 
 export const STRICT_PRESET: StrictPreset = {
   name: 'strict',

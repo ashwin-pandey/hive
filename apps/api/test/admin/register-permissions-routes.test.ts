@@ -8,10 +8,11 @@ class Bad extends Error { override name = 'PermissionsError'; field = 'custom'; 
 function fakeStore(): PermissionsStore {
   let off: string[] = [];
   let custom: string[] = [];
-  const view = (): PermissionsView => ({ groups: [{ id: 'make', label: 'Make', description: 'd', rules: ['Bash(make test*)'], enabled: !off.includes('make') }], custom });
+  let def: 'strict' | 'standard' = 'standard';
+  const view = (): PermissionsView => ({ groups: [{ id: 'make', label: 'Make', description: 'd', rules: ['Bash(make test*)'], enabled: !off.includes('make') }], custom, default_preset: def });
   return {
     get: view,
-    async set(i) { if (i.custom.some((c) => c.includes('bad'))) throw new Bad('nope'); off = i.disabled_groups; custom = i.custom; return view(); },
+    async set(i) { if (i.custom.some((c) => c.includes('bad'))) throw new Bad('nope'); off = i.disabled_groups; custom = i.custom; def = i.default_preset ?? def; return view(); },
     async reset() { off = []; custom = []; return view(); },
   };
 }
@@ -25,6 +26,12 @@ describe('permissions routes', () => {
     expect(put.statusCode).toBe(200);
     expect(put.json()).toMatchObject({ custom: ['Bash(x*)'], groups: [{ enabled: false }] });
     expect((await app.inject({ method: 'DELETE', url: '/v1/permissions' })).json().custom).toEqual([]);
+  });
+  it('saves a default preset and rejects an unknown one', async () => {
+    const app = await setup(fakeStore());
+    const ok = await app.inject({ method: 'PUT', url: '/v1/permissions', payload: { disabled_groups: [], custom: [], default_preset: 'strict' } });
+    expect(ok.json().default_preset).toBe('strict');
+    expect((await app.inject({ method: 'PUT', url: '/v1/permissions', payload: { disabled_groups: [], custom: [], default_preset: 'open' } })).statusCode).toBe(422);
   });
   it('PUT with an invalid rule is 422 naming the field; a malformed body is 422 too', async () => {
     const app = await setup(fakeStore());

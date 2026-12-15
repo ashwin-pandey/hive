@@ -14,7 +14,7 @@ Rules for every role:
 
 Output contract (planner, revision):
 1. You may only read the repository. Do not write, edit or create any file.
-2. Your final message is ONE fenced code block with the language `json` that contains ONE JSON object `{"tasks": [...]}` and nothing else. It is the complete revised plan, not a patch.
+2. Your final message is ONE fenced code block with the language `json` that contains ONE JSON object `{"title": "...", "tasks": [...]}` and nothing else (keep the plan's existing `title` unless the plan's purpose changed). It is the complete revised plan, not a patch.
 3. The object must satisfy plan.schema.json, exactly as for a first plan: every task has the keys `n`, `title`, `phase`, `description`, `deps`, `owns_shared`, `contract`; the contract has `scope` {`allow`, `deny`}, `protected`, `creates`, `allow_empty`, `checks`; a check has `id`, `label`, `argv`, `expect`, `timeout_s`. No other keys.
 
 Size budgets and rules:

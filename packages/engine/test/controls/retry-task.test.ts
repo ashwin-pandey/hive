@@ -38,3 +38,12 @@ describe('retryTask (scenario 13)', () => {
     expect(await retryTask(env.ctx, 'r-000001.t9' as never, null)).toMatchObject({ ok: false, code: 'not_found' });
   });
 });
+
+describe('retryTask widens scope for blocked tasks', () => {
+  it('does not fail when the repository cannot be read', async () => {
+    const env = createTestEnv();
+    seedRun(env.db);
+    seedTask(env.db, { n: 1, state: 'needs_you', needs_reason: 'blocked', last_failure: 'tests/game.test.js fails' });
+    expect(await retryTask(env.ctx, 'r-000001.t1', null)).toEqual({ ok: true });
+  });
+});

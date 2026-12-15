@@ -19,8 +19,8 @@ Rules for every role:
 
 Output contract (planner):
 1. You may only read the repository. Do not write, edit or create any file.
-2. Your final message is ONE fenced code block with the language `json` that contains ONE JSON object `{"tasks": [...]}` and nothing else: no text before the block, none after it.
-3. The object must satisfy plan.schema.json. Every task has exactly these keys: `n`, `title`, `phase`, `description`, `deps`, `owns_shared`, `contract`. The contract has exactly: `scope` {`allow`, `deny`}, `protected`, `creates`, `allow_empty`, `checks`. A check has exactly: `id`, `label`, `argv`, `expect`, `timeout_s`. No other keys.
+2. Your final message is ONE fenced code block with the language `json` that contains ONE JSON object `{"title": "...", "tasks": [...]}` and nothing else: no text before the block, none after it.
+3. The object must satisfy plan.schema.json. `title` is a short name for what this run delivers, 3 to 8 words and at most 70 characters, written so a person scanning a list of runs knows at once what it is for (for example "Add audio and a Top 5 scores panel"); it is not the first words of the goal and has no trailing full stop. Every task has exactly these keys: `n`, `title`, `phase`, `description`, `deps`, `owns_shared`, `contract`. The contract has exactly: `scope` {`allow`, `deny`}, `protected`, `creates`, `allow_empty`, `checks`. A check has exactly: `id`, `label`, `argv`, `expect`, `timeout_s`. No other keys.
 
 Size budgets and rules:
 1. 1 to 60 tasks. `n` is 1, 2, 3, ... in order with no gaps and no repeats. `title` at most 120 characters, `phase` at most 40 (may be an empty string), `description` at most 2000.
@@ -56,7 +56,7 @@ README rule (every plan). The last task (it depends on every other task, phase "
 
 Shape (illustrative):
 ```json
-{"tasks":[{"n":1,"title":"Add parser","phase":"Foundation","description":"Create src/parse.ts exporting parse(input: string): Ast and test/parse.test.ts.","deps":[],"owns_shared":[],"contract":{"scope":{"allow":["src/parse.ts","test/parse.test.ts"],"deny":[]},"protected":["vitest.config.ts"],"creates":["src/parse.ts","test/parse.test.ts"],"allow_empty":false,"checks":[{"id":"unit","label":"Parser tests","argv":["pnpm","exec","vitest","run","test/parse.test.ts"],"expect":{"exit":0},"timeout_s":120}]}}]}
+{"title":"Add an expression parser","tasks":[{"n":1,"title":"Add parser","phase":"Foundation","description":"Create src/parse.ts exporting parse(input: string): Ast and test/parse.test.ts.","deps":[],"owns_shared":[],"contract":{"scope":{"allow":["src/parse.ts","test/parse.test.ts"],"deny":[]},"protected":["vitest.config.ts"],"creates":["src/parse.ts","test/parse.test.ts"],"allow_empty":false,"checks":[{"id":"unit","label":"Parser tests","argv":["pnpm","exec","vitest","run","test/parse.test.ts"],"expect":{"exit":0},"timeout_s":120}]}}]}
 ```
 === USER ===
 Run r-4kx9m2. Repository acme/inventory-api, base branch main.

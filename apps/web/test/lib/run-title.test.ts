@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runTitle } from '../../src/lib/run-title';
+import { runTitle, titleOfRun } from '../../src/lib/run-title';
 
 describe('runTitle', () => {
   it('keeps a short goal as it is, without the final full stop', () => {
@@ -17,5 +17,13 @@ describe('runTitle', () => {
   });
   it('has a placeholder for an empty goal', () => {
     expect(runTitle('   ')).toBe('Untitled run');
+  });
+});
+
+describe('titleOfRun', () => {
+  it('prefers the planner title and falls back to the goal', () => {
+    expect(titleOfRun({ title: ' Add audio and a Top 5 panel ', goal: 'x' })).toBe('Add audio and a Top 5 panel');
+    expect(titleOfRun({ title: null, goal: 'Fix the login bug. More text.' })).toBe('Fix the login bug');
+    expect(titleOfRun({ goal: 'Fix it please now.' })).toBe('Fix it please now');
   });
 });

@@ -20,7 +20,7 @@ export interface AdminApi {
   resetPlannerPrompt(): Promise<PlannerPrompt>;
   getAccountModels(accountId: string): Promise<AccountModels>;
   getPermissions(): Promise<Permissions>;
-  putPermissions(body: { disabled_groups: string[]; custom: string[] }): Promise<Permissions>;
+  putPermissions(body: { disabled_groups: string[]; custom: string[]; default_preset?: 'strict' | 'standard' }): Promise<Permissions>;
   resetPermissions(): Promise<Permissions>;
   getRepoPolicy(owner: string, repo: string): Promise<RepoPolicy>;
   putRepoPolicy(owner: string, repo: string, body: { require_ticket: boolean; test_argv: string[] | null }): Promise<RepoPolicy>;

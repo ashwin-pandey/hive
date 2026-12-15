@@ -14,7 +14,7 @@ export function createPolicyOps(deps: { home: string; permissions?: () => Permis
       const stem = validatePolicyInputs(contract, preset, runId, taskId, role);
       const allow = buildAllowList(contract, role, runId, preset, deps.permissions?.());
       const deny = [...new Set(buildDenyList(contract, role))];
-      if (preset === 'standard' && (role === 'builder' || role === 'qa')) deny.push(...STANDARD_EXTRA_DENY);
+      if (preset === 'standard' && (role === 'builder' || role === 'qa') && deps.permissions?.().disabled_groups.includes('run_scripts') === true) deny.push(...STANDARD_EXTRA_DENY);
 
       if ((role === 'builder' || role === 'qa') && contract !== null) {
         for (const check of contract.checks) {

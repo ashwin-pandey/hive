@@ -10,6 +10,13 @@ describe('validatePlanBody', () => {
     const body = { tasks: [task(1), task(2, [1])] };
     expect(validatePlanBody(body)).toEqual({ ok: true, body });
   });
+  it('keeps a valid plan title and rejects an empty, non-string or over-long one', () => {
+    const body = { title: 'Add audio and a Top 5 panel', tasks: [task(1)] };
+    expect(validatePlanBody(body)).toEqual({ ok: true, body });
+    for (const bad of ['', 5, 'x'.repeat(81)]) {
+      expect(validatePlanBody({ title: bad, tasks: [task(1)] })).toEqual({ ok: false, errors: ['$.title: must be a non-empty string of at most 80 characters'] });
+    }
+  });
   it('rejects non-objects, a missing or empty tasks list', () => {
     expect(validatePlanBody(null)).toEqual({ ok: false, errors: ['$: must be an object'] });
     expect(validatePlanBody({})).toEqual({ ok: false, errors: ['$.tasks: must be a non-empty array'] });

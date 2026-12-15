@@ -30,10 +30,10 @@ export interface PlannerPromptView { text: string; default_text: string; is_defa
 /** The Standard preset's switches and custom allow rules (implemented by the engine package, injected here). */
 export interface PermissionsStore {
   get(): PermissionsView;
-  set(input: { disabled_groups: string[]; custom: string[] }): Promise<PermissionsView>;
+  set(input: { disabled_groups: string[]; custom: string[]; default_preset?: 'strict' | 'standard' }): Promise<PermissionsView>;
   reset(): Promise<PermissionsView>;
 }
-export interface PermissionsView { groups: { id: string; label: string; description: string; rules: string[]; enabled: boolean }[]; custom: string[] }
+export interface PermissionsView { groups: { id: string; label: string; description: string; rules: string[]; enabled: boolean }[]; custom: string[]; default_preset: 'strict' | 'standard' }
 
 export interface ApiDeps {
   /** Permission switches and custom commands; absent in tests that do not need them. */

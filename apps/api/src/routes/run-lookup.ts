@@ -27,5 +27,5 @@ export function getTaskOr404(db: Reads, taskId: unknown): Task {
 }
 
 export function runViewOf(db: Reads, run: Run): Record<string, unknown> {
-  return runView(run, db.taskCounts(run.id), db.sessionsUsed(run.id));
+  return { ...runView(run, db.taskCounts(run.id), db.sessionsUsed(run.id)), title: db.getLatestPlan(run.id)?.body.title ?? null };
 }

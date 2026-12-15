@@ -16,7 +16,7 @@ export interface CreateRunInput {
 }
 export interface CreateRunResult { status: number; bodyText: string; replay: boolean; runId: string | null }
 
-export async function createRunFlow(deps: Pick<ApiDeps, 'db' | 'engine' | 'clock' | 'rng' | 'config'>, input: CreateRunInput): Promise<CreateRunResult> {
+export async function createRunFlow(deps: Pick<ApiDeps, 'db' | 'engine' | 'clock' | 'rng' | 'config' | 'permissions'>, input: CreateRunInput): Promise<CreateRunResult> {
   const now = deps.clock.now();
   const retentionMs = deps.config.retention.idempotency_hours * 3600000;
   const record = deps.db.read.getIdempotency(input.key);
@@ -47,7 +47,7 @@ export async function createRunFlow(deps: Pick<ApiDeps, 'db' | 'engine' | 'clock
   const id = makeId('r-', 6, deps.rng, (candidate) => deps.db.read.getRun(candidate as RunId) !== null) as RunId;
   const run: Run = {
     id, repo, base_branch: baseBranch, run_branch: `orch/${id}/run`, goal, project_kind: 'existing', state: 'planning', pause_reason: null,
-    ticket, preset: input.body.preset ?? 'strict', session_budget: null, fast_test: null, fix_rounds: 0, pr_url: null, guidance: null,
+    ticket, preset: input.body.preset ?? deps.permissions?.get().default_preset ?? 'strict', session_budget: null, fast_test: null, fix_rounds: 0, pr_url: null, guidance: null,
     created_at: now, updated_at: now, approved_at: null, finished_at: null,
   };
   const zeroCounts = Object.fromEntries(TaskState.map((s) => [s, 0])) as Record<TaskState, number>;

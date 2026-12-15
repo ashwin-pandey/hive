@@ -13,7 +13,7 @@ export type Preset = 'strict' | 'standard';
 export interface ModelInfo { id: string; label: string }
 export interface AccountModels { source: 'cli' | 'builtin' | 'unavailable'; models: ModelInfo[]; message: string | null }
 export interface PermissionGroupView { id: string; label: string; description: string; rules: string[]; enabled: boolean }
-export interface Permissions { groups: PermissionGroupView[]; custom: string[] }
+export interface Permissions { groups: PermissionGroupView[]; custom: string[]; default_preset: 'strict' | 'standard' }
 export interface PlannerPrompt { text: string; default_text: string; is_default: boolean; placeholders: string[] }
 export type ModelAlias = string;
 export type Provider = 'claude_code' | 'antigravity' | 'codex' | 'fake';
@@ -50,7 +50,7 @@ export interface Run {
   state: RunState; pause_reason: RunPauseReason | null; ticket: string | null; preset: Preset;
   session_budget: number | null; fast_test: string[] | null; fix_rounds: number; pr_url: string | null;
   created_at: string; updated_at: string; approved_at: string | null; finished_at: string | null;
-  task_counts: TaskCounts; sessions_used: number;
+  task_counts: TaskCounts; sessions_used: number; title?: string | null;
 }
 export interface Task {
   id: string; run_id: string; n: number; title: string; phase: string; description: string; contract: ExitContract;

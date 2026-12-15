@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import { useApi } from '../api/use-api';
 import { errorMessage, isApiError } from '../api/api-error';
@@ -30,7 +30,8 @@ export function StartRunForm(props: {
   const [goal, setGoal] = useState('');
   const [ticket, setTicket] = useState('');
   const [ticketRequired, setTicketRequired] = useState(false);
-  const [preset, setPreset] = useState<Preset>('strict');
+  const [preset, setPreset] = useState<Preset>('standard');
+  const pickedPreset = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +39,16 @@ export function StartRunForm(props: {
   const keyRef = useRef<string | null>(null);
   if (keyRef.current === null) keyRef.current = newKey();
   const ticketRef = useRef<HTMLInputElement>(null);
+
+  // Start from the default saved in Settings, unless the person already picked one here.
+  useEffect(() => {
+    let alive = true;
+    api.getPermissions().then(
+      (p) => { if (alive && !pickedPreset.current) setPreset(p.default_preset); },
+      () => undefined,
+    );
+    return () => { alive = false; };
+  }, [api]);
 
   const noAccount = !accounts.some((a) => a.state === 'connected');
   const ghBad = github !== null && !github.ok;
@@ -63,7 +74,7 @@ export function StartRunForm(props: {
       base_branch: base.trim() === '' ? 'main' : base.trim(),
       goal,
       ...(trimmedTicket !== '' ? { ticket: trimmedTicket } : {}),
-      ...(preset !== 'strict' ? { preset } : {}),
+      preset,
     };
     const key = keyRef.current ?? newKey();
     try {
@@ -136,7 +147,7 @@ export function StartRunForm(props: {
           id="start-run-preset"
           data-testid="start-run-preset"
           value={preset}
-          onChange={(e) => setPreset(e.target.value as Preset)}
+          onChange={(e) => { pickedPreset.current = true; setPreset(e.target.value as Preset); }}
         >
           <option value="strict">{PRESETS.strict.label}: deny anything not listed</option>
           <option value="standard">{PRESETS.standard.label}: also the project&apos;s test, lint and build scripts and lockfile installs</option>

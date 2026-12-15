@@ -42,6 +42,13 @@ describe('createRunFlow: success', () => {
     const def = await createRunFlow(makeDeps({ db: seed() }), input());
     expect(JSON.parse(def.bodyText).preset).toBe('strict');
   });
+  it('uses the default preset saved in Settings when the body gives none', async () => {
+    const permissions = { get: () => ({ groups: [], custom: [], default_preset: 'standard' }) } as never;
+    const r = await createRunFlow(makeDeps({ db: seed(), permissions } as never), input());
+    expect(JSON.parse(r.bodyText).preset).toBe('standard');
+    const explicit = await createRunFlow(makeDeps({ db: seed(), permissions } as never), input({ body: { repo: 'acme/web', goal: 'g', preset: 'strict' } }));
+    expect(JSON.parse(explicit.bodyText).preset).toBe('strict');
+  });
   it('uses base_branch and ticket from the body', async () => {
     const deps = makeDeps({ db: seed() });
     const r = await createRunFlow(deps, input({ body: { repo: 'solarsquare/itt-api', goal: 'g', base_branch: 'develop', ticket: 'ITT-1' } }));

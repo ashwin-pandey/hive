@@ -5241,6 +5241,17 @@
           "sessions_used": {
             "type": "integer",
             "minimum": 0
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Short name written by the planner; null until a plan exists"
           }
         },
         "required": [
@@ -6981,7 +6992,8 @@
         "additionalProperties": false,
         "required": [
           "groups",
-          "custom"
+          "custom",
+          "default_preset"
         ],
         "properties": {
           "groups": {
@@ -7023,6 +7035,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "default_preset": {
+            "type": "string",
+            "enum": [
+              "strict",
+              "standard"
+            ]
           }
         }
       },
@@ -7045,6 +7064,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "default_preset": {
+            "type": "string",
+            "enum": [
+              "strict",
+              "standard"
+            ]
           }
         }
       },

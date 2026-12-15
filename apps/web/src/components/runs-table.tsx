@@ -1,4 +1,4 @@
-import { runTitle } from '../lib/run-title';
+import { titleOfRun } from '../lib/run-title';
 import type { ReactElement } from 'react';
 import type { Run } from '../api/types';
 import { relativeTime } from '../lib/format';
@@ -44,7 +44,7 @@ export function RunsTable(props: { runs: Run[]; onOpen: (runId: string) => void;
                     data-testid={'run-link-' + run.id}
                     onClick={() => props.onOpen(run.id)}
                   >
-                    {runTitle(run.goal)}
+                    {titleOfRun(run)}
                   </Link>
                   {run.task_counts.needs_you > 0 ? (
                     <span className="chip c-bad needs-chip" data-testid={'run-needs-you-' + run.id}>

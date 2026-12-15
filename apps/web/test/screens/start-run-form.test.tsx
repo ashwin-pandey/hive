@@ -89,7 +89,7 @@ describe('StartRunForm submit', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/runs/r-4kx9m2'));
     const post = view.fake.calls.find((c) => c.method === 'POST')!;
     expect(post.headers['Idempotency-Key']).toBe('key-1');
-    expect(post.body).toEqual({ repo: 'solarsquare/itt-api', base_branch: 'main', goal: 'Add health endpoint', ticket: 'ITT-9' });
+    expect(post.body).toEqual({ repo: 'solarsquare/itt-api', base_branch: 'main', goal: 'Add health endpoint', ticket: 'ITT-9', preset: 'standard' });
     expect(onCreated).toHaveBeenCalledTimes(1);
   });
   it('omits the ticket when it is empty', async () => {
@@ -97,7 +97,7 @@ describe('StartRunForm submit', () => {
     await fill();
     await userEvent.click(screen.getByTestId('start-run-submit'));
     await waitFor(() => expect(view.fake.calls.some((c) => c.method === 'POST')).toBe(true));
-    expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toEqual({ repo: 'solarsquare/itt-api', base_branch: 'main', goal: 'Add health endpoint' });
+    expect(view.fake.calls.find((c) => c.method === 'POST')?.body).toEqual({ repo: 'solarsquare/itt-api', base_branch: 'main', goal: 'Add health endpoint', preset: 'standard' });
   });
   it('shows problem.detail on failure and reuses the same key on retry', async () => {
     let n = 0;

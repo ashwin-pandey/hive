@@ -10,6 +10,7 @@ export function PermissionsCard(): ReactElement {
   const [saved, setSaved] = useState<Permissions | null>(null);
   const [off, setOff] = useState<string[]>([]);
   const [custom, setCustom] = useState('');
+  const [defaultPreset, setDefaultPreset] = useState<'strict' | 'standard'>('standard');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -19,6 +20,7 @@ export function PermissionsCard(): ReactElement {
     setSaved(p);
     setOff(p.groups.filter((g) => !g.enabled).map((g) => g.id));
     setCustom(p.custom.join('\n'));
+    setDefaultPreset(p.default_preset);
   }
 
   useEffect(() => {
@@ -37,8 +39,9 @@ export function PermissionsCard(): ReactElement {
 
   const customList = custom.split('\n').map((l) => l.trim()).filter((l) => l !== '');
   const dirty = JSON.stringify([...off].sort()) !== JSON.stringify(saved.groups.filter((g) => !g.enabled).map((g) => g.id).sort())
-    || JSON.stringify(customList) !== JSON.stringify(saved.custom);
-  const isDefault = off.length === 0 && customList.length === 0;
+    || JSON.stringify(customList) !== JSON.stringify(saved.custom)
+    || defaultPreset !== saved.default_preset;
+  const isDefault = off.length === 0 && customList.length === 0 && defaultPreset === 'standard';
 
   async function run(action: () => Promise<Permissions>): Promise<void> {
     setBusy(true);
@@ -57,12 +60,23 @@ export function PermissionsCard(): ReactElement {
   return (
     <section className="card stack" style={{ gap: 12, marginBottom: 16 }} data-testid="permissions-card">
       <div className="row wrapf">
-        <h2>Permissions: Standard</h2>
+        <h2>Permissions</h2>
         <span className="sp" />
         <span className="chip" data-testid="permissions-state">{isDefault ? 'Default' : 'Customised'}</span>
       </div>
+      <div className="row wrapf" style={{ gap: 10 }}>
+        <strong>New runs start with</strong>
+        <div className="seg" role="group" aria-label="Default permissions for new runs" data-testid="perm-default-preset">
+          {(['strict', 'standard'] as const).map((k) => (
+            <button key={k} type="button" data-testid={'perm-default-' + k} aria-pressed={defaultPreset === k} onClick={() => { setDefaultPreset(k); setDone(false); }}>
+              {k === 'strict' ? 'Strict' : 'Standard'}
+            </button>
+          ))}
+        </div>
+        <span className="muted">You can still change it when you start a run.</span>
+      </div>
       <p className="muted" style={{ margin: 0 }}>
-        What agents may run on top of Strict when a run uses the Standard permission setting. Strict stays as it is.
+        What agents may run on top of Strict when a run uses the Standard permission setting (the switches below). Strict stays as it is.
         Hive always blocks git writes, <code>gh</code>, network tools, shells, <code>rm</code> and secret files, whatever you switch on here.
         Changes apply to sessions that start after you save.
       </p>
@@ -98,7 +112,7 @@ export function PermissionsCard(): ReactElement {
         />
       </div>
       <div className="row wrapf" style={{ gap: 8 }}>
-        <button type="button" className="btn btn-blue" data-testid="perm-save" disabled={!dirty || busy} onClick={() => void run(() => api.putPermissions({ disabled_groups: off, custom: customList }))}>
+        <button type="button" className="btn btn-blue" data-testid="perm-save" disabled={!dirty || busy} onClick={() => void run(() => api.putPermissions({ disabled_groups: off, custom: customList, default_preset: defaultPreset }))}>
           Save permissions
         </button>
         <button type="button" className="btn" data-testid="perm-discard" disabled={!dirty || busy} onClick={() => { adopt(saved); setError(null); }}>
