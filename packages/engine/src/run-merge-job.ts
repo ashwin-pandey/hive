@@ -6,6 +6,7 @@ import { applyTaskWithEvent } from './apply-task-with-event';
 import { tailLines } from './tail-lines';
 import { isBootstrapFastTest } from './prompt-vars/resolve-fast-test';
 import { upgradeBootstrapFastTest } from './upgrade-bootstrap-fast-test';
+import { widenScopeFromFailure } from './widen-scope-from-failure';
 
 type MergeOutcome = { event: string; params: Record<string, unknown>; payload: Record<string, unknown>; sha: string | null; error: boolean };
 
@@ -39,9 +40,11 @@ export async function runMergeJob(ctx: EngineCtx, runId: RunId): Promise<void> {
         error: false,
       };
     } else if (res.kind === 'red') {
+      const added = await widenScopeFromFailure(ctx, run, task, res.output);
+      const note = added.length === 0 ? '' : `\n\nHive added ${added.join(', ')} to your allowed files, because tests failed in them after your change was merged. Update those tests to match your change and keep the rest of the suite passing.`;
       out = {
         event: 'merge_red',
-        params: { failure_text: 'fast_test failed after merge:\n' + tailLines(res.output, 40) },
+        params: { failure_text: 'fast_test failed after merge:\n' + tailLines(res.output, 40) + note },
         payload: { result: 'red', merged_sha: null, message: res.output.slice(0, 200) },
         sha: null,
         error: false,

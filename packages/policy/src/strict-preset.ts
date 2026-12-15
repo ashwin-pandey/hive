@@ -38,6 +38,8 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   { id: 'inspect', label: 'Inspect files and git state', description: 'Read-only: git status, diff, log, show, ls-files, and grep, head, tail, wc, cat, echo. Builders often chain these with && or ;. Output redirection is still blocked.', rules: [
     'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git ls-files*)',
     'Bash(grep *)', 'Bash(head *)', 'Bash(tail *)', 'Bash(wc *)', 'Bash(cat *)', 'Bash(echo *)'] },
+  { id: 'run_scripts', label: 'Run project scripts (broad)', description: 'node, python and make with any arguments, so a builder can run its own test files and quick checks, including inline code such as node -e. This can run any code, so it is as powerful as a shell. Switch it off for tighter control.', rules: [
+    'Bash(node *)', 'Bash(python *)', 'Bash(python3 *)', 'Bash(make *)', 'Bash(npm run *)', 'Bash(pnpm run *)', 'Bash(yarn run *)'] },
   { id: 'look_around', label: 'Look around', description: 'ls and pwd.', rules: ['Bash(ls*)', 'Bash(pwd)'] },
 ];
 
