@@ -42,7 +42,7 @@ describe('buildSessionVars', () => {
     expect(v.fast_test).toBe('["pnpm","test"]');
     expect(v.user_guidance).toBe('Keep it small');
     expect(v.repo_files).toBe('package.json\npnpm-lock.yaml');
-    expect(Object.keys(v).sort()).toEqual(['base_branch', 'fast_test', 'goal', 'readme_excerpt', 'repo', 'repo_files', 'run_id', 'universal_instructions', 'user_guidance']);
+    expect(Object.keys(v).sort()).toEqual(['base_branch', 'builder_commands', 'builder_models', 'fast_test', 'goal', 'readme_excerpt', 'repo', 'repo_files', 'run_id', 'universal_instructions', 'user_guidance']);
   });
   it('plan_review reads candidate.json from the plan directory as compact JSON', async () => {
     const env = createTestEnv();

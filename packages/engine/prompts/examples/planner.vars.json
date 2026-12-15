@@ -6,6 +6,8 @@
     "repo": "acme/inventory-api",
     "base_branch": "main",
     "goal": "Add an items API (list, get, create) with input validation, a database migration and OpenAPI documentation.",
+    "builder_models": "- haiku on Claude Personal, up to 2 at a time: a SMALL model: needs tiny, explicit tasks\n- sonnet on Claude Work, up to 1 at a time: a capable model",
+    "builder_commands": "- git status\n- git diff\n- pnpm test*\n- pnpm run build*\n- pnpm run lint*",
     "fast_test": "[\"pnpm\",\"test\"]",
     "repo_files": ".github/workflows/ci.yml\nREADME.md\ndocs/openapi.yaml\npackage.json\npnpm-lock.yaml\nscripts/check-openapi.mjs\nsrc/config.ts\nsrc/db/client.ts\nsrc/db/migrations/001_init.sql\nsrc/index.ts\nsrc/lib/logger.ts\nsrc/routes/health.ts\nsrc/routes/items.ts\nsrc/server.ts\ntest/health.test.ts\ntest/items.test.ts\ntsconfig.json\nvitest.config.ts",
     "readme_excerpt": "# inventory-api\n\nSmall TypeScript HTTP service. Run `pnpm test` for the test suite. Routes live in src/routes, migrations in src/db/migrations.",

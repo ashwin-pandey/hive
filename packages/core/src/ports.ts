@@ -268,6 +268,8 @@ export declare class PolicyError extends Error { code: PolicyErrorCode; detail: 
 export interface PolicyOps {
   /** builder/qa: contract and taskId required (else invalid_id). planner: contract null AND taskId null (read-only tools, no Bash writes). Pure and deterministic. */
   generatePolicy(contract: ExitContract | null, preset: Preset, runId: RunId, taskId: TaskId | null, role: Role): Policy;
+  /** The Bash commands a builder may run under the preset (the Bash(...) wrapper removed), including the person's Settings. */
+  allowedCommands?(preset: Preset): string[];
 }
 export declare function createPolicyOps(deps: { home: string }): PolicyOps;                         // policy
 export declare function buildPolicyFlags(policy: Policy): Argv;                                   // policy: fixed flags + --settings + tool lists

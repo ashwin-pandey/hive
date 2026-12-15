@@ -12,6 +12,9 @@ export interface PlannerVarsInput {
   plan_json: string | null;
   gaps: string[];
   user_guidance: string | null;
+  /** Planner only: the builder models this Hive has, and the commands they may run. */
+  builder_models?: string;
+  builder_commands?: string;
 }
 
 export function buildPlannerVars(kind: 'planner' | 'plan_review' | 'plan_revise', input: PlannerVarsInput): Record<string, string> {
@@ -28,6 +31,8 @@ export function buildPlannerVars(kind: 'planner' | 'plan_review' | 'plan_revise'
       run_id: input.run.id,
       repo: input.run.repo,
       base_branch: input.run.base_branch,
+      builder_models: input.builder_models ?? '(none configured)',
+      builder_commands: input.builder_commands ?? '(none)',
       goal: common.goal,
       fast_test: common.fast_test,
       repo_files: common.repo_files,

@@ -2,6 +2,7 @@ import type { Argv, Plan, Run } from '@orch/core/types';
 import type { EngineCtx, SessionHandle } from '../engine-state';
 import { buildBuilderVars } from './build-builder-vars';
 import { buildPlannerVars } from './build-planner-vars';
+import { describeBuilders, describeCommands } from './describe-builders';
 import { buildQaVars } from './build-qa-vars';
 import { loadUniversal } from './load-universal';
 import { readRepoInfo } from './read-repo-info';
@@ -72,6 +73,8 @@ async function buildPlannerRoleVars(
     plan_json,
     gaps,
     user_guidance,
+    builder_models: describeBuilders(db.read.listProfiles(), db.read.listAccounts()),
+    builder_commands: describeCommands(ctx.deps.policy.allowedCommands?.(run.preset) ?? []),
   });
 }
 

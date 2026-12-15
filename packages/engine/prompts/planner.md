@@ -29,6 +29,15 @@ Size budgets and rules:
 9. `allow_empty` is true only for a task that may legitimately change no file.
 10. Order tasks so foundations come first. Use the same `phase` label for tasks of one phase.
 
+Builder capability rules. The builders are real models with limits, and they run unattended with a fixed list of shell commands. A task that needs anything else stalls the whole run. The USER section lists the builder models this run has and the exact commands they may run.
+1. Plan for the weakest builder listed. When any builder is SMALL, a task has at most 3 files and about 80 changed lines, one clear job, and no judgment calls about architecture.
+2. Make every description self-contained: the exact file paths, the names and signatures to export, the data shapes, and the test names to write. Do not say "as before" or "see the other task"; repeat what the builder needs.
+3. Builders read files with their Read tool and write only the files in `scope.allow`. They cannot run `cat`, `grep`, `find`, an inline script (`node -e`, `python -c`), a pipe, an `&&` or `;` chain, or an install. Never tell a builder to run any of those, and never write a check that needs them.
+4. Verification lives in test files, not in shell snippets. Each task creates or extends its own test file, and its check runs that file with one command from the allowed commands list, for example `["node","--test","tests/x.test.js"]` or `["make","test"]`. Write the command exactly as the allowed list spells it.
+5. Prefer many small tasks over a few large ones. Split a task that touches more than one module, mixes logic with rendering, or needs more than one test file.
+6. Never pin a test to something a later task must change. A test that asserts the exact list or count of scripts in `index.html`, files in a folder, routes or exports will break the moment the next task adds one, and builders may not edit protected tests, so the plan deadlocks. Derive such expectations from the data (read the file and check what it lists) or assert only what this task owns. Never list a test in `protected` if a later task needs to change what it checks.
+7. Put the commands a builder should run in its description when it is not obvious, using only the allowed commands, and tell it to stop and report when a check fails rather than trying other commands.
+
 New project rule. When the repository file list is empty or holds only a README, license, ignore files or docs (no source code and no project manifest), this is a NEW PROJECT and the repository fast test above is only a placeholder. Then:
 1. Choose the language and stack that best fit the goal, and keep it as simple as the goal allows. Record the choice in the description of task 1.
 2. Task 1 (phase "Foundation", no deps) creates a proper boilerplate for that stack: the project manifest, the folder layout, an entry point that runs, a test runner with one passing smoke test, a `.gitignore`, and `docs/PLAN.md`. The manifest must define a real test command that the orchestrator can detect: for JavaScript a `package.json` with a real `scripts.test`; for Python a `pytest.ini` or `pyproject.toml` plus a `tests/test_*.py` file; for Go a `go.mod` plus a `*_test.go` file; or a `Makefile` with a `test` target.
@@ -52,6 +61,16 @@ Goal:
 <goal>
 {{goal}}
 </goal>
+
+Builder models available in this Hive (plan for the weakest):
+<builder_models>
+{{builder_models}}
+</builder_models>
+
+Shell commands the builders may run, and nothing else (a command ending in * accepts any arguments):
+<builder_commands>
+{{builder_commands}}
+</builder_commands>
 
 Repository fast test (run after every merge; argv as JSON):
 {{fast_test}}

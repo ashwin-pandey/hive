@@ -22,11 +22,11 @@ describe('parsePlaceholderTable', () => {
     expect(t.get('goal')?.max).toBe(4000);
   });
 
-  it('parses the real spec table: 32 rows in order', () => {
+  it('parses the real spec table: 34 rows in order', () => {
     const t = parsePlaceholderTable(spec);
-    expect(t.size).toBe(32);
+    expect(t.size).toBe(34);
     expect([...t.keys()].slice(0, 5)).toEqual(['universal_instructions', 'run_id', 'repo', 'base_branch', 'goal']);
-    expect([...t.keys()][31]).toBe('qa_test_globs');
+    expect([...t.keys()][33]).toBe('qa_test_globs');
     expect(t.get('run_id')).toMatchObject({ type: 'string', max: 8, truncation: 'error', used_by: ['planner', 'builder', 'qa'] });
     expect(t.get('memory_notes')).toMatchObject({ type: 'list', max: 6500, truncation: 'tail', used_by: ['builder', 'qa'] });
   });

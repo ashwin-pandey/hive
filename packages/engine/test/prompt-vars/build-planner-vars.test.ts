@@ -7,7 +7,7 @@ const load = (n: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../..
 const planner = load('planner');
 const files = planner.repo_files!.split('\n');
 const run = { id: 'r-4kx9m2', repo: 'acme/inventory-api', base_branch: 'main', goal: planner.goal! } as never;
-const input = { universal: planner.universal_instructions!, run, fast_test: ['pnpm', 'test'], repo_files: files, readme: planner.readme_excerpt!, plan_json: null, gaps: [] as string[], user_guidance: planner.user_guidance! };
+const input = { universal: planner.universal_instructions!, run, fast_test: ['pnpm', 'test'], repo_files: files, readme: planner.readme_excerpt!, plan_json: null, gaps: [] as string[], user_guidance: planner.user_guidance!, builder_models: planner.builder_models!, builder_commands: planner.builder_commands! };
 
 describe('buildPlannerVars', () => {
   it('planner matches the golden planner.vars.json', () => {
@@ -28,7 +28,7 @@ describe('buildPlannerVars', () => {
     expect(v.repo_files).toBe('(none)');
     expect(v.readme_excerpt).toBe('(none)');
     expect(v.user_guidance).toBe('(none)');
-    expect(Object.keys(v).sort()).toEqual(['base_branch', 'fast_test', 'goal', 'readme_excerpt', 'repo', 'repo_files', 'run_id', 'universal_instructions', 'user_guidance']);
+    expect(Object.keys(v).sort()).toEqual(['base_branch', 'builder_commands', 'builder_models', 'fast_test', 'goal', 'readme_excerpt', 'repo', 'repo_files', 'run_id', 'universal_instructions', 'user_guidance']);
   });
   it('plan_revise formats gaps as a dash list and has exactly its seven variables', () => {
     const v = buildPlannerVars('plan_revise', { ...input, plan_json: '{"tasks":[]}', gaps: ['t2: check passes without the behavior', 'second'], user_guidance: null });

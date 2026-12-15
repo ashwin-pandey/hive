@@ -5,7 +5,8 @@ import type { PromptKind } from '@orch/core/ports';
 
 export const PROMPT_VAR_NAMES: Record<PromptKind, string[]> = {
   planner: [
-    'base_branch', 'fast_test', 'goal', 'readme_excerpt', 'repo', 'repo_files', 'run_id', 'universal_instructions', 'user_guidance',
+    'base_branch', 'builder_commands', 'builder_models', 'fast_test', 'goal', 'readme_excerpt', 'repo', 'repo_files', 'run_id',
+    'universal_instructions', 'user_guidance',
   ],
   plan_review: ['fast_test', 'goal', 'plan_json', 'repo_files', 'universal_instructions'],
   plan_revise: ['fast_test', 'gaps', 'goal', 'plan_json', 'repo_files', 'universal_instructions', 'user_guidance'],

@@ -8,9 +8,9 @@ const FILES: Record<string, string> = { planner: 'planner', plan_review: 'plan-r
 const placeholders = (text: string) => [...new Set([...text.matchAll(/\{\{([a-z][a-z0-9_]*)\}\}/g)].map((m) => m[1]!))].sort();
 
 describe('PROMPT_VAR_NAMES', () => {
-  it('has the five kinds with 9, 5, 7, 21 and 16 variables, each list sorted and unique', () => {
+  it('has the five kinds with 11, 5, 7, 21 and 16 variables, each list sorted and unique', () => {
     expect(Object.keys(PROMPT_VAR_NAMES).sort()).toEqual(['builder', 'plan_review', 'plan_revise', 'planner', 'qa']);
-    expect(PROMPT_VAR_NAMES.planner.length).toBe(9);
+    expect(PROMPT_VAR_NAMES.planner.length).toBe(11);
     expect(PROMPT_VAR_NAMES.plan_review.length).toBe(5);
     expect(PROMPT_VAR_NAMES.plan_revise.length).toBe(7);
     expect(PROMPT_VAR_NAMES.builder.length).toBe(21);

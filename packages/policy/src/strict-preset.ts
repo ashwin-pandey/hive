@@ -75,3 +75,14 @@ export const STRICT_PRESET: StrictPreset = {
   max_brace_expansions: 32,
   max_brace_groups: 3,
 };
+
+/** The Bash commands a builder may run under a preset, without the `Bash(...)` wrapper. Check commands of a task come on top of these. */
+export function allowedBashCommands(preset: string, settings?: PermissionSettings): string[] {
+  const rules: string[] = [...STRICT_PRESET.git_read_allow];
+  if (preset === 'standard') {
+    const off = new Set(settings?.disabled_groups ?? []);
+    for (const g of PERMISSION_GROUPS) if (!off.has(g.id)) rules.push(...g.rules);
+    rules.push(...(settings?.custom ?? []));
+  }
+  return [...new Set(rules.map((r) => r.replace(/^Bash\(/, '').replace(/\)$/, '')))];
+}
