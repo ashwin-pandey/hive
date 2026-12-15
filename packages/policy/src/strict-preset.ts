@@ -35,8 +35,14 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   { id: 'go', label: 'Go test and build', description: 'go test, go build.', rules: ['Bash(go test*)', 'Bash(go build*)'] },
   { id: 'rust', label: 'Cargo test and build', description: 'cargo test, cargo build.', rules: ['Bash(cargo test*)', 'Bash(cargo build*)'] },
   { id: 'make', label: 'Make targets', description: 'make test, build, lint and check.', rules: ['Bash(make test*)', 'Bash(make build*)', 'Bash(make lint*)', 'Bash(make check*)', 'Bash(make test)', 'Bash(make build)'] },
+  { id: 'inspect', label: 'Inspect files and git state', description: 'Read-only: git status, diff, log, show, ls-files, and grep, head, tail, wc, cat, echo. Builders often chain these with && or ;. Output redirection is still blocked.', rules: [
+    'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git ls-files*)',
+    'Bash(grep *)', 'Bash(head *)', 'Bash(tail *)', 'Bash(wc *)', 'Bash(cat *)', 'Bash(echo *)'] },
   { id: 'look_around', label: 'Look around', description: 'ls and pwd.', rules: ['Bash(ls*)', 'Bash(pwd)'] },
 ];
+
+/** Denied under Standard on top of the Strict deny list: a read command must not become a file write that skips the task's scope. */
+export const STANDARD_EXTRA_DENY: string[] = ['Bash(* > *)', 'Bash(* >> *)', 'Bash(cat >*)', 'Bash(cat >>*)', 'Bash(echo >*)', 'Bash(tee *)', 'Bash(sed -i*)'];
 
 export const STANDARD_EXTRA_ALLOW: string[] = PERMISSION_GROUPS.flatMap((g) => g.rules);
 

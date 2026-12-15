@@ -45,6 +45,7 @@ export const PRESETS: Record<PresetKey, PresetInfo> = {
       'Bash: install from the lockfile only (npm ci, pnpm or yarn install --frozen-lockfile, pip install -r requirements.txt)',
       'Bash: pytest, go test and build, cargo test and build, node --test, bun and deno test, make test, build, lint and check',
       'Bash: ls and pwd to look around',
+      'Bash: git status, diff, log, show and ls-files, and grep, head, tail, wc, cat and echo (read-only; writing with > is blocked)',
     ],
     denied: [
       'Installing or adding packages outside the lockfile',

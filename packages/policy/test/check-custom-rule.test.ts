@@ -46,3 +46,17 @@ describe('buildAllowList with permission settings', () => {
     expect(buildAllowList(null, 'planner', 'r-abc123', 'standard', { disabled_groups: [], custom: ['Bash(npm run e2e*)'] })).not.toContain('Bash(npm run e2e*)');
   });
 });
+
+describe('standard inspect group', () => {
+  const contract = { scope: { allow: ['src/**'], deny: [] }, protected: [], creates: [], allow_empty: false, checks: [] } as never;
+  it('allows read commands for builder and qa, and denies redirection writes only under standard', async () => {
+    const { createPolicyOps } = await import('../src/generate-policy');
+    const ops = createPolicyOps({ home: '/h' });
+    const std = ops.generatePolicy({ ...(contract as object), checks: [] } as never, 'standard', 'r-abc123', 'r-abc123.t1', 'builder');
+    expect(std.allowedTools).toEqual(expect.arrayContaining(['Bash(git status*)', 'Bash(grep *)', 'Bash(cat *)', 'Bash(echo *)']));
+    expect(std.disallowedTools).toEqual(expect.arrayContaining(['Bash(* > *)', 'Bash(tee *)']));
+    const strict = ops.generatePolicy({ ...(contract as object), checks: [] } as never, 'strict', 'r-abc123', 'r-abc123.t1', 'builder');
+    expect(strict.allowedTools).not.toContain('Bash(cat *)');
+    expect(strict.disallowedTools).not.toContain('Bash(* > *)');
+  });
+});
