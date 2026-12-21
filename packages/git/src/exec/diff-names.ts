@@ -4,6 +4,7 @@ import { runIdOf } from '@orch/core/run-id-of';
 import type { TaskId } from '@orch/core/types';
 import { diffNamesArgv } from '../argv/diff-names-argv';
 import { mergeBaseArgv } from '../argv/merge-base-argv';
+import { parseQaAddedNames, qaAddedNamesArgv } from '../argv/qa-added-names-argv';
 import { statusPorcelainArgv } from '../argv/status-porcelain-argv';
 import { GitError } from '../git-error';
 import type { GitContext } from './git-context';
@@ -28,5 +29,10 @@ export async function diffNames(ctx: GitContext, taskId: TaskId): Promise<string
 
   const diff = await runGit(ctx, diffNamesArgv(tw, mb.stdout.trim()));
   const names = diff.stdout.split('\0').filter((s) => s !== '');
-  return [...new Set(names)].sort();
+
+  // Test files the QA session committed are not the builder's work: a QA file that turns the merge red must be fixable
+  // by the builder, so it is left out of the builder's scope, protected and empty-diff checks.
+  const qa = await runGit(ctx, qaAddedNamesArgv(tw, mb.stdout.trim()));
+  const qaAdded = parseQaAddedNames(qa.stdout);
+  return [...new Set(names.filter((n) => !qaAdded.has(n)))].sort();
 }

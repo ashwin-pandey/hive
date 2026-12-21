@@ -26,6 +26,19 @@ describe('finalCommit and diffNames (items 11 to 14, 16, 18)', () => {
     expect(await h.ops.diffNames(T1)).toEqual(['a.txt', 'n.txt', 'package.json', 'src/x.ts', 'src/z.ts']);
   });
 
+  it('QA-added test files are not part of the builder diff, so a later builder attempt is not blamed for them', async () => {
+    writeFileSync(join(p1, 'built.txt'), 'builder\n');
+    await h.ops.finalCommit(T1, 't1: build', false);
+    mkdirSync(join(p1, 'tests'), { recursive: true });
+    writeFileSync(join(p1, 'tests/qa-probe.test.ts'), 'probe\n');
+    await h.ops.finalCommit(T1, 'qa: add tests for t1', true);
+    expect(await h.ops.diffNames(T1)).toEqual(['built.txt']);
+    writeFileSync(join(p1, 'built.txt'), 'builder 2\n');
+    writeFileSync(join(p1, 'tests/qa-probe.test.ts'), 'fixed by builder\n');
+    await h.ops.finalCommit(T1, 't1: fix', false);
+    expect(await h.ops.diffNames(T1)).toEqual(['built.txt']);
+  });
+
   it('12: no changes and allowEmpty=false makes no commit; diffNames is []', async () => {
     const r = await h.ops.finalCommit(T1, 'nothing', false);
     expect(r.empty).toBe(true);
