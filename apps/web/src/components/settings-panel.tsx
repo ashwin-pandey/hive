@@ -6,12 +6,16 @@ import type { PatchSettingsRequest, Settings } from '../api/types';
 import { useStore } from '../state/use-store';
 
 const MAX_PARALLEL_ERROR = 'Enter a whole number from 1 to 32';
+const GIT_NAME_ERROR = 'Enter the name to commit with';
+const GIT_EMAIL_ERROR = 'Enter a valid email address to commit with';
 
 export function SettingsPanel(props: { settings: Settings }): ReactElement {
   const { settings } = props;
   const api = useApi();
   const { state, dispatch } = useStore();
   const [parallelText, setParallelText] = useState(String(settings.global_max_parallel));
+  const [gitName, setGitName] = useState(settings.git_user_name);
+  const [gitEmail, setGitEmail] = useState(settings.git_user_email);
   const [error, setError] = useState<string | null>(null);
 
   async function save(body: PatchSettingsRequest): Promise<void> {
@@ -33,6 +37,28 @@ export function SettingsPanel(props: { settings: Settings }): ReactElement {
     }
     if (n === settings.global_max_parallel) return;
     void save({ global_max_parallel: n });
+  }
+
+  function saveGitName(): void {
+    const name = gitName.trim();
+    if (name === '') {
+      setError(GIT_NAME_ERROR);
+      return;
+    }
+    setGitName(name);
+    if (name === settings.git_user_name) return;
+    void save({ git_user_name: name });
+  }
+
+  function saveGitEmail(): void {
+    const email = gitEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) {
+      setError(GIT_EMAIL_ERROR);
+      return;
+    }
+    setGitEmail(email);
+    if (email === settings.git_user_email) return;
+    void save({ git_user_email: email });
   }
 
   return (
@@ -61,6 +87,31 @@ export function SettingsPanel(props: { settings: Settings }): ReactElement {
         />{' '}
         Pause the run when a usage limit is hit
       </label>
+
+      <h2>Commit identity</h2>
+      <p style={{ margin: 0, color: 'var(--ink)', fontSize: 13 }}>
+        The name and email Hive puts on every commit and merge it makes. Applies to the next commit; existing commits keep their author.
+      </p>
+      <label htmlFor="setting-git-user-name">Git user name</label>
+      <input
+        id="setting-git-user-name"
+        data-testid="setting-git-user-name"
+        type="text"
+        autoComplete="off"
+        value={gitName}
+        onChange={(e) => setGitName(e.target.value)}
+        onBlur={() => saveGitName()}
+      />
+      <label htmlFor="setting-git-user-email">Git user email</label>
+      <input
+        id="setting-git-user-email"
+        data-testid="setting-git-user-email"
+        type="email"
+        autoComplete="off"
+        value={gitEmail}
+        onChange={(e) => setGitEmail(e.target.value)}
+        onBlur={() => saveGitEmail()}
+      />
 
       {error !== null ? (
         <p role="alert" data-testid="settings-error">{error}</p>

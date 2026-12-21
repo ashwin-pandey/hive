@@ -105,6 +105,28 @@ describe('SettingsPanel', () => {
     await userEvent.click(screen.getByTestId('setting-pause-on-limit'));
     await waitFor(() => expect(view.fake.calls.find((c) => c.method === 'PUT')?.body).toEqual({ pause_run_on_limit: true }));
   });
+  it('shows the commit identity and saves the name and email on blur', async () => {
+    const view = renderScreen(<SettingsPanel settings={settings} />, { fixture: 'running', extra: ok({ git_user_name: 'ashwin-pandey', git_user_email: 'ashwin@example.com' }) });
+    expect((screen.getByTestId('setting-git-user-name') as HTMLInputElement).value).toBe(settings.git_user_name);
+    expect(screen.getByLabelText('Git user name')).toBe(screen.getByTestId('setting-git-user-name'));
+    expect(screen.getByLabelText('Git user email')).toBe(screen.getByTestId('setting-git-user-email'));
+    fireEvent.change(screen.getByTestId('setting-git-user-name'), { target: { value: '  ashwin-pandey ' } });
+    fireEvent.blur(screen.getByTestId('setting-git-user-name'));
+    await waitFor(() => expect(view.fake.calls.find((c) => c.method === 'PUT')?.body).toEqual({ git_user_name: 'ashwin-pandey' }));
+    fireEvent.change(screen.getByTestId('setting-git-user-email'), { target: { value: 'ashwin@example.com' } });
+    fireEvent.blur(screen.getByTestId('setting-git-user-email'));
+    await waitFor(() => expect(view.fake.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toContainEqual({ git_user_email: 'ashwin@example.com' }));
+  });
+  it('rejects an empty name or an invalid email with a message and no request', () => {
+    const view = renderScreen(<SettingsPanel settings={settings} />, { fixture: 'running' });
+    fireEvent.change(screen.getByTestId('setting-git-user-name'), { target: { value: '   ' } });
+    fireEvent.blur(screen.getByTestId('setting-git-user-name'));
+    expect(screen.getByTestId('settings-error').textContent).toBe('Enter the name to commit with');
+    fireEvent.change(screen.getByTestId('setting-git-user-email'), { target: { value: 'not-an-email' } });
+    fireEvent.blur(screen.getByTestId('setting-git-user-email'));
+    expect(screen.getByTestId('settings-error').textContent).toBe('Enter a valid email address to commit with');
+    expect(view.fake.calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
   it('shows the server detail when saving fails', async () => {
     renderScreen(<SettingsPanel settings={settings} />, { fixture: 'running', extra: { 'PUT /v1/settings': problem(422, 'validation_failed', 'global_max_parallel out of range') } });
     fireEvent.change(screen.getByTestId('setting-global-max-parallel'), { target: { value: '9' } });
