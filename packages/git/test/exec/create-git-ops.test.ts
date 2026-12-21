@@ -12,12 +12,12 @@ function deps(exec = makeFakeExec()): GitOpsDeps {
     sleep: async () => {},
   };
 }
-const METHODS = ['addPlanWorktree', 'addWorktree', 'checkpointCommit', 'cleanupRun', 'createPr', 'createRunBranch', 'deleteRemoteBranch', 'deleteTaskBranch',
+const METHODS = ['addPlanWorktree', 'addWorktree', 'checkRepoAccess', 'checkpointCommit', 'cleanupRun', 'createPr', 'createRunBranch', 'deleteRemoteBranch', 'deleteTaskBranch',
   'diffNames', 'diffStatusSince', 'ensureBare', 'fetchBase', 'finalCommit', 'findPr', 'ghAuthStatus', 'isAncestor', 'mergeTask', 'prepareMergeWorktree',
   'pushRun', 'removeWorktree', 'resolveRef'];
 
 describe('createGitOps', () => {
-  it('returns an object with exactly the 21 GitOps methods', () => {
+  it('returns an object with exactly the 22 GitOps methods', () => {
     const ops = createGitOps(deps());
     expect(Object.keys(ops).sort()).toEqual(METHODS);
     for (const m of METHODS) expect(typeof (ops as unknown as Record<string, unknown>)[m]).toBe('function');

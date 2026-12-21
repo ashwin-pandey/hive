@@ -14,7 +14,7 @@ export function createFakeEngine(): any {
     openPullRequest: { ok: true },
   };
   for (const m of ['start', 'stop', 'kick', 'approvePlan', 'rejectPlan', 'pauseRun', 'resumeRun', 'cancelRun', 'cancelTask', 'skipTask',
-    'retryTask', 'openPullRequest', 'githubStatus', 'listMemoryNotes', 'readSessionLogTail', 'listAccountModels']) {
+    'retryTask', 'openPullRequest', 'githubStatus', 'checkRepoAccess', 'listMemoryNotes', 'readSessionLogTail', 'listAccountModels']) {
     e[m] = async (...args: unknown[]) => {
       e.calls.push({ method: m, args });
       const r = e.results[m];

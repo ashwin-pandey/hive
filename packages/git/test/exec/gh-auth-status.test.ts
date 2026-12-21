@@ -14,9 +14,9 @@ describe('ghAuthStatus', () => {
     expect(await ghAuthStatus(h.ctx)).toEqual({ ok: false, message: 'You are not logged in to any GitHub hosts' });
     expect(h.rx.calls).toHaveLength(1);
   });
-  it('cuts the message to 300 characters', async () => {
-    const h = makeHarness({ routes: [{ when: 'gh auth status', reply: { exitCode: 1, stderr: 'e'.repeat(500) } }] });
-    expect((await ghAuthStatus(h.ctx)).message).toBe('e'.repeat(300));
+  it('cuts the message to 1000 characters', async () => {
+    const h = makeHarness({ routes: [{ when: 'gh auth status', reply: { exitCode: 1, stderr: 'e'.repeat(1500) } }] });
+    expect((await ghAuthStatus(h.ctx)).message).toBe('e'.repeat(1000));
   });
   it('a missing gh binary gives ok:false with the spawn error text', async () => {
     const h = makeHarness({ routes: [{ when: 'gh auth status', reply: new Error('spawn gh ENOENT') }] });

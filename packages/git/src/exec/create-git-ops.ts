@@ -2,6 +2,7 @@ import type { GitOps, GitOpsDeps } from '@orch/core/ports';
 import { addPlanWorktree } from './add-plan-worktree';
 import { addWorktree } from './add-worktree';
 import { checkpointCommit } from './checkpoint-commit';
+import { checkRepoAccess } from './check-repo-access';
 import { cleanupRun } from './cleanup-run';
 import { createGitContext } from './create-git-context';
 import { createPr } from './create-pr';
@@ -46,5 +47,6 @@ export function createGitOps(deps: GitOpsDeps): GitOps {
     findPr: (runId) => findPr(ctx, runId),
     createPr: (runId, title, body) => createPr(ctx, runId, title, body),
     ghAuthStatus: () => ghAuthStatus(ctx),
+    checkRepoAccess: (repo) => checkRepoAccess(ctx, repo),
   };
 }

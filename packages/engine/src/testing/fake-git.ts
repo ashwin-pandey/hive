@@ -37,6 +37,7 @@ const DEFAULTS: Record<keyof GitOps, () => unknown> = {
   findPr: () => null,
   createPr: () => ({ url: 'https://github.com/acme/app/pull/1' }),
   ghAuthStatus: () => ({ ok: true, message: 'ok' }),
+  checkRepoAccess: () => undefined,
 };
 
 export function createFakeGit(): FakeGit {

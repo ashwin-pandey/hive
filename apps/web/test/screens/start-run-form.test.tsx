@@ -123,3 +123,33 @@ describe('StartRunForm submit', () => {
     expect(document.activeElement).toBe(screen.getByTestId('start-run-ticket'));
   });
 });
+
+describe('StartRunForm identity and earlier runs', () => {
+  const settings = { ...withAccount.settings!, git_user_name: 'ashwin-pandey', git_user_email: 'a@example.com' };
+  const gh = { ok: true, message: 'Logged in to github.com account ashwin-pandey (keyring)\n  - Active account: true', checked_at: 'x' };
+  it('shows the GitHub account and the commit identity', () => {
+    renderScreen(<StartRunForm {...props({ github: gh, settings })} />, { fixture: 'running' });
+    const line = screen.getByTestId('start-run-identity').textContent!;
+    expect(line).toContain('ashwin-pandey');
+    expect(line).toContain('a@example.com');
+    expect(screen.queryByTestId('start-run-identity-warning')).toBeNull();
+  });
+  it('warns when Hive would commit as the default orchestrator identity', () => {
+    renderScreen(<StartRunForm {...props({ github: gh, settings: { ...settings, git_user_name: 'orchestrator' } })} />, { fixture: 'running' });
+    expect(screen.getByTestId('start-run-identity-warning').textContent).toContain('change it in Settings');
+  });
+  it('offers earlier runs of the typed repository and starts from the chosen run branch', async () => {
+    const earlier = { ...run, id: 'r-aaaaaa', repo: 'acme/app', run_branch: 'orch/r-aaaaaa/run', state: 'done' as const };
+    const other = { ...run, id: 'r-bbbbbb', repo: 'acme/other', run_branch: 'orch/r-bbbbbb/run', state: 'done' as const };
+    const view = renderScreen(<StartRunForm {...props({ runs: [earlier, other] })} />, { fixture: 'running' });
+    expect(screen.queryByTestId('start-run-from-run')).toBeNull();
+    await userEvent.type(screen.getByTestId('start-run-repo'), 'acme/app');
+    const select = screen.getByTestId('start-run-from-run') as HTMLSelectElement;
+    expect([...select.options].map((o) => o.value)).toEqual(['', 'r-aaaaaa']);
+    await userEvent.selectOptions(select, 'r-aaaaaa');
+    expect((screen.getByTestId('start-run-base') as HTMLInputElement).value).toBe('orch/r-aaaaaa/run');
+    await userEvent.selectOptions(select, '');
+    expect((screen.getByTestId('start-run-base') as HTMLInputElement).value).toBe('main');
+    expect(view).toBeTruthy();
+  });
+});

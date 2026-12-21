@@ -90,6 +90,8 @@ export function RunsListScreen(props: { stateFilter: RunState | null }): ReactEl
         accounts={Object.values(state.accounts)}
         profiles={Object.values(state.profiles)}
         github={state.github}
+        runs={Object.values(state.runs)}
+        settings={state.settings}
         onCreated={() => undefined}
       />
       <div className="card table-card">

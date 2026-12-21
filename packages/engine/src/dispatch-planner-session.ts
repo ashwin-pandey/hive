@@ -5,6 +5,7 @@ import { applyLater } from './apply-later';
 import { beginSession } from './begin-session';
 import { launchSession } from './launch-session';
 import { planStage } from './plan-stage';
+import { checkRepoAccess } from './controls/check-repo-access';
 
 async function readJson(ctx: EngineCtx, path: string): Promise<unknown> {
   try {
@@ -75,6 +76,13 @@ export async function dispatchPlannerSession(ctx: EngineCtx, run: Run): Promise<
   } catch (error) {
     const kind = (error as { kind?: unknown } | null)?.kind;
     if (kind === 'repo_not_found' || kind === 'auth') {
+      const why = (await checkRepoAccess(ctx, run.repo)) as { ok: boolean; message?: string };
+      db.tx((t) => {
+        t.insertEvent({
+          run_id: run.id, task_id: null, session_id: null, ts: clock.now(), kind: 'error',
+          payload: { code: 'repo_unreachable', message: why.message ?? (error instanceof Error ? error.message : String(error)), scope: 'run:' + run.id },
+        });
+      });
       await applyLater(ctx).run(run.id, 'fatal_error', { expected_from: 'planning' });
     } else {
       log.error('job.error', { job: `plan:${run.id}`, error: error instanceof Error ? error.message : String(error) });

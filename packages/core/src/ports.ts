@@ -199,6 +199,8 @@ export interface GitOps {
   findPr(runId: RunId): Promise<{ url: string } | null>;
   createPr(runId: RunId, title: string, body: string): Promise<{ url: string }>;
   ghAuthStatus(): Promise<{ ok: boolean; message: string }>;
+  /** Throws a GitError when the repository's remote cannot be read with the gh login (ls-remote). */
+  checkRepoAccess(repo: string): Promise<void>;
 }
 export type GitFaultPoint =
   | 'ensureBare.afterInit' | 'ensureBare.afterRemote' | 'fetch.afterFetch' | 'runBranch.afterUpdateRef'
@@ -559,6 +561,8 @@ export interface EngineApi {
   retryTask(taskId: TaskId, guidance: string | null): Promise<ControlResult>;
   openPullRequest(runId: RunId): Promise<ControlResult & { url?: string }>;
   githubStatus(): Promise<{ ok: boolean; message: string }>;                   // GitOps.ghAuthStatus
+  /** Reads the repository's remote refs with the gh login; `{ok:false, message}` says why it cannot be read (not found, no access, offline). */
+  checkRepoAccess(repo: string): Promise<{ ok: true } | { ok: false; kind: string; message: string }>;
   listMemoryNotes(runId: RunId): Promise<MemoryNote[]>;                         // MemoryOps.listNotes
   /** Models an account can use, from its adapter; cached for a few minutes. */
   listAccountModels(accountId: AccountId): Promise<ListModelsResult | { ok: false; code: 'unknown_account' | 'unsupported'; message: string }>;

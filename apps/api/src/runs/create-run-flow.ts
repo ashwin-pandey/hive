@@ -32,6 +32,10 @@ export async function createRunFlow(deps: Pick<ApiDeps, 'db' | 'engine' | 'clock
     throw new ApiError('cap_reached', `There are already ${deps.config.limits.max_active_runs} active runs. Finish or cancel one, then retry.`, { retry_after_s: 30 });
   }
   const { repo, goal } = input.body;
+  const access = await deps.engine.checkRepoAccess(repo);
+  if (!access.ok) {
+    throw new ApiError('validation_failed', access.message, { fields: [{ field: 'repo', message: access.message }] });
+  }
   const baseBranch = input.body.base_branch ?? 'main';
   const ticket = input.body.ticket ?? null;
   const policy = deps.db.read.getRepoPolicy(repo);

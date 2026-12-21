@@ -3,7 +3,8 @@ import { Loader } from './loader';
 import type { FormEvent, ReactElement } from 'react';
 import { useApi } from '../api/use-api';
 import { errorMessage, isApiError } from '../api/api-error';
-import type { Account, CreateRunRequest, GithubStatus, Preset, Profile, Run } from '../api/types';
+import type { Account, CreateRunRequest, GithubStatus, Preset, Profile, Run, Settings } from '../api/types';
+import { activeGithubAccount } from '../lib/github-account';
 import { PRESETS } from '../lib/presets';
 import { navigate } from '../router';
 import { Link } from './link';
@@ -19,10 +20,16 @@ export function StartRunForm(props: {
   accounts: Account[];
   profiles: Profile[];
   github: GithubStatus | null;
+  /** Earlier runs, so a new run can build on one that is not merged yet. */
+  runs?: Run[];
+  /** For the commit identity line. */
+  settings?: Settings | null;
   onCreated: (run: Run) => void;
   newKey?: () => string;
 }): ReactElement {
   const { accounts, github, onCreated } = props;
+  const runs = props.runs ?? [];
+  const settings = props.settings ?? null;
   const newKey = props.newKey ?? defaultNewKey;
   const api = useApi();
 
@@ -53,6 +60,12 @@ export function StartRunForm(props: {
 
   const noAccount = !accounts.some((a) => a.state === 'connected');
   const ghBad = github !== null && !github.ok;
+  const ghAccount = github !== null && github.ok ? activeGithubAccount(github.message) : null;
+  const defaultIdentity = settings !== null && settings.git_user_name === 'orchestrator';
+  // Runs of this repository that left a branch behind: a new run can start from one without waiting for its pull request to merge.
+  const buildable = runs.filter(
+    (r) => r.repo.toLowerCase() === repo.trim().toLowerCase() && r.run_branch !== '' && (r.state === 'done' || r.state === 'running' || r.state === 'finishing'),
+  );
 
   async function lookupPolicy(): Promise<void> {
     if (!REPO_RE.test(repo)) return;
@@ -127,6 +140,28 @@ export function StartRunForm(props: {
             onChange={(e) => setBase(e.target.value)}
           />
         </div>
+        {buildable.length > 0 ? (
+          <div className="wide">
+            <label htmlFor="start-run-from-run">Build on an earlier run</label>
+            <select
+              id="start-run-from-run"
+              data-testid="start-run-from-run"
+              value={buildable.find((r) => r.run_branch === base.trim())?.id ?? ''}
+              onChange={(e) => {
+                const chosen = buildable.find((r) => r.id === e.target.value);
+                setBase(chosen !== undefined ? chosen.run_branch : 'main');
+              }}
+            >
+              <option value="">Start from the base branch</option>
+              {buildable.map((r) => (
+                <option key={r.id} value={r.id}>{r.id}: {r.title ?? r.goal.slice(0, 60)} ({r.state})</option>
+              ))}
+            </select>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 12 }}>
+              Starts the new run from that run&apos;s branch, so it sees its work before the pull request is merged. Its pull request targets that branch.
+            </p>
+          </div>
+        ) : null}
         <div>
           <label htmlFor="start-run-ticket">Ticket</label>
           <input
@@ -170,6 +205,13 @@ export function StartRunForm(props: {
           onChange={(e) => setGoal(e.target.value)}
         />
       </div>
+      {github !== null && github.ok ? (
+        <p className="muted" style={{ fontSize: 12, margin: '8px 0' }} data-testid="start-run-identity">
+          GitHub: {ghAccount !== null ? <strong>{ghAccount}</strong> : 'signed in'}
+          {settings !== null ? <> · commits as <strong>{settings.git_user_name}</strong> &lt;{settings.git_user_email}&gt;</> : null}
+          {defaultIdentity ? <> · <Link to="/settings/accounts" data-testid="start-run-identity-warning">default identity, change it in Settings</Link></> : null}
+        </p>
+      ) : null}
       {error !== null ? (
         <p role="alert" data-testid="start-run-error">
           {error}

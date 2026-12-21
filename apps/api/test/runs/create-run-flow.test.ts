@@ -34,7 +34,7 @@ describe('createRunFlow: success', () => {
     expect(s.runs[0]).toMatchObject({ id: 'r-012345', state: 'planning', guidance: null, created_at: NOW });
     expect(s.events).toEqual([{ id: 1, run_id: 'r-012345', task_id: null, session_id: null, ts: NOW, kind: 'run.created', payload: { repo: 'acme/web', base_branch: 'main', goal: 'Add a page', ticket: null, preset: 'strict' } }]);
     expect(s.idempotency).toEqual([{ key: KEY, request_hash: 'h1', run_id: 'r-012345', response_status: 201, response_body: r.bodyText, created_at: NOW }]);
-    expect(deps.engine.calls.map((c: any) => c.method)).toEqual(['githubStatus', 'kick']);
+    expect(deps.engine.calls.map((c: any) => c.method)).toEqual(['githubStatus', 'checkRepoAccess', 'kick']);
   });
   it('uses the preset from the body, and strict when none is given', async () => {
     const std = await createRunFlow(makeDeps({ db: seed() }), input({ body: { repo: 'acme/web', goal: 'g', preset: 'standard' } }));
@@ -86,6 +86,17 @@ describe('createRunFlow: failures store nothing', () => {
     const e = await fail(createRunFlow(deps, input()));
     expect(e.code).toBe('gh_not_authenticated');
     expect(e.extras).toEqual({ retry_after_s: 10 });
+    expect(deps.db.state.idempotency).toEqual([]);
+  });
+  it('422 validation_failed on the repo field, with the reason, when the repository cannot be read; nothing is stored', async () => {
+    const deps = makeDeps({ db: seed() });
+    const message = 'GitHub says the repository was not found.';
+    deps.engine.results.checkRepoAccess = { ok: false, kind: 'repo_not_found', message };
+    const e = await fail(createRunFlow(deps, input()));
+    expect(e.code).toBe('validation_failed');
+    expect(e.message).toBe(message);
+    expect(e.extras).toEqual({ fields: [{ field: 'repo', message }] });
+    expect(deps.db.state.runs).toEqual(seed().state.runs);
     expect(deps.db.state.idempotency).toEqual([]);
   });
   it('429 cap_reached when 5 runs are active (default cap), but not with 4', async () => {
