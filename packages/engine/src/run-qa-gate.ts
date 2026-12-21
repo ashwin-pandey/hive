@@ -12,8 +12,13 @@ const isQaTestPath = compileGlobs([...QA_TEST_GLOBS]);
  * since the builder tip recorded in the `scope` check row of the current attempt.
  * Git errors are not caught here; the caller handles them.
  */
-export async function runQaGate(ctx: EngineCtx, task: Task): Promise<{ ok: boolean; path: string | null }> {
-  const { db, git, exit } = ctx.deps;
+export async function runQaGate(ctx: EngineCtx, task: Task, testsKept: string[] = []): Promise<{ ok: boolean; path: string | null }> {
+  const { db, git, exit, log } = ctx.deps;
+
+  // A file QA wrote but did not list in `tests_added` (it could not run it, or it failed) is not a test worth keeping:
+  // committed, it would break the merge and then count against the builder.
+  const dropped = await git.discardUntracked(task.id, testsKept);
+  if (dropped.length > 0) log.info('qa.discarded', { task: task.id, files: dropped.join(',') });
 
   await git.finalCommit(task.id, 'qa: add tests for t' + task.n, true);
 

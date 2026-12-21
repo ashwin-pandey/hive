@@ -39,6 +39,20 @@ describe('finalCommit and diffNames (items 11 to 14, 16, 18)', () => {
     expect(await h.ops.diffNames(T1)).toEqual(['built.txt']);
   });
 
+  it('discardUntracked deletes unlisted untracked files only, then a commit holds just the kept ones', async () => {
+    writeFileSync(join(p1, 'a.txt'), 'tracked change\n');
+    await h.ops.finalCommit(T1, 't1: build', false);
+    mkdirSync(join(p1, 'tests'), { recursive: true });
+    writeFileSync(join(p1, 'tests/keep.test.ts'), 'keep\n');
+    writeFileSync(join(p1, 'tests/probe.test.ts'), 'probe\n');
+    expect(await h.ops.discardUntracked(T1, ['tests/keep.test.ts'])).toEqual(['tests/probe.test.ts']);
+    expect(existsSync(join(p1, 'tests/probe.test.ts'))).toBe(false);
+    expect(readFileSync(join(p1, 'a.txt'), 'utf8')).toBe('tracked change\n');
+    await h.ops.finalCommit(T1, 'qa: add tests for t1', true);
+    expect(await h.ops.diffNames(T1)).toEqual(['a.txt']);
+    expect((await h.git(['show', '--name-only', '--format=', 'HEAD'], p1)).split('\n').filter(Boolean)).toEqual(['tests/keep.test.ts']);
+  });
+
   it('12: no changes and allowEmpty=false makes no commit; diffNames is []', async () => {
     const r = await h.ops.finalCommit(T1, 'nothing', false);
     expect(r.empty).toBe(true);

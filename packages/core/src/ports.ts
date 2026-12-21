@@ -186,6 +186,8 @@ export interface GitOps {
   diffNames(taskId: TaskId): Promise<string[]>;
   /** name-status of sinceSha..HEAD (--no-renames) for the QA new-file rule. */
   diffStatusSince(taskId: TaskId, sinceSha: string): Promise<Array<{ status: string; path: string }>>;
+  /** Deletes untracked files of the task worktree that are not in `keep`; returns the paths deleted. Tracked files are never touched. */
+  discardUntracked(taskId: TaskId, keep: string[]): Promise<string[]>;
   /** Stages everything, completes an in-progress merge (MERGE_HEAD) and commits with hooks off and --no-verify. `empty` is computed from trees. */
   finalCommit(taskId: TaskId, message: string, allowEmpty: boolean): Promise<{ sha: string; empty: boolean }>;
   /** Commits message `checkpoint: limit hit`; `{sha:null}` when clean or when a half-resolved merge exists. */

@@ -9,6 +9,7 @@ import { createPr } from './create-pr';
 import { createRunBranch } from './create-run-branch';
 import { deleteRemoteBranch } from './delete-remote-branch';
 import { deleteTaskBranch } from './delete-task-branch';
+import { discardUntracked } from './discard-untracked';
 import { diffNames } from './diff-names';
 import { diffStatusSince } from './diff-status-since';
 import { ensureBare } from './ensure-bare';
@@ -37,6 +38,7 @@ export function createGitOps(deps: GitOpsDeps): GitOps {
     cleanupRun: (runId) => cleanupRun(ctx, runId),
     resolveRef: (runId, ref) => resolveRef(ctx, runId, ref),
     diffNames: (taskId) => diffNames(ctx, taskId),
+    discardUntracked: (taskId, keep) => discardUntracked(ctx, taskId, keep),
     diffStatusSince: (taskId, sinceSha) => diffStatusSince(ctx, taskId, sinceSha),
     finalCommit: (taskId, message, allowEmpty) => finalCommit(ctx, taskId, message, allowEmpty),
     checkpointCommit: (taskId) => checkpointCommit(ctx, taskId),

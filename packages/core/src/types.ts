@@ -189,6 +189,8 @@ export interface PickInput {
   park_threshold: number;                      // setting park_threshold, default 0.9
   window_ms: number;                           // scheduler.session_window_ms, default 18000000
   now: EpochMs;
+  /** A task that already failed an attempt: use a capable (not small) profile when one can run, and wait for it rather than retry on a small one. */
+  prefer_capable?: boolean;
 }
 export interface OverlapTask { n: number; deps: number[]; allow: string[]; owns_shared: string[] }
 export type OverlapConflictKind = 'overlap' | 'shared_unowned' | 'shared_multi_owner';

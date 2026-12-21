@@ -20,6 +20,19 @@ describe('runQaGate', () => {
     expect(env.git.callsOf('diffStatusSince')[0]!.args).toEqual(['r-000001.t1', 'f'.repeat(40)]);
     expect(env.exit.calls.filter((c) => c.method === 'qaScopeCheck').length).toBe(1);
   });
+  it('discards untracked files QA did not list as kept before it commits, and keeps the listed ones', async () => {
+    const { env, task } = setup([{ status: 'A', path: 'tests/kept.test.ts' }]);
+    env.git.results.discardUntracked = ['tests/probe.test.ts'];
+    expect(await runQaGate(env.ctx, task, ['tests/kept.test.ts'])).toEqual({ ok: true, path: null });
+    expect(env.git.calls.map((c) => c.method).slice(0, 2)).toEqual(['discardUntracked', 'finalCommit']);
+    expect(env.git.callsOf('discardUntracked')[0]!.args).toEqual(['r-000001.t1', ['tests/kept.test.ts']]);
+    expect(env.log.find('qa.discarded')[0]!.fields).toEqual({ task: 'r-000001.t1', files: 'tests/probe.test.ts' });
+  });
+  it('with no kept list every untracked file is discarded', async () => {
+    const { env, task } = setup([]);
+    await runQaGate(env.ctx, task);
+    expect(env.git.callsOf('discardUntracked')[0]!.args).toEqual(['r-000001.t1', []]);
+  });
   it('fails with the first offending path: a modified file, or an added non-test file', async () => {
     const a = setup([{ status: 'A', path: 'test/ok.test.ts' }, { status: 'M', path: 'test/existing.test.ts' }]);
     a.env.exit.overrides.qaScopeCheck = () => ({ kind: 'scope', check_id: 'qa_scope', label: 'QA scope', status: 'fail', exit_code: null, duration_ms: 0, output_tail: 'bad' });

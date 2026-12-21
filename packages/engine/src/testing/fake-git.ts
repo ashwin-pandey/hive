@@ -28,6 +28,7 @@ const DEFAULTS: Record<keyof GitOps, () => unknown> = {
   resolveRef: () => 'b'.repeat(40),
   diffNames: () => [],
   diffStatusSince: () => [],
+  discardUntracked: () => [],
   finalCommit: () => ({ sha: 'c'.repeat(40), empty: false }),
   checkpointCommit: () => ({ sha: null }),
   mergeTask: () => ({ kind: 'merged', sha: 'd'.repeat(40) }),

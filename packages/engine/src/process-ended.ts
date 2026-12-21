@@ -89,7 +89,7 @@ async function processEndedOnce(ctx: EngineCtx, sessionId: SessionId): Promise<v
           const builderProfile = (last?.profile_id ?? 'pf_000000') as ProfileId;
           classified = exit.classifyQa(verdict, builderProfile, s.profile_id);
           try {
-            gate = await runQaGate(ctx, task);
+            gate = await runQaGate(ctx, task, verdict.tests_added);
           } catch (e) {
             log.error('job.error', { job: 'qa_gate', error: e instanceof Error ? e.message : String(e) });
             gate = { ok: false, path: null };

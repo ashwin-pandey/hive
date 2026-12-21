@@ -27,6 +27,27 @@ const pick = (ids: string[], o: Partial<PickInput> = {}, a1: Partial<Account> = 
 const ok = (profile_id: string) => ({ ok: true, profile_id });
 const wait = (reason: string, until: number | null) => ({ ok: false, reason, until });
 
+describe('pickProfile: retries prefer a capable model', () => {
+  it('a first attempt takes the least busy profile, small or not', () => {
+    expect(pick(['pf_aaaaaa', 'pf_cccccc'])).toEqual(ok('pf_aaaaaa'));
+  });
+  it('a retry goes to the capable profile even when a small one is idle', () => {
+    expect(pick(['pf_aaaaaa', 'pf_cccccc'], { prefer_capable: true })).toEqual(ok('pf_cccccc'));
+  });
+  it('a retry waits for a busy capable profile instead of using a small one', () => {
+    expect(pick(['pf_aaaaaa', 'pf_cccccc'], { prefer_capable: true, sessions: [running('pf_cccccc')] })).toEqual(wait('waiting_slot', null));
+  });
+  it('a retry still uses a small profile when no capable one is eligible', () => {
+    expect(pick(['pf_aaaaaa', 'pf_bbbbbb'], { prefer_capable: true })).toEqual(ok('pf_aaaaaa'));
+  });
+  it('a retry skips a capable profile whose account is parked and uses a small one on another account', () => {
+    expect(pick(['pf_bbbbbb', 'pf_cccccc'], { prefer_capable: true }, { five_hour_utilization: 0.95, five_hour_resets_at: NOW + H })).toEqual(ok('pf_bbbbbb'));
+  });
+  it('does not change QA picks', () => {
+    expect(pickProfile({ role: 'qa', builder_profile_id: 'pf_cccccc' as ProfileId, profiles: [PF.pf_aaaaaa!, PF.pf_bbbbbb!], accounts: [account(A1), account(A2)], sessions: [], disallowed_models: [], park_threshold: 0.9, window_ms: 18_000_000, now: NOW, prefer_capable: true })).toEqual(ok('pf_aaaaaa'));
+  });
+});
+
 describe('pickProfile', () => {
   it('1: ties on running count go to the smaller profile id', () => {
     expect(pick(['pf_bbbbbb', 'pf_aaaaaa'])).toEqual(ok('pf_aaaaaa'));

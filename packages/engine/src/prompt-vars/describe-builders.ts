@@ -1,11 +1,9 @@
 import type { Account, Profile } from '@orch/core/types';
 
-const SMALL = /haiku|(^|[-_ ])(mini|nano|flash|lite|small|low)([-_ ]|$)/i;
+import { isSmallModel } from '@orch/core/scheduler/is-small-model';
 
-/** Small models lose track in long tasks and reach for shell commands the preset blocks; the planner writes smaller, more explicit tasks for them. */
-export function isSmallModel(model: string): boolean {
-  return SMALL.test(model);
-}
+// The planner writes smaller, more explicit tasks when a small model is among the builders.
+export { isSmallModel };
 
 /** One line per active builder profile on a connected account. Pure. */
 export function describeBuilders(profiles: Profile[], accounts: Account[]): string {

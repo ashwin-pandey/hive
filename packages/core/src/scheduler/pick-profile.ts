@@ -1,12 +1,13 @@
 import type { EpochMs, PickInput, PickResult, Profile } from '../types';
 import { accountParkedUntil } from './account-parked-until';
+import { isSmallModel } from './is-small-model';
 
 /**
  * Picks the profile for the next builder, qa or planner session, or says why none can run now.
  * Pure: no clock, no I/O. Stages run in order; a stage that empties the candidate list returns at once.
  */
 export function pickProfile(input: PickInput): PickResult {
-  const { role, builder_profile_id, profiles, accounts, sessions, disallowed_models, park_threshold, window_ms, now } = input;
+  const { role, builder_profile_id, profiles, accounts, sessions, disallowed_models, park_threshold, window_ms, now, prefer_capable } = input;
 
   // 1. Eligible profiles.
   const accountById = new Map(accounts.map((a) => [a.id, a]));
@@ -59,6 +60,12 @@ export function pickProfile(input: PickInput): PickResult {
     };
   }
   candidates = unparked;
+
+  // 3b. A retry goes to a capable model: the first attempt on a small one failed. When none can run (parked or off), a small one still may.
+  if (prefer_capable === true && role === 'builder') {
+    const capable = candidates.filter((p) => !isSmallModel(p.model));
+    if (capable.length > 0) candidates = capable;
+  }
 
   // 4. Profiles with a free slot.
   const runningCount = (profileId: string): number =>
