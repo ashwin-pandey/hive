@@ -63,7 +63,8 @@ describe('createNodeExec', () => {
 
   it('on timeout signals the whole process group: the grandchild dies too', async () => {
     const script = 'const c=require("child_process").spawn("sleep",["30"],{stdio:"ignore"});process.stdout.write(String(c.pid)+"\\n");setInterval(()=>{},1000)';
-    const r = await exec.run([NODE, '-e', script], { env: ENV, timeoutMs: 400 });
+    // The timeout must outlast a cold node start under load, or no pid is printed before it fires.
+    const r = await exec.run([NODE, '-e', script], { env: ENV, timeoutMs: 3000 });
     expect(r.timedOut).toBe(true);
     expect(r.exitCode).toBeNull();
     expect(r.signal).toBe('SIGTERM');

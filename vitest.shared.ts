@@ -4,5 +4,7 @@ export const sharedTest = {
   environment: 'node' as 'node' | 'jsdom',
   passWithNoTests: true,
   testTimeout: 20000,
+  // Harness cleanup (stopping an engine, removing temp git repositories) can take longer than the 10 s default when many test files run at once.
+  hookTimeout: 60000,
   restoreMocks: true,
 };
