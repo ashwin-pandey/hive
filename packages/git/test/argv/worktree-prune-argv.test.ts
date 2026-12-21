@@ -39,14 +39,14 @@ describe('checkRefFormatArgv (B1)', () => {
 
 describe('fetchBaseArgv (B2)', () => {
   it('case 1', () => {
-    expect(fetchBaseArgv("/h/mirrors/o__n.git", "main")).toEqual([...GIT, "-C", "/h/mirrors/o__n.git", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false", "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
+    expect(fetchBaseArgv("/h/mirrors/o__n.git", "main")).toEqual([...GIT, "-C", "/h/mirrors/o__n.git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false", "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
   });
   it('case 2', () => {
-    expect(fetchBaseArgv("/h/my dir/mirrors/o__n.git", "release/1.2")).toEqual([...GIT, "-C", "/h/my dir/mirrors/o__n.git", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false", "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/release/1.2:refs/remotes/origin/release/1.2"]);
+    expect(fetchBaseArgv("/h/my dir/mirrors/o__n.git", "release/1.2")).toEqual([...GIT, "-C", "/h/my dir/mirrors/o__n.git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false", "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/release/1.2:refs/remotes/origin/release/1.2"]);
   });
   it('returns a fresh array each call', () => {
     const a = fetchBaseArgv("/h/mirrors/o__n.git", "main");
     a.push('x');
-    expect(fetchBaseArgv("/h/mirrors/o__n.git", "main")).toEqual([...GIT, "-C", "/h/mirrors/o__n.git", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false", "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
+    expect(fetchBaseArgv("/h/mirrors/o__n.git", "main")).toEqual([...GIT, "-C", "/h/mirrors/o__n.git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "-c", "fetch.prune=false", "-c", "fetch.pruneTags=false", "fetch", "--no-tags", "--no-write-fetch-head", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
   });
 });

@@ -127,7 +127,7 @@ Directories are created with `fs.mkdir(path,{recursive:true})` on first use. The
 Never present in the agent env: `GH_TOKEN`, `GITHUB_TOKEN`, any `GH_*`, `SSH_AUTH_SOCK`, `ANTHROPIC_API_KEY`, `AWS_*`, anything not listed. The result is a plain object with string values; it is passed as the complete `ExecOptions.env`. Golden example (processEnv `{PATH:"/x",HOME:"/Users/a",USER:"a",TMPDIR:"/tmp/t",GH_TOKEN:"tok",SSH_AUTH_SOCK:"/s"}`, execDir `/usr/local/n/bin`, extraPath `["/Users/a/Library/pnpm"]`, no config dir, no identity) gives:
 `{"PATH":"/usr/local/n/bin:/Users/a/Library/pnpm:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin","HOME":"/Users/a","USER":"a","TMPDIR":"/tmp/t","LANG":"en_US.UTF-8","TERM":"dumb","CI":"1","NO_COLOR":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_CONFIG_SYSTEM":"/dev/null","GIT_TERMINAL_PROMPT":"0","GIT_ASKPASS":"/usr/bin/false","GIT_SSH_COMMAND":"/usr/bin/false"}`.
 
-Only the push (section 5.9), the remote branch delete and `gh` calls may authenticate; they use `buildOrchEnv` plus `-c credential.helper=!gh auth git-credential` on that single command. The agent env has no credential helper (system and global git config are nulled), so an HTTPS push asks for a username, terminal prompts are off, and it fails with `could not read Username ... terminal prompts disabled`.
+Only the fetch (B2, so private repositories can be read), the push (section 5.9), the remote branch delete and `gh` calls may authenticate; they use `buildOrchEnv` plus `-c credential.helper=!gh auth git-credential` on that single command. The agent env has no credential helper (system and global git config are nulled), so an HTTPS push asks for a username, terminal prompts are off, and it fails with `could not read Username ... terminal prompts disabled`.
 
 Timeouts (`ExecOptions.timeoutMs`): local git 60000; fetch, push, delete, `gh` 120000; fast test 600000. `maxOutputBytes` 1048576 everywhere.
 
@@ -149,7 +149,7 @@ Every row is the complete argv. `<…>` are values. `R` = `runBranch(runId)`; `T
 | A6 | drop default refspec | `[...GIT,"-C",M,"config","--unset-all","remote.origin.fetch"]` | exit 5 (key absent) is success. Keeps `refs/heads/*` out of any fetch |
 | A7 | prune | `[...GIT,"-C",M,"worktree","prune"]` | |
 | B1 | validate base | `[...GIT,"check-ref-format","refs/heads/<base>"]` | exit 0, and `<base>` matches `^[A-Za-z0-9._/-]+$`, not starting with `-` or `/` |
-| B2 | fetch base | `[...GIT,"-C",M,"-c","fetch.prune=false","-c","fetch.pruneTags=false","fetch","--no-tags","--no-write-fetch-head","origin","+refs/heads/<base>:refs/remotes/origin/<base>"]` | never `--prune`, never `--mirror`, never a wildcard refspec |
+| B2 | fetch base | `[...GIT,"-C",M,"-c","credential.helper=","-c","credential.helper=!gh auth git-credential","-c","fetch.prune=false","-c","fetch.pruneTags=false","fetch","--no-tags","--no-write-fetch-head","origin","+refs/heads/<base>:refs/remotes/origin/<base>"]` | never `--prune`, never `--mirror`, never a wildcard refspec |
 | B3 | resolve | `[...GIT,"-C",M,"rev-parse","--verify","refs/remotes/origin/<base>^{commit}"]` | stdout sha (40 hex) |
 | C1 | run branch lookup | `[...GIT,"-C",M,"rev-parse","--verify","--quiet","refs/heads/<R>^{commit}"]` | exit 1 when missing |
 | C2 | sha exists | `[...GIT,"-C",M,"cat-file","-e","<baseSha>^{commit}"]` | `baseSha` matches `^[0-9a-f]{40}$` |
