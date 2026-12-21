@@ -29,15 +29,15 @@ const exitContract = z.strictObject({
 });
 
 const planTask = z.strictObject({
-  n: z.number().int().min(1).max(60),
+  n: z.number().int().min(1).max(250),
   title: z.string().min(1).max(120),
   phase: z.string().max(40),
   description: z.string().min(1).max(2000),
-  deps: z.array(z.number().int().min(1).max(60)).max(59),
+  deps: z.array(z.number().int().min(1).max(250)).max(249),
   owns_shared: z.array(relPath).max(4),
   contract: exitContract,
 });
 
 export const planBodySchema = z.strictObject({
-  tasks: z.array(planTask).min(1).max(60),
+  tasks: z.array(planTask).min(1).max(250),
 });

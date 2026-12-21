@@ -35,12 +35,12 @@ describe('planBodySchema', () => {
     expect(mutate((c) => { c.timeout_s = 3601; })).toBe(false);
     expect(mutate((c) => { c.expect = { stdout_contains: 'ok' }; })).toBe(true);
   });
-  it('rejects n of 0 or 61 and more than 60 tasks', () => {
+  it('rejects n of 0 or 251 and more than 250 tasks', () => {
     const p0 = makePlanBody(); p0.tasks[0].n = 0;
-    const p61 = makePlanBody(); p61.tasks[0].n = 61;
+    const p61 = makePlanBody(); p61.tasks[0].n = 251;
     expect(planBodySchema.safeParse(p0).success).toBe(false);
     expect(planBodySchema.safeParse(p61).success).toBe(false);
-    const many = { tasks: Array.from({ length: 61 }, (_, i) => ({ ...makePlanBody().tasks[0], n: (i % 60) + 1 })) };
+    const many = { tasks: Array.from({ length: 251 }, (_, i) => ({ ...makePlanBody().tasks[0], n: (i % 250) + 1 })) };
     expect(planBodySchema.safeParse(many).success).toBe(false);
   });
 });

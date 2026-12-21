@@ -25,6 +25,8 @@ export interface EffectParams {
   plan_body?: PlanBody;
   pid?: number | null;
   fast_test?: Argv;
+  /** Smoke command (`.hive/smoke.json`) of a failed final check; the fix task must make it pass too. */
+  smoke_test?: Argv;
   guidance?: string | null;
 }
 

@@ -611,3 +611,7 @@ Rows are the reconcile outcomes of section 16: (1) `building` with a live orphan
 2. Next tick: stage `plan_review`; reviewer returns `{"gaps":["t2: check passes without the behavior"],"ok":false}`; `review.json` written.
 3. Stage `plan_revise` (gaps given); reviser returns a plan; `candidate.json` replaced, `revised.flag` written.
 4. Stage "otherwise": tx run `planning -> awaiting_approval` (`plan_ready`, `save_plan` version 1, ev `plan.saved`); marker files removed. Planner-role sessions used: 3 (cap 3 only matters on failure).
+
+## Smoke test (end of run)
+
+After the full test suite passes in the final check, the engine reads `.hive/smoke.json` from the merge worktree (`{"argv": [...], "timeout_s": 1..3600}`, no shell; `timeout_s` is capped at `exit_check.final_timeout_s`). When the file is absent nothing changes. When present, `argv` runs once through `runFinalCheck` and is stored as a `final` check row with `check_id` `smoke`. A failure, or a file that is not valid, fires `final_check_fail` with the output tail; the fix task (`create_fix_task`) then has two checks, `fast_test` and `smoke`, so it is not done until the smoke test passes too. A passing smoke test goes on to the pull request as before. The planner is told to create the file in its last Integration task.

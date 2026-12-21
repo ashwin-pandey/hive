@@ -35,6 +35,47 @@ describe('runFinalCheckJob', () => {
     expect(fix.description).not.toContain('line 10\n');
     expect(env.git.callsOf('createPr').length).toBe(0);
   });
+  describe('smoke test (.hive/smoke.json)', () => {
+    const SMOKE = '/work/merge/.hive/smoke.json';
+    const pass = async () => ({ kind: 'final' as const, check_id: 'final', label: 'Full test suite', status: 'pass' as const, exit_code: 0, duration_ms: 3, output_tail: 'ok' });
+    const fail = async () => ({ kind: 'final' as const, check_id: 'final', label: 'Full test suite', status: 'fail' as const, exit_code: 1, duration_ms: 3, output_tail: 'smoke: POST /onboarding returned 403' });
+    it('without the file only the full test suite runs', async () => {
+      const env = setup();
+      await runFinalCheckJob(env.ctx, 'r-000001');
+      expect(finalCalls(env).length).toBe(1);
+    });
+    it('runs after the full test suite passes, is stored as its own check row, and a pass opens the PR', async () => {
+      const env = setup();
+      env.fs.files.set(SMOKE, JSON.stringify({ argv: ['node', '--test', 'tests/e2e.test.ts'], timeout_s: 120 }));
+      await runFinalCheckJob(env.ctx, 'r-000001');
+      expect(finalCalls(env).map((c) => c.args)).toEqual([['/work/merge', ['pnpm', 'test'], 1800], ['/work/merge', ['node', '--test', 'tests/e2e.test.ts'], 120]]);
+      expect(env.db.tables.checks.map((c) => [c.check_id, c.status])).toEqual([['final', 'pass'], ['smoke', 'pass']]);
+      expect(run(env)).toMatchObject({ state: 'done' });
+    });
+    it('a failing smoke test makes a fix task that must pass both the repository tests and the smoke test', async () => {
+      const env = setup();
+      env.fs.files.set(SMOKE, JSON.stringify({ argv: ['node', '--test', 'tests/e2e.test.ts'] }));
+      let n = 0;
+      env.exit.overrides.runFinalCheck = async (...a: unknown[]) => (++n === 1 ? pass() : fail());
+      await runFinalCheckJob(env.ctx, 'r-000001');
+      expect(run(env)).toMatchObject({ state: 'running', fix_rounds: 1 });
+      const fix = env.db.tables.tasks.get('r-000001.t2')!;
+      expect(fix.title).toContain('smoke test');
+      expect(fix.description).toContain('POST /onboarding returned 403');
+      const checks = JSON.parse(fix.contract_json).checks as Array<{ id: string; argv: string[] }>;
+      expect(checks.map((c) => c.id)).toEqual(['fast_test', 'smoke']);
+      expect(checks[1]!.argv).toEqual(['node', '--test', 'tests/e2e.test.ts']);
+      expect(env.git.callsOf('createPr').length).toBe(0);
+    });
+    it('a file that is not valid fails the run into a fix round with the reason, without running anything', async () => {
+      const env = setup();
+      env.fs.files.set(SMOKE, '{"argv": "node test"}');
+      await runFinalCheckJob(env.ctx, 'r-000001');
+      expect(finalCalls(env).length).toBe(1);
+      expect(env.db.tables.checks.map((c) => [c.check_id, c.status])).toEqual([['final', 'pass'], ['smoke', 'error']]);
+      expect(env.db.tables.tasks.get('r-000001.t2')!.description).toContain('non-empty array');
+    });
+  });
   it('error and timeout statuses also count as failures; after two fix rounds the run pauses with final_check_failed', async () => {
     const env = setup({ fix_rounds: 2 });
     env.exit.overrides.runFinalCheck = async () => ({ kind: 'final' as const, check_id: 'final', label: 'Full test suite', status: 'timeout' as const, exit_code: null, duration_ms: 1800000, output_tail: 'slow' });
