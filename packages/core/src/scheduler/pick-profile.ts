@@ -61,8 +61,8 @@ export function pickProfile(input: PickInput): PickResult {
   }
   candidates = unparked;
 
-  // 3b. A retry goes to a capable model: the first attempt on a small one failed. When none can run (parked or off), a small one still may.
-  if (prefer_capable === true && role === 'builder') {
+  // 3b. Prefer a capable model: a retry (the attempt on a small one failed) and every QA review (the quality gate). When none can run (parked or off), a small one still may.
+  if (prefer_capable === true) {
     const capable = candidates.filter((p) => !isSmallModel(p.model));
     if (capable.length > 0) candidates = capable;
   }

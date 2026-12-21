@@ -49,7 +49,7 @@ export async function dispatchStep(ctx: EngineCtx, r: ReadyOutput, slots: number
       park_threshold: settings.park_threshold,
       window_ms: config.scheduler.session_window_ms,
       now,
-      prefer_capable: role === 'builder' && task.attempt >= 1,
+      prefer_capable: role === 'qa' || task.attempt >= 1,
     });
     if (!pick.ok) {
       setWait(ctx, task, pick.reason, pick.until);
