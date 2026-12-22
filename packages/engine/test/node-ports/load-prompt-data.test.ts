@@ -19,7 +19,7 @@ describe('loadPromptData', () => {
   });
   it('the table has the rows of prompt-spec section 3', async () => {
     const a = await loadPromptData({ fs, promptsDir, specPath });
-    expect(a.data.table.get('goal')).toMatchObject({ name: 'goal', type: 'text', max: 4000, truncation: 'head' });
+    expect(a.data.table.get('goal')).toMatchObject({ name: 'goal', type: 'text', max: 8000, truncation: 'head' });
     expect(a.data.table.get('run_id')).toMatchObject({ type: 'string', max: 8, truncation: 'error' });
     expect(a.data.table.size).toBeGreaterThan(15);
   });

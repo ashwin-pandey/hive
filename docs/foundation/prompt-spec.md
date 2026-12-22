@@ -33,14 +33,14 @@ Format (parsed by `parsePlaceholderTable`): rows between the two marker comments
 | run_id | string | 8 | error | planner, builder, qa | `run.id` |
 | repo | string | 200 | error | planner | `run.repo` |
 | base_branch | string | 100 | error | planner | `run.base_branch` |
-| goal | text | 4000 | head | planner, plan_review, plan_revise, builder | `run.goal` |
+| goal | text | 8000 | head | planner, plan_review, plan_revise, builder | `run.goal` |
 | fast_test | json | 300 | error | planner, plan_review, plan_revise | `run.fast_test` argv as compact JSON, e.g. `["pnpm","test"]` |
 | repo_files | list | 6000 | head | planner, plan_review, plan_revise | Runtime: `git ls-tree -r --name-only <base_branch>` in the bare repo, paths starting with `node_modules/`, `.git/`, `dist/`, `build/` and `.orch/` removed, sorted ascending, one path per line (no `- ` prefix) |
 | readme_excerpt | text | 3000 | head | planner | Runtime: first existing of `README.md`, `README`, `readme.md` on the base branch, else `(none)` |
 | builder_models | text | 1500 | head | planner | Runtime: one line per active builder profile on a connected account: model, account, how many run at once, and whether it is a small or a capable model; `(none configured)` when absent |
 | builder_commands | list | 1500 | head | planner | Runtime: the shell commands a builder may run under the run's permission preset (Strict or Standard with the person's Settings), one `- ` line each |
 | user_guidance | text | 2000 | head | planner, plan_revise, builder | Runtime: guidance text the user typed (plan revise request body `guidance`, retry request body `guidance`); `(none)` when absent |
-| plan_json | json | 90000 | error | plan_review, plan_revise | `plan.body` re-serialized with `JSON.stringify(body)` (no spaces) |
+| plan_json | json | 400000 | error | plan_review, plan_revise | `plan.body` re-serialized with `JSON.stringify(body)` (no spaces) |
 | gaps | list | 6000 | head | plan_revise | Reviewer `gaps` or validator error strings, one `- ` line each |
 | task_id | string | 16 | error | builder, qa | `task.id` |
 | task_n | string | 2 | error | builder, qa | `task.n` as decimal text |
