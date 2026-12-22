@@ -489,9 +489,10 @@ dialog .btn + .btn { margin-left: 8px; }
 .tile .v { font: 700 26px var(--font-mono); }
 .tile .d { font-size: 12px; color: var(--muted); }
 
-.board { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; }
-.col { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 8px; min-height: 120px; }
-.col h4 { font-size: 12px; margin: 0 0 8px; display: flex; align-items: center; }
+.board { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; height: 380px; }
+/* Fixed-height board: each column scrolls on its own, so a run with many tasks never makes the page taller. */
+.col { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 8px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.col h4 { font-size: 12px; margin: 0 0 8px; display: flex; align-items: center; position: sticky; top: -8px; z-index: 1; background: var(--paper); padding: 8px 0 6px; margin-top: -8px; }
 .col h4 b { margin-left: auto; color: var(--muted); font-weight: 500; }
 .tk {
   display: block;
