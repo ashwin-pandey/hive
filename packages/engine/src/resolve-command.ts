@@ -5,7 +5,21 @@ import type { ExpandedCommand } from './parse-alias';
 export type ResolvedCommand = ExpandedCommand & { via: 'executable' | 'alias' };
 export type ResolveResult = { ok: true; value: ResolvedCommand } | { ok: false; error: string };
 
-const SHELL_TIMEOUT_MS = 10000;
+/** One look-up starts an interactive shell, which can be slow while the machine is busy (several sessions starting, tests running). */
+const SHELL_TIMEOUT_MS = 20000;
+const SHELL_ATTEMPTS = 3;
+const SHELL_BACKOFF_MS = 400;
+
+export interface ResolveOptions {
+  /** Time allowed for one shell look-up, in ms. */
+  shellTimeoutMs?: number;
+  /** How many times the look-up is tried before giving up. */
+  attempts?: number;
+  /** Pause before the second try; doubled before each further one. 0 in tests. */
+  backoffMs?: number;
+}
+
+const pause = (ms: number): Promise<void> => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 async function onPath(exec: Exec, name: string, env: Record<string, string>): Promise<boolean> {
   try {
@@ -27,21 +41,38 @@ function cleanEnv(processEnv: Record<string, string | undefined>): Record<string
  * an executable on PATH or an absolute path is used as it is; otherwise the name is looked up once as an alias in the
  * person's own shell (`$SHELL -ic 'alias name'`) and expanded into a program, arguments and environment variables.
  */
-export async function resolveCommand(exec: Exec, processEnv: Record<string, string | undefined>, name: string): Promise<ResolveResult> {
+export async function resolveCommand(exec: Exec, processEnv: Record<string, string | undefined>, name: string, options: ResolveOptions = {}): Promise<ResolveResult> {
   const env = cleanEnv(processEnv);
   if (await onPath(exec, name, env)) return { ok: true, value: { bin: name, args: [], env: {}, via: 'executable' } };
   if (name.includes('/')) return { ok: false, error: `${name} is not an executable file.` };
 
   const shell = env.SHELL !== undefined && env.SHELL.startsWith('/') ? env.SHELL : '/bin/zsh';
+  const timeoutMs = options.shellTimeoutMs ?? SHELL_TIMEOUT_MS;
+  const attempts = Math.max(1, options.attempts ?? SHELL_ATTEMPTS);
+  let backoff = options.backoffMs ?? SHELL_BACKOFF_MS;
   let out = '';
-  try {
-    const r = await exec.run([shell, '-ic', 'alias -- "$1"', 'hive', name], { env, timeoutMs: SHELL_TIMEOUT_MS });
-    out = r.stdout;
-  } catch {
-    // fall through: not found
+  let timedOutEveryTime = true;
+  // The look-up is retried: a slow or briefly failing shell start is not the same as an alias that does not exist.
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    out = '';
+    try {
+      const r = await exec.run([shell, '-ic', 'alias -- "$1"', 'hive', name], { env, timeoutMs });
+      out = r.stdout;
+      if (!r.timedOut) timedOutEveryTime = false;
+    } catch {
+      timedOutEveryTime = false;
+    }
+    if (aliasDefinitionFrom(out, name) !== null) break;
+    if (attempt < attempts) {
+      await pause(backoff);
+      backoff *= 2;
+    }
   }
   const definition = aliasDefinitionFrom(out, name);
   if (definition === null) {
+    if (timedOutEveryTime) {
+      return { ok: false, error: `Looking up ${name} in your shell (${shell}) timed out ${attempts} times, ${Math.round(timeoutMs / 1000)} seconds each. The shell was probably busy or its start-up file is slow: try again, or give the full path of the program instead.` };
+    }
     return { ok: false, error: `${name} is not an executable on PATH and not an alias in your shell (${shell}). Use an executable name, an absolute path, or a plain alias.` };
   }
   const parsed = parseAliasDefinition(definition, env.HOME ?? '');
