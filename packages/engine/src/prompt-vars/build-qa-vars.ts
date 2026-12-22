@@ -39,10 +39,14 @@ export async function buildQaVars(ctx: EngineCtx, h: SessionHandle, universal: s
 
   const contract = JSON.parse(task.contract_json) as ExitContract;
 
-  const checkRows = db.read
+  // After a retry the attempt counter restarts at 0, so rows of an earlier cycle share this attempt number: keep the newest row of each check.
+  const newest = new Map<string, (typeof checkRowsAll)[number]>();
+  const checkRowsAll = db.read
     .listChecks(task.id, task.attempt)
     .filter((row) => row.attempt === task.attempt && QA_CHECK_KINDS.has(row.kind))
     .sort((a, b) => a.id - b.id);
+  for (const row of checkRowsAll) newest.set(row.kind + '/' + row.check_id, row);
+  const checkRows = [...newest.values()];
 
   const changed = await git.diffNames(task.id);
 

@@ -22,9 +22,11 @@ export async function runQaGate(ctx: EngineCtx, task: Task, testsKept: string[] 
 
   await git.finalCommit(task.id, 'qa: add tests for t' + task.n, true);
 
+  // After a retry the attempt counter restarts at 0, so rows of an earlier cycle share this attempt number: take the newest.
   const scope = db.read
     .listChecks(task.id, task.attempt)
-    .find((row) => row.kind === 'scope' && row.check_id === 'scope');
+    .filter((row) => row.kind === 'scope' && row.check_id === 'scope')
+    .sort((x, y) => y.id - x.id)[0];
   if (!scope || !scope.output_tail.startsWith(TIP_PREFIX)) return { ok: true, path: null };
   const tip = scope.output_tail.slice(TIP_PREFIX.length).split('\n')[0] ?? '';
 

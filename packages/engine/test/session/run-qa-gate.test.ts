@@ -47,6 +47,14 @@ describe('runQaGate', () => {
     expect(env.git.callsOf('diffStatusSince').length).toBe(0);
     expect(env.git.callsOf('finalCommit').length).toBe(1);
   });
+  it('after a retry resets the attempt counter, the newest scope row of the attempt wins over the stale one', async () => {
+    const env = createTestEnv();
+    seedRun(env.db);
+    const task = seedTask(env.db, { n: 1, state: 'qa', attempt: 2 });
+    env.db.tx((t) => { t.insertCheckResult(scopeRow('tip:' + 'a'.repeat(40), 2)); t.insertCheckResult(scopeRow('tip:' + 'c'.repeat(40), 2)); });
+    await runQaGate(env.ctx, task);
+    expect(env.git.callsOf('diffStatusSince')[0]!.args[1]).toBe('c'.repeat(40));
+  });
   it('uses only the scope row of the current attempt', async () => {
     const env = createTestEnv();
     seedRun(env.db);
